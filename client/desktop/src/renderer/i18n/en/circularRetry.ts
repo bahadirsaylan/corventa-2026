@@ -27,6 +27,18 @@ const en: Record<string, string> = {
   'İKİ TARAF': 'BOTH SIDES',
   'SADECE KIVRIM TARAFI: sıkıştırmada yan dayama gelmez; sıfırlamadan sonra kıvrım başlamadan sadece kıvrımın yapılacağı taraf (sol sensör → sağ) konuma gelir, sensör tarafına dokunulmaz. İKİ TARAF: eski davranış.':
     'BEND SIDE ONLY: no side support moves during clamping; after zeroing, before the bend starts, only the side the bend is made towards (left sensor → right) moves into position; the sensor side is not touched. BOTH SIDES: previous behaviour.',
+  // 2026-11-28 — ölçüm yöntemi (temas + sabitlenme)
+  'ÖLÇÜM YÖNTEMİ': 'MEASUREMENT METHOD',
+  'SABİTLENİNCE': 'WHEN STABLE',
+  'KAYAN PENCERE': 'SLIDING WINDOW',
+  "SABİTLENİNCE: pnömatik uzamadan önce sensörün boştaki değeri alınır; sadece bundan TEMAS EŞİĞİ kadar ayrılan okumalar kullanılır (temas öncesi değerler sayılmaz). Temastan sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca sabit sayılır, ölçüm bu okumaların ortalamasıdır (ilk vuruş piki sayılmaz). Sabitlenince hemen biter; uzatma bekleme + örnekleme süresi içinde olmazsa ölçüm hatalı. KAYAN PENCERE: eski (sabit bekleme + 5'lik ortalamaların en büyüğü).":
+    'WHEN STABLE: the sensor idle value is taken before the pneumatic extends; only readings that differ from it by at least the CONTACT THRESHOLD are used (readings before contact are ignored). After contact, when READING COUNT consecutive readings stay within ± TOLERANCE the value is stable and the measurement is their average (the first impact peak is ignored). Finishes as soon as stable; if not within extend wait + sampling time the measurement fails. SLIDING WINDOW: previous (fixed wait + maximum of 5-sample averages).',
+  'SABİTLENME OKUMA SAYISI': 'STABILITY READING COUNT',
+  'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 5).': 'Stable when this many consecutive readings are within tolerance (default 5).',
+  'SABİTLENME TOLERANSI': 'STABILITY TOLERANCE',
+  '1 pulse = 0,0005 mm → ±4 pulse = ±0,002 mm (vars. 4).': '1 pulse = 0.0005 mm → ±4 pulses = ±0.002 mm (default 4).',
+  'TEMAS EŞİĞİ': 'CONTACT THRESHOLD',
+  'Sensör boştaki değerden en az bu kadar ayrılınca temas sayılır (vars. 100 = 0,05 mm).': 'Contact when the sensor differs from its idle value by at least this much (default 100 = 0.05 mm).',
   // 2026-11-28 — stage otomatik
   'STAGE YAN OFSETİ OTOMATİK (KAYITTA)': 'AUTOMATIC STAGE SIDE OFFSET (ON SAVE)',
   'STAGE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC STAGES (BY ROLL DIAMETER)',

@@ -688,6 +688,20 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'measurePneumaticExtendWaitMs', label: 'ÖLÇÜM PNÖMATİĞİ UZATMA BEKLEMESİ', unit: 'ms', min: 500, max: 15000, integer: true, nullable: true, desc: 'Ölçüm çubuğunun parçaya oturması için. Boş = 5000 ms.' },
           { key: 'measurePneumaticRetractWaitMs', label: 'ÖLÇÜM PNÖMATİĞİ GERİ ÇEKME BEKLEMESİ', unit: 'ms', min: 500, max: 15000, integer: true, nullable: true, desc: 'Ölçüm çubuğunun tam geri çekilmesi için. Boş = 5000 ms.' },
           { key: 'measureSampleDurationMs', label: 'ÖLÇÜM ÖRNEKLEME SÜRESİ', unit: 'ms', min: 1000, max: 15000, integer: true, nullable: true, desc: 'Sensörün okunduğu süre. Boş = 5000 ms.' },
+          {
+            // 2026-11-28 (kullanıcı) — temas + sabitlenme ile ölçüm (backend SpringbackExperimentalMeasureHandler.MeasureStableAsync)
+            type: 'select',
+            key: 'measureStableWindowEnabled',
+            label: 'ÖLÇÜM YÖNTEMİ',
+            desc: "SABİTLENİNCE: pnömatik uzamadan önce sensörün boştaki değeri alınır; sadece bundan TEMAS EŞİĞİ kadar ayrılan okumalar kullanılır (temas öncesi değerler sayılmaz). Temastan sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca sabit sayılır, ölçüm bu okumaların ortalamasıdır (ilk vuruş piki sayılmaz). Sabitlenince hemen biter; uzatma bekleme + örnekleme süresi içinde olmazsa ölçüm hatalı. KAYAN PENCERE: eski (sabit bekleme + 5'lik ortalamaların en büyüğü).",
+            options: [
+              { value: true, label: 'SABİTLENİNCE' },
+              { value: false, label: 'KAYAN PENCERE' },
+            ],
+          },
+          { key: 'measureStableSampleCount', label: 'SABİTLENME OKUMA SAYISI', unit: 'adet', min: 2, max: 50, integer: true, desc: 'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 5).' },
+          { key: 'measureStableTolerancePulses', label: 'SABİTLENME TOLERANSI', unit: '± pulse', min: 0, max: 10000, integer: true, desc: '1 pulse = 0,0005 mm → ±4 pulse = ±0,002 mm (vars. 4).' },
+          { key: 'measureContactMinPulses', label: 'TEMAS EŞİĞİ', unit: 'pulse', min: 1, max: 100000, integer: true, desc: 'Sensör boştaki değerden en az bu kadar ayrılınca temas sayılır (vars. 100 = 0,05 mm).' },
           { key: 'circularSlackPressureSettleMs', label: 'ÇEMBER — BOŞLUK ALMA BASINÇ BEKLEMESİ', unit: 'ms', min: 0, max: 5000, integer: true, nullable: true, desc: 'Geri esneme düzeltmesinde basınçla boşluk aldıktan sonra. Boş = 1000 ms.' },
           { key: 'circularIterationPauseMs', label: 'ÇEMBER — İTERASYON ARASI DURAKLAMA', unit: 'ms', min: 0, max: 5000, integer: true, nullable: true, desc: 'Geri esneme düzeltmesinde her iterasyon sonunda. Boş = 500 ms.' },
         ],
