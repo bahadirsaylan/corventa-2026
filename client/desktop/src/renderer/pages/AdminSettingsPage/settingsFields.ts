@@ -288,7 +288,7 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             type: 'select',
             key: 'stageAutoGeometryEnabled',
             label: 'STAGE OTOMATİK (TOP ÇAPINA GÖRE)',
-            desc: "AÇIK: stage 1 (gönye) referans; diğer stage'lerde sağ/sol top alt ofsetten (alt ÷ sin θ) hesaplanıp oraya gider, büküm hesabındaki yan top konumu (XA1/YA1) stage ve alt/yan top çapı farkından hesaplanır. Kayıtlı XA1 değerleri kullanılmaz. KAPALI: kayıtlı stage değerleri.",
+            desc: "AÇIK: stage 1 (gönye) değişmez; diğer stage'lerde sağ/sol top alt ofsetten hesaplanan yere gider (alt ÷ sin θ: 60 → 67,34, 120 → 134,68). XA1/YA1 kayıtlı stage değerlerinden alınır (top çapı değişince stage ayarından girilmeli). KAPALI: kayıtlı stage değerleri.",
             options: [
               { value: false, label: 'KAPALI' },
               { value: true, label: 'AÇIK' },
@@ -299,7 +299,7 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             type: 'select',
             key: 'gonyeAutoFromDiametersEnabled',
             label: 'GÖNYE OTOMATİK (TOP ÇAPINA GÖRE)',
-            desc: "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır, büküm hesabındaki yan top konumu buna göre hesaplanır. KAPALI: sabit gönye.",
+            desc: "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır. XA1/YA1 hesaplanmaz, stage ayarından girilmeli. KAPALI: sabit gönye.",
             options: [
               { value: false, label: 'KAPALI' },
               { value: true, label: 'AÇIK' },

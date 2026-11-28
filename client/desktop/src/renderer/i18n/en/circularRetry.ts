@@ -29,8 +29,8 @@ const en: Record<string, string> = {
     'BEND SIDE ONLY: no side support moves during clamping; after zeroing, before the bend starts, only the side the bend is made towards (left sensor → right) moves into position; the sensor side is not touched. BOTH SIDES: previous behaviour.',
   // 2026-11-28 — gönye otomatik
   'GÖNYE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC SQUARE-UP (BY ROLL DIAMETER)',
-  "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır, büküm hesabındaki yan top konumu buna göre hesaplanır. KAPALI: sabit gönye.":
-    'ON: the diameter difference is corrected so the tops of the three lower rolls stay on one line at square-up (10.5 / 3.75 are for 220 rolls). If the lower roll is larger, the right and left rolls rise further by (lower diameter − side diameter) ÷ 2 ÷ sin θ (280/220 → +33.67 mm); if the side rolls are larger, the lower roll rises further by half the difference. Stages stay the same relative to square-up; the side roll position in the bending calculation is calculated accordingly. OFF: fixed square-up.',
+  "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır. XA1/YA1 hesaplanmaz, stage ayarından girilmeli. KAPALI: sabit gönye.":
+    'ON: the diameter difference is corrected so the tops of the three lower rolls stay on one line at square-up (10.5 / 3.75 are for 220 rolls). If the lower roll is larger, the right and left rolls rise further by (lower diameter − side diameter) ÷ 2 ÷ sin θ (280/220 → +33.67 mm); if the side rolls are larger, the lower roll rises further by half the difference. Stages stay the same relative to square-up. XA1/YA1 are not calculated, enter them in the stage settings. OFF: fixed square-up.',
   // 2026-11-28 — ölçüm yöntemi (temas + sabitlenme)
   'ÖLÇÜM YÖNTEMİ': 'MEASUREMENT METHOD',
   'SABİTLENİNCE': 'WHEN STABLE',
@@ -46,8 +46,8 @@ const en: Record<string, string> = {
   // 2026-11-28 — stage otomatik
   'STAGE YAN OFSETİ OTOMATİK (KAYITTA)': 'AUTOMATIC STAGE SIDE OFFSET (ON SAVE)',
   'STAGE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC STAGES (BY ROLL DIAMETER)',
-  "AÇIK: stage 1 (gönye) referans; diğer stage'lerde sağ/sol top alt ofsetten (alt ÷ sin θ) hesaplanıp oraya gider, büküm hesabındaki yan top konumu (XA1/YA1) stage ve alt/yan top çapı farkından hesaplanır. Kayıtlı XA1 değerleri kullanılmaz. KAPALI: kayıtlı stage değerleri.":
-    "ON: stage 1 (square-up) is the reference; on the other stages the right/left rolls are calculated from the lower offset (lower ÷ sin θ) and move there, and the side roll position in the bending calculation (XA1/YA1) is calculated from the stage and the lower/side roll diameter difference. Stored XA1 values are not used. OFF: stored stage values.",
+  "AÇIK: stage 1 (gönye) değişmez; diğer stage'lerde sağ/sol top alt ofsetten hesaplanan yere gider (alt ÷ sin θ: 60 → 67,34, 120 → 134,68). XA1/YA1 kayıtlı stage değerlerinden alınır (top çapı değişince stage ayarından girilmeli). KAPALI: kayıtlı stage değerleri.":
+    'ON: stage 1 (square-up) does not change; on the other stages the right/left rolls go to the position calculated from the lower offset (lower ÷ sin θ: 60 → 67.34, 120 → 134.68). XA1/YA1 are taken from the stored stage values (enter them in the stage settings when roll diameters change). OFF: stored stage values.',
   // 2026-11-28 — ölçümden sonra gövde
   'ÖLÇÜMDEN SONRA GÖVDE': 'BODY AFTER MEASUREMENT',
   'SORUNSUZ ÖLÇÜMDE DÖNSÜN': 'RETURN AFTER GOOD MEASUREMENT',
