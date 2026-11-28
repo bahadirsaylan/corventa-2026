@@ -724,6 +724,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'measureStableSampleCount', label: 'SABİTLENME OKUMA SAYISI', unit: 'adet', min: 2, max: 50, integer: true, desc: 'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 5).' },
           { key: 'measureStableTolerancePulses', label: 'SABİTLENME TOLERANSI', unit: '± pulse', min: 0, max: 10000, integer: true, desc: '1 pulse = 0,0005 mm → ±4 pulse = ±0,002 mm (vars. 4).' },
           { key: 'measureContactMinPulses', label: 'TEMAS EŞİĞİ', unit: 'pulse', min: 1, max: 100000, integer: true, desc: 'Sensör boştaki değerden en az bu kadar ayrılınca temas sayılır (vars. 100 = 0,05 mm).' },
+          {
+            // 2026-11-28 (kullanıcı) — tüm sensör okumaları iş loguna (backend MeasureLogSamplesEnabled)
+            type: 'select',
+            key: 'measureLogSamplesEnabled',
+            label: 'ÖLÇÜM OKUMALARINI KAYDET',
+            desc: "AÇIK: SABİTLENİNCE ölçümünde sensörün tüm okumaları (ms : ham pulse; temas başı ! , sabit sayılan * işaretli) büküm loguna yazılır, Büküm Geçmişi'nde görülür. KAPALI: sadece özet.",
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
           { key: 'circularSlackPressureSettleMs', label: 'ÇEMBER — BOŞLUK ALMA BASINÇ BEKLEMESİ', unit: 'ms', min: 0, max: 5000, integer: true, nullable: true, desc: 'Geri esneme düzeltmesinde basınçla boşluk aldıktan sonra. Boş = 1000 ms.' },
           { key: 'circularIterationPauseMs', label: 'ÇEMBER — İTERASYON ARASI DURAKLAMA', unit: 'ms', min: 0, max: 5000, integer: true, nullable: true, desc: 'Geri esneme düzeltmesinde her iterasyon sonunda. Boş = 500 ms.' },
         ],

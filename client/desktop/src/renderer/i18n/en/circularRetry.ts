@@ -49,6 +49,9 @@ const en: Record<string, string> = {
   '1 pulse = 0,0005 mm → ±4 pulse = ±0,002 mm (vars. 4).': '1 pulse = 0.0005 mm → ±4 pulses = ±0.002 mm (default 4).',
   'TEMAS EŞİĞİ': 'CONTACT THRESHOLD',
   'Sensör boştaki değerden en az bu kadar ayrılınca temas sayılır (vars. 100 = 0,05 mm).': 'Contact when the sensor differs from its idle value by at least this much (default 100 = 0.05 mm).',
+  'ÖLÇÜM OKUMALARINI KAYDET': 'LOG MEASUREMENT READINGS',
+  "AÇIK: SABİTLENİNCE ölçümünde sensörün tüm okumaları (ms : ham pulse; temas başı ! , sabit sayılan * işaretli) büküm loguna yazılır, Büküm Geçmişi'nde görülür. KAPALI: sadece özet.":
+    'ON: in WHEN STABLE measurement all sensor readings (ms : raw pulses; contact start !, readings counted as stable *) are written to the bending log and shown in Bending History. OFF: summary only.',
   // 2026-11-28 — stage otomatik
   'STAGE YAN OFSETİ OTOMATİK (KAYITTA)': 'AUTOMATIC STAGE SIDE OFFSET (ON SAVE)',
   'STAGE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC STAGES (BY ROLL DIAMETER)',
