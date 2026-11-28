@@ -462,6 +462,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: false, label: 'SIFIRLAMADA' },
             ],
           },
+          {
+            // 2026-11-28 (kullanıcı) — rotasyonu durdurmadan (backend SideSupportAtSwapParallelEnabled)
+            type: 'select',
+            key: 'sideSupportAtSwapParallelEnabled',
+            label: 'DAİRESEL — YAN DAYAMA SIRASINDA ROTASYON',
+            desc: 'DURMADAN: yan dayamalar konuma giderken top değişimi ve rotasyon devam eder; sonraki paso bükmeden önce yan dayamaların bitmesi beklenir. Tek rotasyon ön bükümde rotasyon hiç durmaz, parça 2 × stage geçince yan dayamalar başlar. DURARAK: rotasyon durur, yan dayamalar gelir, sonra devam eder (eski).',
+            options: [
+              { value: true, label: 'DURMADAN' },
+              { value: false, label: 'DURARAK' },
+            ],
+          },
           { key: 'sideSupportSecondSideExtraMm', label: 'KARŞI TARAF EK MESAFE', unit: 'mm', min: 0, max: 500, desc: 'Dairesel bükümde karşı taraf yan dayamaları, ilk rotasyonda parça emniyet payı + stage XA1 + bu kadar ilerleyince gelir.' },
           {
             // 2026-11-28 (kullanıcı) — her tarafta üç yan dayamanın gönderilme sırası (backend Core/Models/SideSupportBendOrder)

@@ -27,6 +27,12 @@ const en: Record<string, string> = {
   'İKİ TARAF': 'BOTH SIDES',
   'SADECE KIVRIM TARAFI: sıkıştırmada yan dayama gelmez; sıfırlamadan sonra kıvrım başlamadan sadece kıvrımın yapılacağı taraf (sol sensör → sağ) konuma gelir, sensör tarafına dokunulmaz. İKİ TARAF: eski davranış.':
     'BEND SIDE ONLY: no side support moves during clamping; after zeroing, before the bend starts, only the side the bend is made towards (left sensor → right) moves into position; the sensor side is not touched. BOTH SIDES: previous behaviour.',
+  // 2026-11-28 — yan dayama sırasında rotasyon
+  'DAİRESEL — YAN DAYAMA SIRASINDA ROTASYON': 'CIRCULAR — ROTATION DURING SIDE SUPPORT',
+  'DURMADAN': 'WITHOUT STOPPING',
+  'DURARAK': 'STOPPING',
+  'DURMADAN: yan dayamalar konuma giderken top değişimi ve rotasyon devam eder; sonraki paso bükmeden önce yan dayamaların bitmesi beklenir. Tek rotasyon ön bükümde rotasyon hiç durmaz, parça 2 × stage geçince yan dayamalar başlar. DURARAK: rotasyon durur, yan dayamalar gelir, sonra devam eder (eski).':
+    'WITHOUT STOPPING: while the side supports move into position the roll change and rotation continue; before the next pass bends, the side supports must have finished. In single-pass pre-bend rotation never stops; the side supports start once the part passes 2 × stage. STOPPING: rotation stops, side supports come, then continues (previous).',
   // 2026-11-28 — gönye otomatik
   'GÖNYE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC SQUARE-UP (BY ROLL DIAMETER)',
   "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır. XA1/YA1 hesaplanmaz, stage ayarından girilmeli. KAPALI: sabit gönye.":
