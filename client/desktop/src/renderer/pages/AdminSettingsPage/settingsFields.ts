@@ -294,6 +294,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: true, label: 'AÇIK' },
             ],
           },
+          {
+            // 2026-11-28 (kullanıcı) — gönye ofseti top çapına göre (backend RollGeometry.GonyeCorrection)
+            type: 'select',
+            key: 'gonyeAutoFromDiametersEnabled',
+            label: 'GÖNYE OTOMATİK (TOP ÇAPINA GÖRE)',
+            desc: "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır, büküm hesabındaki yan top konumu buna göre hesaplanır. KAPALI: sabit gönye.",
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
         ],
       },
       {

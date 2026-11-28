@@ -27,6 +27,10 @@ const en: Record<string, string> = {
   'İKİ TARAF': 'BOTH SIDES',
   'SADECE KIVRIM TARAFI: sıkıştırmada yan dayama gelmez; sıfırlamadan sonra kıvrım başlamadan sadece kıvrımın yapılacağı taraf (sol sensör → sağ) konuma gelir, sensör tarafına dokunulmaz. İKİ TARAF: eski davranış.':
     'BEND SIDE ONLY: no side support moves during clamping; after zeroing, before the bend starts, only the side the bend is made towards (left sensor → right) moves into position; the sensor side is not touched. BOTH SIDES: previous behaviour.',
+  // 2026-11-28 — gönye otomatik
+  'GÖNYE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC SQUARE-UP (BY ROLL DIAMETER)',
+  "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır, büküm hesabındaki yan top konumu buna göre hesaplanır. KAPALI: sabit gönye.":
+    'ON: the diameter difference is corrected so the tops of the three lower rolls stay on one line at square-up (10.5 / 3.75 are for 220 rolls). If the lower roll is larger, the right and left rolls rise further by (lower diameter − side diameter) ÷ 2 ÷ sin θ (280/220 → +33.67 mm); if the side rolls are larger, the lower roll rises further by half the difference. Stages stay the same relative to square-up; the side roll position in the bending calculation is calculated accordingly. OFF: fixed square-up.',
   // 2026-11-28 — ölçüm yöntemi (temas + sabitlenme)
   'ÖLÇÜM YÖNTEMİ': 'MEASUREMENT METHOD',
   'SABİTLENİNCE': 'WHEN STABLE',
