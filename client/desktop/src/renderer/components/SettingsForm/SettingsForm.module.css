@@ -57,7 +57,7 @@
 
 .valueBlock { display: flex; align-items: center; gap: 8px; }
 .valueBtn {
-  min-width: 120px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 128px; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 6px;
   border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 4px 12px;
   background: #f9fafb; cursor: pointer;
 }
@@ -65,14 +65,14 @@
 .valueNum { font-size: 18px; font-weight: 800; font-family: var(--font-mono); color: var(--color-text); }
 .unit { font-size: 13px; font-weight: 700; color: var(--color-text-muted); }
 .nullBtn {
-  min-height: 44px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 4px 10px; background: #fff;
+  min-height: 52px; min-width: 64px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 4px 10px; background: #fff;
   font-size: 12px; font-weight: 800; color: #6b7280; cursor: pointer;
 }
 .nullBtn:disabled { opacity: 0.4; cursor: default; }
 
 .segmented { display: flex; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
 .segBtn {
-  min-height: 44px; padding: 4px 12px; font-size: 12px; font-weight: 800; letter-spacing: 0.03em;
+  min-height: 52px; min-width: 76px; padding: 4px 14px; font-size: 13px; font-weight: 800; letter-spacing: 0.03em;
   background: #fff; color: var(--color-text); border: none; cursor: pointer;
 }
 .segBtn + .segBtn { border-left: 1.5px solid #cbd5e1; }
@@ -80,12 +80,12 @@
 
 .resetBtn {
   background: #f4ecdc; border: 2px solid #d07070; border-radius: 8px;
-  min-height: 44px; padding: 8px 22px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em;
+  min-height: 56px; padding: 8px 26px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
   color: var(--color-text); cursor: pointer;
 }
 .saveBtn {
   background: #16a34a; color: #fff; border: 2px solid #15803d; border-radius: 8px;
-  min-height: 44px; padding: 8px 30px; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; cursor: pointer;
+  min-height: 56px; padding: 8px 34px; font-size: 17px; font-weight: 800; letter-spacing: 0.08em; cursor: pointer;
 }
 .saveBtn:disabled, .resetBtn:disabled { opacity: 0.45; cursor: default; }
 
@@ -96,7 +96,7 @@
 /* Sekmeler */
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .tab {
-  min-height: 44px; padding: 6px 14px; border-radius: 8px; border: 2px solid #d07070; background: #fff;
+  min-height: 52px; padding: 6px 16px; border-radius: 8px; border: 2px solid #d07070; background: #fff;
   font-size: 13px; font-weight: 800; letter-spacing: 0.05em; color: var(--color-text); cursor: pointer;
 }
 .tab[data-on] { background: #2a2a2a; border-color: #2a2a2a; color: #fff; }
@@ -144,7 +144,7 @@
 .columns .card + .card { margin-top: 0; }
 .pager { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 16px; }
 .pagerBtn {
-  width: 64px; height: 44px; border-radius: 8px; border: 2px solid #d07070; background: #fff;
+  width: 88px; height: 56px; border-radius: 8px; border: 2px solid #d07070; background: #fff;
   color: var(--color-text); display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .pagerBtn:disabled { opacity: 0.35; cursor: default; }
@@ -152,27 +152,11 @@
 /* Sayfa içine gömülü alt buton satırı (gövde kenarına yaslı) */
 .footerInBody { margin: 0 -16px -12px; }
 
-/* 2026-11-29 — açıklama (i) düğmesi + pencere (satır içinde yazı yerine) */
+/* 2026-11-29 — açıklama (?) düğmesi: uygulamadaki diğer bilgi işaretleriyle aynı (mavi, çerçevesiz); dokunma alanı 52 px */
 .labelLine { align-items: center; }
 .infoBtn {
-  width: 28px; height: 28px; flex-shrink: 0; padding: 0; border-radius: 50%; margin-left: 8px; vertical-align: middle;
-  border: 1.5px solid #9ca3af; background: #fff; color: #4b5563;
+  width: 52px; height: 52px; margin: -10px -8px -10px 2px; padding: 0; flex-shrink: 0; vertical-align: middle;
+  border: none; background: transparent; color: #4a90d9; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
-.infoBtn:active { background: #eef2ff; }
-.infoBtn svg { width: 16px; height: 16px; }
-.infoOverlay {
-  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-start; justify-content: center;
-  padding: 220px 24px 24px; background: rgba(0, 0, 0, 0.45);
-}
-.infoCard {
-  width: 100%; max-width: 640px; background: #fff; border-radius: 14px; padding: 24px 28px;
-  border-top: 6px solid #d07070; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  display: flex; flex-direction: column; gap: 14px;
-}
-.infoTitle { font-size: 18px; font-weight: 900; letter-spacing: 0.04em; color: var(--color-text); }
-.infoText { margin: 0; font-size: 16px; line-height: 1.5; color: #374151; white-space: pre-line; }
-.infoClose {
-  align-self: flex-end; min-width: 140px; min-height: 48px; border-radius: 8px; border: none;
-  background: #1f2937; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer;
-}
+.infoBtn:active { color: #2d6fb8; background: rgba(74, 144, 217, 0.12); }

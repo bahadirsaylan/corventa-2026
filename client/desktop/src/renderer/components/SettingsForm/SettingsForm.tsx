@@ -5,8 +5,8 @@
 // Değerler ham sayı olarak tutulur; satıra dokunulmadıkça backend'deki değer birebir korunur.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import NumpadModal from '@/components/NumpadModal/NumpadModal'
+import InfoModal from '@/pages/RingBendingMeasurementsPage/InfoModal'
 import { useT } from '@/i18n'
 import { Icon } from '@/components/Icon'
 import styles from './SettingsForm.module.css'
@@ -286,8 +286,9 @@ export function SettingsSection({
   )
 }
 
-/** (2026-11-29, kullanıcı: "her yere yazı yazmak yerine info butonu olsun") — etiketin yanında küçük (i); dokununca
- *  açıklama pencerede açılır, pencerenin herhangi bir yerine dokununca kapanır. */
+/** (2026-11-29, kullanıcı: "her yere yazı yazmak yerine info butonu olsun"; "diğer info işaretleriyle aynı olsun, eldivenle basılabilsin")
+ *  etiketin yanında uygulamanın standart mavi (?) işareti (Icon "help", ölçü ekranlarındaki gibi); dokunma alanı 52 px.
+ *  Açıklama ortak bilgi penceresinde (InfoModal) açılır — ⊗ veya dışına dokununca kapanır. */
 export function InfoButton({ title, text }: { title: string; text: string }) {
   const t = useT()
   const [open, setOpen] = useState(false)
@@ -302,21 +303,9 @@ export function InfoButton({ title, text }: { title: string; text: string }) {
           setOpen(true)
         }}
       >
-        <Icon name="info" size="sm" />
+        <Icon name="help" size={30} />
       </button>
-      {open &&
-        createPortal(
-          <div className={styles.infoOverlay} onClick={() => setOpen(false)} role="dialog" aria-modal="true">
-            <div className={styles.infoCard}>
-              <div className={styles.infoTitle}>{title}</div>
-              <p className={styles.infoText}>{text}</p>
-              <button type="button" className={styles.infoClose} onClick={() => setOpen(false)}>
-                {t('TAMAM')}
-              </button>
-            </div>
-          </div>,
-          document.body,
-        )}
+      {open && <InfoModal variant="settings" title={title} description={text} onClose={() => setOpen(false)} />}
     </>
   )
 }
