@@ -168,6 +168,40 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
     }
   }, [])
 
+  // 2026-11-29 (kullanıcı: "seçenek aktif edince / veri girince inputlar sağa kayıyor") — fiziksel klavyeyle (Tab vb.) odak gizli
+  // sütundaki bir öğeye geçince tarayıcı kutuyu YARIM sayfa kaydırıyordu (ör. 0,89 / 1,44 sayfa) ve scroll olayı gelmediği için
+  // hizalanmıyordu. Odak değişince odaklanan öğenin sayfasına TAM hizalı geç; kutu yine de yarım kayarsa en yakın sayfaya oturt.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const snap = () => {
+      const st = stride(el)
+      if (st <= 0) return
+      const p = Math.round(el.scrollLeft / st)
+      if (Math.abs(el.scrollLeft - p * st) > 1) el.scrollLeft = p * st
+      setPage((cur) => (cur === p ? cur : p))
+    }
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null
+      if (!t) return
+      // tarayıcının odak kaydırmasından SONRA çalışsın (rAF pencere arka plandayken hiç çalışmıyor → setTimeout)
+      window.setTimeout(() => {
+        const st = stride(el)
+        if (st <= 0) return
+        const left = t.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
+        const p = Math.max(0, Math.floor((left + 1) / st))
+        el.scrollLeft = p * st
+        setPage((cur) => (cur === p ? cur : p))
+      })
+    }
+    el.addEventListener('focusin', onFocusIn)
+    el.addEventListener('scroll', snap)
+    return () => {
+      el.removeEventListener('focusin', onFocusIn)
+      el.removeEventListener('scroll', snap)
+    }
+  }, [])
+
   useEffect(() => setPage(0), [resetKey])
 
   useLayoutEffect(() => {

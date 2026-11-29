@@ -135,7 +135,7 @@
 .columns {
   flex: 1; min-height: 0;
   column-count: 2; column-gap: 14px; column-fill: auto;
-  overflow: hidden;
+  overflow: hidden; overflow-anchor: none; /* 2026-11-29: satır büyüyünce tarayıcı kaydırma düzeltmesi kutuyu yarım sayfa kaydırmasın */
 }
 .columns > *, .columns .card { margin-bottom: 10px; }
 .columns .card { break-inside: avoid; -webkit-column-break-inside: avoid; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
