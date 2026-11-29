@@ -7,7 +7,8 @@ import type { FieldDef, SectionDef } from '@/components/SettingsForm/SettingsFor
 import { SIDE_RULERS, sideRulerSettingKeys, type SideRulerKey } from '@shared/sideRulers'
 
 // Proses parametreleri DB'ye kaydedilir; makine yazılımı şimdilik aynı değerleri sabit kullanıyor.
-const PENDING = 'Kaydedilir; makine yazılımına bağlanması sonraki güncellemede.'
+// 2026-11-29: 'sonraki güncellemede bağlanacak' (PENDING) notu kaldırıldı — adaptif temas, boşluk alma hızı ve geri esneme
+// düzeltmesi ayarları artık makineye uygulanıyor (backend Core/Models/BendingTuning).
 
 export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
   {
@@ -601,7 +602,6 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
       },
       {
         title: 'ADAPTİF TEMAS (PASO 1)',
-        note: PENDING,
         fields: [
           { key: 'adaptiveJogSpeedPercent', label: 'TEMAS ARAMA HIZI', unit: '%', min: 5, max: 100, integer: true },
           { key: 'adaptiveSampleIntervalMm', label: 'ÖRNEK ARALIĞI', unit: 'mm', min: 0.1, max: 10, desc: 'Piston her bu kadar ilerlediğinde bir encoder örneği alınır.' },
@@ -651,7 +651,6 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
       },
       {
         title: 'BOŞLUK ALMA HIZI',
-        note: PENDING,
         fields: [{ key: 'slackSpeedPercent', label: 'BOŞLUK ALMA HIZI', unit: '%', min: 5, max: 100, integer: true }],
       },
       {
@@ -692,7 +691,6 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
       },
       {
         title: 'GERİ ESNEME DÜZELTMESİ',
-        note: PENDING,
         fields: [
           { key: 'springbackMaxIterations', label: 'ÇEMBER EN FAZLA İTERASYON', min: 1, max: 20, integer: true },
           { key: 'arcMeasureMaxIterations', label: 'ÇOK AÇILI EN FAZLA İTERASYON', min: 1, max: 20, integer: true },
