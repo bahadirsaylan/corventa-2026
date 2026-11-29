@@ -169,6 +169,12 @@ const en: Record<string, string> = {
   '{n} okumanın {m} tanesi gösteriliyor, tamamı makine logunda': 'showing {m} of {n} readings, all are in the machine log',
   'Ölçüm bitince okumalar burada görünür.': 'Readings appear here when the measurement ends.',
   'Henüz deneme yapılmadı.': 'No test yet.',
+  // 2026-11-29 top değişiminde boşluk alma
+  'TOP DEĞİŞİMİNDE BOŞLUK ALMA': 'SLACK TAKE-UP AT ROLL SWAP',
+  'YAP': 'DO',
+  'YAPMA': "DON'T",
+  'YAP: dairesel bükümde her top değişiminde bükmeyi yapan top geri çekildikten sonra, diğer top gelmeden önce üst top boşluk alır (pasolardaki boşluk almanın aynısı: boşluk alma mesafesi / basıncı ve BOŞLUK ALMA HIZI). Büküm, DEVAM ET, geri esneme düzeltmesi ve elle düzeltmede. YAPMA: eski davranış.':
+    "DO: in circular bending, at every roll swap the upper roll takes up slack after the bending roll retracts and before the other roll comes in (same as the per-pass slack take-up: slack distance / pressure and SLACK SPEED). In bending, CONTINUE, springback correction and manual correction. DON'T: old behaviour.",
 }
 
 export default en

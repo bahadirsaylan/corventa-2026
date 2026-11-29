@@ -553,6 +553,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-11-29 (kullanıcı / mekanikçi) — top değişiminde boşluk alma (backend Application/Services/SwapSlackTakeUp)
+            type: 'select',
+            key: 'swapSlackTakeUpEnabled',
+            label: 'TOP DEĞİŞİMİNDE BOŞLUK ALMA',
+            desc: 'YAP: dairesel bükümde her top değişiminde bükmeyi yapan top geri çekildikten sonra, diğer top gelmeden önce üst top boşluk alır (pasolardaki boşluk almanın aynısı: boşluk alma mesafesi / basıncı ve BOŞLUK ALMA HIZI). Büküm, DEVAM ET, geri esneme düzeltmesi ve elle düzeltmede. YAPMA: eski davranış.',
+            options: [
+              { value: true, label: 'YAP' },
+              { value: false, label: 'YAPMA' },
+            ],
+          },
+          {
             // 2026-11-27 (kullanıcı) — parça boyu sıfırlama mesafesinden kısa girilemez
             type: 'select',
             key: 'partMinLengthCheckEnabled',
