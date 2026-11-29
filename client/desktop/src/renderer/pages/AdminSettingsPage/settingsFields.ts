@@ -564,6 +564,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
+            type: 'select',
+            key: 'positionTargetRoundUpEnabled',
+            label: 'PİSTON HEDEFİ YUVARLAMA',
+            desc: 'PLC piston hedefini 0,1 mm adımlarla alır. YUKARI: küsurat yukarı yuvarlanır (30,64 → 30,7) — küçük ileri hareketler (boşluk alma) kaybolmaz. AŞAĞI: eski davranış, küsurat atılır (30,64 → 30,6).',
+            options: [
+              { value: true, label: 'YUKARI' },
+              { value: false, label: 'AŞAĞI' },
+            ],
+          },
+          {
             // 2026-11-27 (kullanıcı) — parça boyu sıfırlama mesafesinden kısa girilemez
             type: 'select',
             key: 'partMinLengthCheckEnabled',

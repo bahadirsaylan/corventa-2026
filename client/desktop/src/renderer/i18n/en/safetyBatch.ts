@@ -175,6 +175,11 @@ const en: Record<string, string> = {
   'YAPMA': "DON'T",
   'YAP: dairesel bükümde her top değişiminde bükmeyi yapan top geri çekildikten sonra, diğer top gelmeden önce üst top boşluk alır (pasolardaki boşluk almanın aynısı: boşluk alma mesafesi / basıncı ve BOŞLUK ALMA HIZI). Büküm, DEVAM ET, geri esneme düzeltmesi ve elle düzeltmede. YAPMA: eski davranış.':
     "DO: in circular bending, at every roll swap the upper roll takes up slack after the bending roll retracts and before the other roll comes in (same as the per-pass slack take-up: slack distance / pressure and SLACK SPEED). In bending, CONTINUE, springback correction and manual correction. DON'T: old behaviour.",
+  'PİSTON HEDEFİ YUVARLAMA': 'PISTON TARGET ROUNDING',
+  'YUKARI': 'UP',
+  'AŞAĞI': 'DOWN',
+  'PLC piston hedefini 0,1 mm adımlarla alır. YUKARI: küsurat yukarı yuvarlanır (30,64 → 30,7) — küçük ileri hareketler (boşluk alma) kaybolmaz. AŞAĞI: eski davranış, küsurat atılır (30,64 → 30,6).':
+    'The PLC takes the piston target in 0.1 mm steps. UP: the fraction is rounded up (30.64 → 30.7) so small forward moves (slack take-up) are not lost. DOWN: old behaviour, the fraction is dropped (30.64 → 30.6).',
 }
 
 export default en
