@@ -67,6 +67,8 @@ import {
   X,
   Zap,
   type LucideIcon,
+  Volume2,
+  VolumeOff,
 } from 'lucide-react'
 import { AutoBend } from './customIcons'
 
@@ -80,6 +82,8 @@ export const ICONS = {
   check: Check, //        ✓ satır içi onay işareti (checkbox, buton)
   failure: CircleX, //       ✕ başarısız sonuç kartı
   info: Info,
+  soundOn: Volume2, // 🔊 alarm sesi açık (acil stop ekranı)
+  soundOff: VolumeOff, // 🔇 alarm susturuldu (hoparlör üstü çizgi)
   help: CircleQuestionMark, // "?" bilgi butonu
 
   // ── Eylem ────────────────────────────────────────────

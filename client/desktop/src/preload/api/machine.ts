@@ -70,6 +70,7 @@ export const machineApi = {
   setAlarm: (on: boolean): Promise<unknown> => ipcRenderer.invoke(Ipc.IpcInvoke.SetAlarm, on),
   // 2026-11-20 — acil stop / encoder durması uyarısında sireni sustur (güvenlik düzelince kendiliğinden kalkar)
   muteAlarm: (): Promise<unknown> => ipcRenderer.invoke(Ipc.IpcInvoke.MuteAlarm),
+  unmuteAlarm: (): Promise<unknown> => ipcRenderer.invoke(Ipc.IpcInvoke.UnmuteAlarm),
 
   sendCommand: (command: unknown): Promise<unknown> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.SendMachineCommand, command),

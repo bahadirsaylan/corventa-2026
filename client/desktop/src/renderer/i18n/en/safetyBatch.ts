@@ -15,6 +15,9 @@ const en: Record<string, string> = {
 
   // ── Alarm ──
   'ALARMI SESSİZE AL': 'SILENCE ALARM',
+  'ALARM SESİNİ AÇ': 'TURN ALARM SOUND ON',
+  'Açıklama': 'Description',
+  'ALARM KOMUTU GÖNDERİLEMEDİ — TEKRAR DENE': 'ALARM COMMAND FAILED — TRY AGAIN',
   'SUSTURULAMADI — TEKRAR DENE': 'COULD NOT SILENCE — TRY AGAIN',
   'Alarm susturuldu': 'Alarm silenced',
 

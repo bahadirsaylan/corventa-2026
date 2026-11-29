@@ -151,3 +151,28 @@
 .pagerInfo { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--color-text); min-width: 110px; text-align: center; }
 /* Sayfa içine gömülü alt buton satırı (gövde kenarına yaslı) */
 .footerInBody { margin: 0 -16px -12px; }
+
+/* 2026-11-29 — açıklama (i) düğmesi + pencere (satır içinde yazı yerine) */
+.labelLine { align-items: center; }
+.infoBtn {
+  width: 28px; height: 28px; flex-shrink: 0; padding: 0; border-radius: 50%; margin-left: 8px; vertical-align: middle;
+  border: 1.5px solid #9ca3af; background: #fff; color: #4b5563;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.infoBtn:active { background: #eef2ff; }
+.infoBtn svg { width: 16px; height: 16px; }
+.infoOverlay {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-start; justify-content: center;
+  padding: 220px 24px 24px; background: rgba(0, 0, 0, 0.45);
+}
+.infoCard {
+  width: 100%; max-width: 640px; background: #fff; border-radius: 14px; padding: 24px 28px;
+  border-top: 6px solid #d07070; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.infoTitle { font-size: 18px; font-weight: 900; letter-spacing: 0.04em; color: var(--color-text); }
+.infoText { margin: 0; font-size: 16px; line-height: 1.5; color: #374151; white-space: pre-line; }
+.infoClose {
+  align-self: flex-end; min-width: 140px; min-height: 48px; border-radius: 8px; border: none;
+  background: #1f2937; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer;
+}

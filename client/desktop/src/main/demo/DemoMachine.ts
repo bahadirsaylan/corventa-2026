@@ -1900,6 +1900,11 @@ export class DemoMachine extends EventEmitter {
       this.state.alarmMuted = false
       return ok
     }
+    if (path === '/api/machine/alarm/unmute') {
+      this.state.alarmActive = true
+      this.state.alarmMuted = false
+      return ok
+    }
     if (path === '/api/machine/alarm/mute') {
       this.state.alarmActive = false
       this.state.alarmMuted = true

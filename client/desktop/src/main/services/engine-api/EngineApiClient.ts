@@ -470,6 +470,11 @@ export class EngineApiClient {
   muteAlarm(): Promise<unknown> {
     return http.post(`${this.baseUrl}/api/machine/alarm/mute`, {})
   }
+
+  // 2026-11-29 — alarm sesini tekrar aç (susturmayı geri al)
+  unmuteAlarm(): Promise<unknown> {
+    return http.post(`${this.baseUrl}/api/machine/alarm/unmute`, {})
+  }
 }
 
 // Tahliye HTTP timeout'u — backend'in en kötü toplamının (UnloadPartHandler: DataApi kontrolü 30sn +

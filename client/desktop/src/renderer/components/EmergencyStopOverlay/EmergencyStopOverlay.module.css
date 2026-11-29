@@ -37,6 +37,7 @@
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   color: #7f1d1d;
   text-align: center;
+  position: relative;
 }
 
 .card svg {
@@ -67,3 +68,25 @@
   font-weight: 700;
   color: #444;
 }
+
+/* 2026-11-29 — hoparlör: dokununca alarm susar (çizgili hoparlör), tekrar dokununca ses açılır */
+.soundBtn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.soundBtn[data-muted] { background: #374151; }
+.soundBtn:disabled { opacity: 0.6; }
+.card .soundBtn svg { width: 60px; height: 60px; color: #fff; }
+.soundError { margin: 0; font-size: 18px; font-weight: 800; color: #dc2626; }

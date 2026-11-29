@@ -5,6 +5,7 @@
 // Değerler ham sayı olarak tutulur; satıra dokunulmadıkça backend'deki değer birebir korunur.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import NumpadModal from '@/components/NumpadModal/NumpadModal'
 import { useT } from '@/i18n'
 import { Icon } from '@/components/Icon'
@@ -285,6 +286,41 @@ export function SettingsSection({
   )
 }
 
+/** (2026-11-29, kullanıcı: "her yere yazı yazmak yerine info butonu olsun") — etiketin yanında küçük (i); dokununca
+ *  açıklama pencerede açılır, pencerenin herhangi bir yerine dokununca kapanır. */
+export function InfoButton({ title, text }: { title: string; text: string }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.infoBtn}
+        aria-label={t('Açıklama')}
+        onClick={(e) => {
+          e.stopPropagation()
+          setOpen(true)
+        }}
+      >
+        <Icon name="info" size="sm" />
+      </button>
+      {open &&
+        createPortal(
+          <div className={styles.infoOverlay} onClick={() => setOpen(false)} role="dialog" aria-modal="true">
+            <div className={styles.infoCard}>
+              <div className={styles.infoTitle}>{title}</div>
+              <p className={styles.infoText}>{text}</p>
+              <button type="button" className={styles.infoClose} onClick={() => setOpen(false)}>
+                {t('TAMAM')}
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  )
+}
+
 /** Tek ayar satırı — özel kartlar (ör. Admin > yan dayama cetvelleri) için de dışa açık */
 export function FieldRow({
   field,
@@ -327,7 +363,10 @@ export function FieldRow({
       <div className={styles.info}>
         {/* Etiket + aralık aynı satırda (dikey yer kazancı — ayar listeleri üst alana sığsın) */}
         <span className={styles.labelLine}>
-          <span className={styles.label}>{t(field.label)}</span>
+          <span className={styles.label}>
+            {t(field.label)}
+            {field.desc && <InfoButton title={t(field.label)} text={t(field.desc)} />}
+          </span>
           {field.type !== 'select' && (field.min != null || field.max != null) && (
             <span className={styles.range}>
               {t('Aralık')}: {field.min ?? '…'} – {field.max ?? '…'}
@@ -336,7 +375,6 @@ export function FieldRow({
             </span>
           )}
         </span>
-        {field.desc && <span className={styles.desc}>{t(field.desc)}</span>}
         {error && <span className={styles.error}>{error}</span>}
       </div>
 

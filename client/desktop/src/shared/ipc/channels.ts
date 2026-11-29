@@ -77,6 +77,7 @@ export const IpcInvoke = {
   SetHydraulicMotor: 'machine:set-hydraulic-motor',
   SetFan: 'machine:set-fan', // MAKİNE DEĞERLERİ (2026-11-19) — POST /api/machine/fan
   SetAlarm: 'machine:set-alarm', // MAKİNE DEĞERLERİ (2026-11-19) — POST /api/machine/alarm
+  UnmuteAlarm: 'machine:unmute-alarm', // 2026-11-29 — alarm sesini tekrar aç — POST /api/machine/alarm/unmute
   MuteAlarm: 'machine:mute-alarm', // 2026-11-20 — ALARMI SESSİZE AL — POST /api/machine/alarm/mute
   SendMachineCommand: 'machine:send-command',
 
