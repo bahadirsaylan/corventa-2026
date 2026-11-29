@@ -44,6 +44,7 @@ import RadiusSensorCard from './RadiusSensorCard'
 import SideRulerCards from './SideRulerCards'
 import { SIDE_RULERS } from '@shared/sideRulers'
 import PressureDropTestCard from './PressureDropTestCard'
+import SensorTestCard from './SensorTestCard'
 
 const TAB_GONYE = 'GÖNYE & STAGE'
 const TAB_MAINT = 'BAKIM KURALLARI'
@@ -53,7 +54,8 @@ const TAB_CLAMP = 'SIKIŞTIRMA'
 // TEST sekmesinin alt sekmeleri (üst alana kaydırmasız sığsın diye araçlar ayrı sayfalarda)
 const TEST_SUB_TOOLS = 'BULUT & YAĞ ISITMA'
 const TEST_SUB_PRESSURE = 'BASINÇ DÜŞÜŞ TESTİ'
-const TEST_SUBS = [TEST_SUB_TOOLS, TEST_SUB_PRESSURE]
+const TEST_SUB_SENSOR = 'SENSÖR DENEMESİ' // 2026-11-29 — geri esneme ölçümünün aynısı (SensorTestCard)
+const TEST_SUBS = [TEST_SUB_TOOLS, TEST_SUB_PRESSURE, TEST_SUB_SENSOR]
 /** Bakım kuralı değişikliklerinin Change.key öneki (makine ayarlarından ayırmak için) */
 const MAINT_CHANGE_PREFIX = 'maint.'
 const ALL_STAGE_FIELDS = [STAGE_ACTIVE_FIELD, ...STAGE_FIELDS]
@@ -324,7 +326,8 @@ function AdminEditor() {
       )}
 
       <PagedColumns resetKey={tab === TAB_TEST ? `${tab}/${testSub}` : tab}>
-      {tab === TAB_TEST && !pressureSub && <TestToolsCard bendingActive={bendingActive} unsaved={machineChangeCount > 0} />}
+      {tab === TAB_TEST && testSub === TEST_SUB_SENSOR && <SensorTestCard bendingActive={bendingActive} />}
+      {tab === TAB_TEST && testSub === TEST_SUB_TOOLS && <TestToolsCard bendingActive={bendingActive} unsaved={machineChangeCount > 0} />}
       {pressureSub && <PressureDropTestCard bendingActive={bendingActive} settings={machine0} />}
       {tab === TAB_SENSOR && (
         <RadiusSensorCard
@@ -347,7 +350,7 @@ function AdminEditor() {
           </button>
         </div>
       )}
-      {!pressureSub && group?.sections.map((s) => (
+      {!pressureSub && !(tab === TAB_TEST && testSub === TEST_SUB_SENSOR) && group?.sections.map((s) => (
         <SettingsSection key={s.title} section={s} values={machine} original={machine0} onChange={set(setMachine)} />
       ))}
       {tab === TAB_SENSOR && (

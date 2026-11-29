@@ -286,6 +286,46 @@ export interface PressureDropTestStartRequest {
   windowMs?: number
   minBaseBar?: number
 }
+// 2026-11-29 SENSÖR DENEMESİ (Admin > TEST) — POST /api/sensor-test { side } → bükümdeki geri esneme ölçümünün aynısı
+export type SensorTestSide = 'Left' | 'Right'
+export interface SensorTestSample {
+  /** okumaya başlamadan bu yana ms */
+  ms: number
+  raw: number
+}
+export interface SensorTestDiagnostics {
+  /** STABLE = sabitlenme (temas + N ardışık okuma) · LEGACY = eski kayan pencere MAX */
+  mode: 'STABLE' | 'LEGACY' | (string & {})
+  outcome: string
+  baselineRaw: number
+  contactMinPulses: number
+  tolerancePulses: number
+  stableSampleCount: number
+  maxDurationMs: number
+  /** temasın başladığı okuma (0'dan), yoksa -1 */
+  contactIndex: number
+  /** sabit sayılan okumalar (0'dan), sabitlenmediyse -1 */
+  stableFrom: number
+  stableTo: number
+  peakDeviationPulses: number
+  samples: SensorTestSample[]
+}
+export interface SensorTestResult {
+  success: boolean
+  error: string | null
+  side?: string
+  sensorValueMm?: number | null
+  sensorRawValue?: number | null
+  radiusMm?: number | null
+  diameterMm?: number | null
+  halfWidthMm?: number | null
+  measurementDurationMs?: number | null
+  totalDurationMs?: number
+  pneumaticExtendWaitMs?: number
+  pneumaticRetractWaitMs?: number
+  sampleDurationMs?: number
+  diagnostics?: SensorTestDiagnostics | null
+}
 export interface PressureDropTestResult {
   success: boolean
   errorMessage: string | null

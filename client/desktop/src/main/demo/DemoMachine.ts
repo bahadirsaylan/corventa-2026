@@ -1516,6 +1516,8 @@ export class DemoMachine extends EventEmitter {
   // REST yönlendirici
   // ─────────────────────────────────────────────────────────────
 
+  private sensorTestAbort: (() => void) | null = null // SENSÖR DENEMESİ (demo)
+
   async handle(method: string, rawUrl: string, body: unknown): Promise<unknown> {
     const u = new URL(rawUrl)
     const path = u.pathname.replace(/\/+$/, '')
@@ -2082,6 +2084,48 @@ export class DemoMachine extends EventEmitter {
       return this.pressureTest.log(decodeURIComponent(path.slice('/api/pressure-drop-test/logs/'.length)), (st, msg, body) => {
         throw new HttpError(st, rawUrl, msg, body)
       })
+    }
+    // SENSÖR DENEMESİ (2026-11-29) — demo: boşta 1000, kısa vuruş piki, sonra sabit değer (simdeki temas modeli gibi)
+    if (path === '/api/sensor-test/stop' && method === 'POST') {
+      const was = this.sensorTestAbort !== null
+      this.sensorTestAbort?.()
+      return { success: was }
+    }
+    if (path === '/api/sensor-test' && method === 'POST') {
+      const side = (b as { side?: string } | null)?.side
+      if (side !== 'Left' && side !== 'Right') throw new HttpError(400, rawUrl, 'side', { success: false, error: "Taraf 'Left' veya 'Right' olmalı" })
+      if (this.sensorTestAbort) throw new HttpError(409, rawUrl, 'busy', { success: false, error: 'Sensör denemesi zaten çalışıyor' })
+      let aborted = false
+      this.sensorTestAbort = () => { aborted = true }
+      try {
+        const samples: { ms: number; raw: number }[] = []
+        const stable = 5800 + Math.round(Math.random() * 300)
+        const contactAt = 14 + Math.round(Math.random() * 6)
+        for (let i = 0; i < contactAt + 7; i++) {
+          if (aborted) return { success: false, error: 'Ölçüm iptal edildi', side, diagnostics: null }
+          const raw = i < contactAt ? 1000 + Math.round(Math.random() * 2) : i === contactAt ? 7000 : stable + Math.round(Math.random() * 4) - 2
+          samples.push({ ms: i * 62, raw })
+          await new Promise((r) => setTimeout(r, 62))
+        }
+        await new Promise((r) => setTimeout(r, 1500)) // geri çekme (demo kısaltılmış)
+        const from = samples.length - 5
+        const avgRaw = samples.slice(from).reduce((a, s) => a + s.raw, 0) / 5
+        const H = (avgRaw - 1000) * 0.0012
+        const L = 70
+        const R = (L * L + H * H) / (2 * H)
+        return {
+          success: true, error: null, side, sensorValueMm: H, sensorRawValue: Math.round(avgRaw), radiusMm: R, diameterMm: 2 * R, halfWidthMm: L,
+          measurementDurationMs: samples[samples.length - 1].ms, totalDurationMs: samples[samples.length - 1].ms + 1500,
+          pneumaticExtendWaitMs: 5000, pneumaticRetractWaitMs: 5000, sampleDurationMs: 5000,
+          diagnostics: {
+            mode: 'STABLE', outcome: `SABİTLENDİ, H ${H.toFixed(4)} mm`, baselineRaw: 1000, contactMinPulses: 100, tolerancePulses: 4,
+            stableSampleCount: 5, maxDurationMs: 10000, contactIndex: contactAt, stableFrom: from, stableTo: samples.length - 1,
+            peakDeviationPulses: 6000, samples,
+          },
+        }
+      } finally {
+        this.sensorTestAbort = null
+      }
     }
     if (path === '/api/pressure-drop-test/start' && method === 'POST') {
       const status = this.pressureTest.start(b, (st, msg, body) => {

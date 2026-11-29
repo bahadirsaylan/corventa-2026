@@ -28,6 +28,8 @@ import {
   type StartJobResponse,
   type StopUnloadResponse,
   type OilHeatingResult,
+  type SensorTestResult,
+  type SensorTestSide,
   type OilHeatingStartRequest,
   type OilHeatingStatus,
   type PressureDropTestLogDetail,
@@ -89,6 +91,9 @@ export const bendingApi = {
   pressureDropTestStart: (req: PressureDropTestStartRequest): Promise<PressureDropTestResult> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.PressureDropTestStart, req),
   pressureDropTestStop: (): Promise<PressureDropTestResult> => ipcRenderer.invoke(Ipc.IpcInvoke.PressureDropTestStop),
+  // 2026-11-29 SENSÖR DENEMESİ — ölçüm bitince döner (en fazla ~3 dk)
+  sensorTestRun: (side: SensorTestSide): Promise<SensorTestResult> => ipcRenderer.invoke(Ipc.IpcInvoke.SensorTestRun, side),
+  sensorTestStop: (): Promise<{ success: boolean }> => ipcRenderer.invoke(Ipc.IpcInvoke.SensorTestStop),
   pressureDropTestStatus: (samples?: number): Promise<PressureDropTestStatus> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.PressureDropTestStatus, samples),
   pressureDropTestLogs: (): Promise<PressureDropTestLogSummary[]> => ipcRenderer.invoke(Ipc.IpcInvoke.PressureDropTestLogs),

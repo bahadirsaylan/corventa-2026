@@ -24,6 +24,8 @@ export const IpcInvoke = {
   // Basınç düşüş testi (Admin Ayarları > TEST) — seçilen yan top ileri, basınç düşüşü kuralı izlenir
   PressureDropTestStart: 'pressure-drop-test:start',
   PressureDropTestStop: 'pressure-drop-test:stop',
+  SensorTestRun: 'sensor-test:run', // 2026-11-29 — POST /api/sensor-test
+  SensorTestStop: 'sensor-test:stop', // POST /api/sensor-test/stop
   PressureDropTestStatus: 'pressure-drop-test:status',
   PressureDropTestLogs: 'pressure-drop-test:logs',
   PressureDropTestLog: 'pressure-drop-test:log',

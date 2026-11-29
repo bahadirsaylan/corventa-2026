@@ -143,6 +143,32 @@ const en: Record<string, string> = {
   'KARŞI TARAF EK MESAFE': 'OPPOSITE SIDE EXTRA DISTANCE',
   'Dairesel bükümde karşı taraf yan dayamaları, ilk rotasyonda parça emniyet payı + stage XA1 + bu kadar ilerleyince gelir.':
     'In circular bending the opposite side supports come in once the part has travelled safety margin + stage XA1 + this distance in the first rotation.',
+  // 2026-11-29 SENSÖR DENEMESİ
+  'SENSÖR DENEMESİ': 'SENSOR TEST',
+  'ÖLÇÜM SENSÖRÜ': 'MEASURING SENSOR',
+  'ÖLÇ': 'MEASURE',
+  'DURDURULUYOR…': 'STOPPING…',
+  'ÖLÇÜLÜYOR — gövde geri, pnömatik uzar, sensör okunur, pnömatik geri çekilir…': 'MEASURING — body back, pneumatic extends, sensor is read, pneumatic retracts…',
+  'Parçayı sensörün önüne koyun ve ÖLÇ deyin.': 'Place the part in front of the sensor and press MEASURE.',
+  'Büküm devam ediyor — deneme yapılamaz.': 'Bending in progress — test not possible.',
+  'Ölçüm yapılamadı': 'Measurement failed',
+  'PARÇA ÇAPI (Ø)': 'PART DIAMETER (Ø)',
+  'SEHİM (H)': 'SAG (H)',
+  'YARIÇAP (R)': 'RADIUS (R)',
+  'YARIM GENİŞLİK (L)': 'HALF WIDTH (L)',
+  'OKUMA SÜRESİ': 'READING TIME',
+  'TOPLAM SÜRE': 'TOTAL TIME',
+  'OKUMA SAYISI': 'READINGS',
+  'Ayarlar: uzatma bekleme {a} ms · ölçüm süresi {b} ms · geri çekme {c} ms': 'Settings: extend wait {a} ms · sample time {b} ms · retract {c} ms',
+  'OKUMALAR': 'READINGS',
+  'boştaki {b} · temas eşiği {c} · ±{t} pulse': 'idle {b} · contact threshold {c} · ±{t} pulse',
+  'Okuma (ham)': 'Reading (raw)',
+  'Temas başı': 'Contact start',
+  'Sabit sayılan': 'Counted as stable',
+  'Biçim ms:ham · turuncu = temas başı · yeşil = sabit sayılan (H bunların ortalaması)': 'Format ms:raw · orange = contact start · green = counted as stable (H is their average)',
+  '{n} okumanın {m} tanesi gösteriliyor, tamamı makine logunda': 'showing {m} of {n} readings, all are in the machine log',
+  'Ölçüm bitince okumalar burada görünür.': 'Readings appear here when the measurement ends.',
+  'Henüz deneme yapılmadı.': 'No test yet.',
 }
 
 export default en

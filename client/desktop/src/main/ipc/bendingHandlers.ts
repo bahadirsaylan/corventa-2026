@@ -81,6 +81,16 @@ export function registerBendingHandlers(): void {
     log.info('pressure-drop-test-start', { req })
     return engineApi.pressureDropTestStart(req)
   })
+  ipcMain.handle(Ipc.IpcInvoke.SensorTestRun, async (_evt, side: unknown) => {
+    const s = side === 'Right' ? 'Right' : side === 'Left' ? 'Left' : null
+    if (!s) return { success: false, error: 'Taraf seçilmedi' }
+    log.warn('sensor-test-run', { side: s })
+    return engineApi.sensorTestRun(s)
+  })
+  ipcMain.handle(Ipc.IpcInvoke.SensorTestStop, async () => {
+    log.warn('sensor-test-stop')
+    return engineApi.sensorTestStop()
+  })
   ipcMain.handle(Ipc.IpcInvoke.PressureDropTestStop, async () => {
     log.warn('pressure-drop-test-stop')
     return engineApi.pressureDropTestStop()

@@ -32,6 +32,7 @@ import type {
   PressureDropTestLogDetail,
   PressureDropTestLogSummary,
   PressureDropTestResult,
+  SensorTestResult,
   PressureDropTestStartRequest,
   PressureDropTestStatus,
   UnloadPartRequest,
@@ -187,6 +188,22 @@ export class EngineApiClient {
   // Basınç düşüş testi — 400/409 gövdesi de { success, errorMessage, status } (mesaj kaybolmasın)
   async pressureDropTestStart(req: PressureDropTestStartRequest): Promise<PressureDropTestResult> {
     return this.pressureDropTestCall(() => http.post<PressureDropTestResult>(`${this.baseUrl}/api/pressure-drop-test/start`, req))
+  }
+
+  // 2026-11-29 SENSÖR DENEMESİ — ölçüm bitince döner; 400/409 gövdesi { success:false, error } (mesaj kaybolmasın)
+  async sensorTestRun(side: 'Left' | 'Right'): Promise<SensorTestResult> {
+    try {
+      return await http.post<SensorTestResult>(`${this.baseUrl}/api/sensor-test`, { side }, { timeoutMs: 180_000 })
+    } catch (err) {
+      if (err instanceof HttpError && err.body && typeof err.body === 'object' && 'error' in err.body) {
+        return { success: false, error: String((err.body as { error?: unknown }).error ?? 'Sensör denemesi başlatılamadı') }
+      }
+      throw err
+    }
+  }
+
+  async sensorTestStop(): Promise<{ success: boolean }> {
+    return http.post<{ success: boolean }>(`${this.baseUrl}/api/sensor-test/stop`, {})
   }
 
   async pressureDropTestStop(): Promise<PressureDropTestResult> {
