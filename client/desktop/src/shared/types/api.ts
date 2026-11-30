@@ -316,6 +316,10 @@ export interface SensorTestDiagnostics {
   tolerancePulses: number
   stableSampleCount: number
   maxDurationMs: number
+  /** 2026-11-30 temastan sonra şok beklemesi ms (0 = yok; eski backend göndermez) */
+  settleMs?: number
+  /** bekleme bittikten sonraki ilk okuma (0'dan), yoksa -1 */
+  settleEndIndex?: number
   /** temasın başladığı okuma (0'dan), yoksa -1 */
   contactIndex: number
   /** sabit sayılan okumalar (0'dan), sabitlenmediyse -1 */

@@ -4,12 +4,27 @@
 // Backend POST /api/sensor-test — bükümdeki ölçüm komutunun aynısı, aynı ayarlarla (gövde geri → pnömatik uzar → okur → geri çekilir →
 // sorunsuzsa gövde yerine). Ekranda H / R / Ø + tüm okumalar (grafik + liste: temas başı, sabit sayılan okumalar). Okumalar API loguna da yazılır.
 // Eldivenle kullanılabilsin: taraf seçimi ve ÖLÇ / DURDUR büyük düğmeler.
+// 2026-11-30 (kullanıcı): ÖLÇÜM AYARLARI (şok beklemesi / okuma sayısı / tolerans) burada da düzenlenir — KAYDET makine ayarına yazar,
+// bükümdeki ölçüm de aynı ayarı kullanır.
 
 import { useEffect, useRef, useState } from 'react'
 import type { SensorTestResult, SensorTestSide } from '@shared/types'
-import { InfoButton, settingsFormStyles as styles } from '@/components/SettingsForm/SettingsForm'
+import {
+  FieldRow,
+  InfoButton,
+  settingsFormStyles as styles,
+  type FieldDef,
+  type SettingValue,
+  type Values,
+} from '@/components/SettingsForm/SettingsForm'
+import { MEASURE_SETTLE_DESC } from './settingsFields'
 import { useT } from '@/i18n'
 import css from './SensorTestCard.module.css'
+
+const SETTINGS_INFO =
+  'Sensör parçaya değince önce ŞOK BEKLEMESİ kadar beklenir (bu sürede okumalar sayılmaz), sonra art arda OKUMA SAYISI kadar okuma ' +
+  '± TOLERANS içinde kalınca ölçüm biter; çap bu okumaların ortalamasından hesaplanır. KAYDET makine ayarına yazar: bükümdeki geri ' +
+  'esneme ölçümü de aynı değerleri kullanır (Admin Ayarları ölçüm alanlarıyla aynı ayar).'
 
 const INFO =
   'Bükümdeki geri esneme ölçümünün aynısı, aynı ayarlarla çalışır: ölçüm tarafındaki gövde geri çekilir, pnömatik uzar, sensör ' +
@@ -18,8 +33,26 @@ const INFO =
   'yerine döner. Parçayı sensörün önüne koyup ÖLÇ deyin — sonuçta parçanın çapı görünür. Tüm okumalar makine loguna da yazılır. ' +
   'Hidrolik motor çalışıyor olmalı; büküm, tahliye ya da başka bir test sürerken deneme yapılamaz.'
 
-export default function SensorTestCard({ bendingActive }: { bendingActive: boolean }) {
+const SETTING_FIELDS: FieldDef[] = [
+  { key: 'measureSettleMs', label: 'ŞOK BEKLEMESİ', unit: 'ms', min: 0, max: 10000, integer: true, desc: MEASURE_SETTLE_DESC },
+  { key: 'measureStableSampleCount', label: 'OKUMA SAYISI', unit: 'adet', min: 2, max: 50, integer: true, desc: 'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 10).' },
+  { key: 'measureStableTolerancePulses', label: 'TOLERANS', unit: '± pulse', min: 0, max: 10000, integer: true, desc: 'Sabit sayılan okumaların hepsi bu aralıkta olmalı (en büyük − en küçük ≤ 2 × tolerans). 1 pulse = makine ayarındaki pulse başına mm (vars. 4).' },
+]
+
+export default function SensorTestCard({
+  bendingActive,
+  onSettingsSaved,
+}: {
+  bendingActive: boolean
+  /** kaydedilen ayarlar — Admin sayfasının kendi kopyası güncellensin */
+  onSettingsSaved?: (patch: Values) => void
+}) {
   const t = useT()
+  const [cfg0, setCfg0] = useState<Values | null>(null)
+  const [cfg, setCfg] = useState<Values>({})
+  const [mmPerPulse, setMmPerPulse] = useState<number | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [side, setSide] = useState<SensorTestSide>('Left')
   const [running, setRunning] = useState(false)
   const [stopping, setStopping] = useState(false)
@@ -27,6 +60,48 @@ export default function SensorTestCard({ bendingActive }: { bendingActive: boole
   const [err, setErr] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const startedAt = useRef(0)
+
+  useEffect(() => {
+    let alive = true
+    window.corventa.settings
+      .getMachine()
+      .then((m) => {
+        if (!alive) return
+        const mv = m as Values
+        const v: Values = Object.fromEntries(SETTING_FIELDS.map((f) => [f.key, mv[f.key] ?? null]))
+        setCfg0(v)
+        setCfg(v)
+        const p = Number(mv.radiusSensorMmPerPulse)
+        setMmPerPulse(Number.isFinite(p) && p > 0 ? p : null)
+      })
+      .catch(() => {
+        if (alive) setSaveMsg({ ok: false, text: t('Ölçüm ayarları okunamadı') })
+      })
+    return () => {
+      alive = false
+    }
+  }, [t])
+
+  const changedKeys = cfg0 ? SETTING_FIELDS.map((f) => f.key).filter((k) => cfg[k] !== cfg0[k]) : []
+
+  async function saveSettings() {
+    if (!changedKeys.length) return
+    setSaving(true)
+    setSaveMsg(null)
+    const patch: Values = Object.fromEntries(changedKeys.map((k) => [k, cfg[k]]))
+    try {
+      await window.corventa.settings.updateMachine(patch as Record<string, SettingValue>)
+      setCfg0((o) => ({ ...(o ?? {}), ...patch }))
+      onSettingsSaved?.(patch)
+      setSaveMsg({ ok: true, text: t('Kaydedildi — büküm ölçümü de bu ayarları kullanır.') })
+    } catch (e) {
+      setSaveMsg({ ok: false, text: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const tol = Number(cfg.measureStableTolerancePulses)
 
   useEffect(() => {
     if (!running) return
@@ -125,23 +200,68 @@ export default function SensorTestCard({ bendingActive }: { bendingActive: boole
             <Cell label={t('SEHİM (H)')} value={ok ? `${fmt(result.sensorValueMm, 4)} mm` : '—'} />
             <Cell label={t('YARIÇAP (R)')} value={ok ? `${fmt(result.radiusMm, 2)} mm` : '—'} />
             <Cell label={t('YARIM GENİŞLİK (L)')} value={`${fmt(result.halfWidthMm, 1)} mm`} />
-            <Cell label={t('OKUMA SÜRESİ')} value={result.measurementDurationMs != null ? `${(result.measurementDurationMs / 1000).toFixed(1)} ${t('sn')}` : '—'} />
-            <Cell label={t('TOPLAM SÜRE')} value={result.totalDurationMs != null ? `${(result.totalDurationMs / 1000).toFixed(1)} ${t('sn')}` : '—'} />
-            <Cell label={t('OKUMA SAYISI')} value={d ? String(d.samples.length) : '—'} />
           </div>
         )}
-        {result && (
-          <p className={css.note}>
-            {t('Ayarlar: uzatma bekleme {a} ms · ölçüm süresi {b} ms · geri çekme {c} ms', {
-              a: result.pneumaticExtendWaitMs ?? '—',
-              b: result.sampleDurationMs ?? '—',
-              c: result.pneumaticRetractWaitMs ?? '—',
-            })}
+        {result?.diagnostics && <p className={css.note}>{t('Okumalar, grafik ve süreler sonraki sayfada (›).')}</p>}
+      </div>
+
+      {/* ── Sağ sütun: ölçüm ayarları (makine ayarı — büküm de kullanır) — ÖLÇ ile yan yana, dene → düzelt → dene ── */}
+      <div className={styles.card} style={{ breakBefore: 'column' }}>
+        <div className={css.head}>
+          <span className={styles.sectionTitle}>{t('ÖLÇÜM AYARLARI')}</span>
+          <InfoButton title={t('ÖLÇÜM AYARLARI')} text={t(SETTINGS_INFO)} />
+        </div>
+        {cfg0 ? (
+          SETTING_FIELDS.map((f) => (
+            <FieldRow
+              key={f.key}
+              field={f}
+              value={cfg[f.key]}
+              changed={changedKeys.includes(f.key)}
+              disabled={running || saving}
+              onChange={(v) => {
+                setSaveMsg(null)
+                setCfg((o) => ({ ...o, [f.key]: v }))
+              }}
+            />
+          ))
+        ) : (
+          <p className={css.status}>{saveMsg?.text ?? t('Yükleniyor…')}</p>
+        )}
+        {cfg0 && mmPerPulse != null && Number.isFinite(tol) && (
+          <p className={css.note}>{t('± {p} pulse = ± {mm} mm', { p: tol, mm: (tol * mmPerPulse).toFixed(4) })}</p>
+        )}
+        {cfg0 && (
+          <div className={css.actions}>
+            <button
+              type="button"
+              className={`${styles.resetBtn} ${css.midBtn}`}
+              disabled={!changedKeys.length || saving || running}
+              onClick={() => {
+                setCfg(cfg0)
+                setSaveMsg(null)
+              }}
+            >
+              {t('VAZGEÇ')}
+            </button>
+            <button
+              type="button"
+              className={`${styles.saveBtn} ${css.midBtn}`}
+              disabled={!changedKeys.length || saving || running || bendingActive}
+              onClick={() => void saveSettings()}
+            >
+              {saving ? t('KAYDEDİLİYOR…') : t('KAYDET')}
+            </button>
+          </div>
+        )}
+        {cfg0 && saveMsg && (
+          <p className={css.status} data-kind={saveMsg.ok ? undefined : 'err'}>
+            {saveMsg.text}
           </p>
         )}
       </div>
 
-      {/* ── Sağ sütun: okumalar (grafik + liste) ── */}
+      {/* ── 2. sayfa: okumalar (süreler + grafik + liste) ── */}
       <div className={styles.card} style={{ breakBefore: 'column' }}>
         <span className={styles.sectionTitle}>{t('OKUMALAR')}</span>
         {d ? (
@@ -149,12 +269,29 @@ export default function SensorTestCard({ bendingActive }: { bendingActive: boole
             <p className={css.outcome} data-kind={ok ? 'ok' : 'err'}>
               {d.outcome}
               {d.mode === 'STABLE' &&
-                ` · ${t('boştaki {b} · temas eşiği {c} · ±{t} pulse', { b: d.baselineRaw, c: d.contactMinPulses, t: d.tolerancePulses })}`}
+                ` · ${t('boştaki {b} · temas eşiği {c} · şok beklemesi {s} ms · {n} okuma ±{t} pulse', { b: d.baselineRaw, c: d.contactMinPulses, s: d.settleMs ?? 0, n: d.stableSampleCount, t: d.tolerancePulses })}`}
             </p>
+            {result && (
+              <div className={css.cells}>
+                <Cell label={t('OKUMA SÜRESİ')} value={result.measurementDurationMs != null ? `${(result.measurementDurationMs / 1000).toFixed(1)} ${t('sn')}` : '—'} />
+                <Cell label={t('TOPLAM SÜRE')} value={result.totalDurationMs != null ? `${(result.totalDurationMs / 1000).toFixed(1)} ${t('sn')}` : '—'} />
+                <Cell label={t('OKUMA SAYISI')} value={d ? String(d.samples.length) : '—'} />
+              </div>
+            )}
+            {result && (
+              <p className={css.note}>
+                {t('Ayarlar: uzatma bekleme {a} ms · ölçüm süresi {b} ms · geri çekme {c} ms', {
+                  a: result.pneumaticExtendWaitMs ?? '—',
+                  b: result.sampleDurationMs ?? '—',
+                  c: result.pneumaticRetractWaitMs ?? '—',
+                })}
+              </p>
+            )}
             <Chart d={d} />
             <div className={css.legend}>
               <span><i className={css.swatch} style={{ background: '#2563eb' }} />{t('Okuma (ham)')}</span>
               <span><i className={css.swatch} style={{ background: '#f59e0b' }} />{t('Temas başı')}</span>
+              {(d.settleMs ?? 0) > 0 && <span><i className={css.swatch} style={{ background: '#cbd5e1' }} />{t('Şok beklemesi (sayılmaz)')}</span>}
               <span><i className={css.swatch} style={{ background: '#16a34a' }} />{t('Sabit sayılan')}</span>
             </div>
             <div className={css.samples}>
@@ -166,6 +303,7 @@ export default function SensorTestCard({ bendingActive }: { bendingActive: boole
                     key={i}
                     className={css.sample}
                     data-contact={i === d.contactIndex || undefined}
+                    data-settle={inSettle(d, i) || undefined}
                     data-stable={(d.stableFrom >= 0 && i >= d.stableFrom && i <= d.stableTo) || undefined}
                   >
                     {d.samples[i].ms}:{d.samples[i].raw}
@@ -174,7 +312,7 @@ export default function SensorTestCard({ bendingActive }: { bendingActive: boole
               )}
             </div>
             <p className={css.note}>
-              {t('Biçim ms:ham · turuncu = temas başı · yeşil = sabit sayılan (H bunların ortalaması)')}
+              {t('Biçim ms:ham · turuncu = temas başı · gri = şok beklemesi · yeşil = sabit sayılan (H bunların ortalaması)')}
               {d.samples.length > MAX_LIST &&
                 ` · ${t('{n} okumanın {m} tanesi gösteriliyor, tamamı makine logunda', { n: d.samples.length, m: visibleSamples(d).filter((i) => i >= 0).length })}`}
             </p>
@@ -204,6 +342,13 @@ function visibleSamples(d: NonNullable<SensorTestResult['diagnostics']>): number
   return out
 }
 
+/** Temastan sonra şok beklemesi içindeki okuma mı (sabitlenmeye sayılmaz) */
+function inSettle(d: NonNullable<SensorTestResult['diagnostics']>, i: number): boolean {
+  if (!(d.settleMs && d.settleMs > 0) || d.contactIndex < 0 || i <= d.contactIndex) return false
+  const end = d.settleEndIndex ?? -1
+  return end < 0 ? true : i < end
+}
+
 function fmt(v: number | null | undefined, digits: number): string {
   return v == null || !Number.isFinite(v) ? '—' : v.toFixed(digits)
 }
@@ -215,6 +360,11 @@ function Cell({ label, value }: { label: string; value: string }) {
       <span className={css.cellValue}>{value}</span>
     </div>
   )
+}
+
+function settleEnd(d: NonNullable<SensorTestResult['diagnostics']>, n: number): number {
+  const e = d.settleEndIndex ?? -1
+  return e >= 0 && e < n ? e : n - 1
 }
 
 function Chart({ d }: { d: NonNullable<SensorTestResult['diagnostics']> }) {
@@ -237,6 +387,15 @@ function Chart({ d }: { d: NonNullable<SensorTestResult['diagnostics']> }) {
   const st = d.stableTo
   return (
     <svg className={css.chart} viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden>
+      {(d.settleMs ?? 0) > 0 && d.contactIndex >= 0 && d.contactIndex < s.length && (
+        <rect
+          x={x(s[d.contactIndex].ms)}
+          y={P}
+          width={Math.max(2, x(s[settleEnd(d, s.length)].ms) - x(s[d.contactIndex].ms))}
+          height={H - 2 * P}
+          fill="#e2e8f0"
+        />
+      )}
       {sf >= 0 && st >= sf && (
         <rect x={x(s[sf].ms) - 3} y={P} width={Math.max(6, x(s[st].ms) - x(s[sf].ms) + 6)} height={H - 2 * P} fill="#dcfce7" />
       )}

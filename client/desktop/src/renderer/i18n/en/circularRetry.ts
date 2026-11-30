@@ -44,7 +44,11 @@ const en: Record<string, string> = {
   "SABİTLENİNCE: pnömatik uzamadan önce sensörün boştaki değeri alınır; sadece bundan TEMAS EŞİĞİ kadar ayrılan okumalar kullanılır (temas öncesi değerler sayılmaz). Temastan sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca sabit sayılır, ölçüm bu okumaların ortalamasıdır (ilk vuruş piki sayılmaz). Sabitlenince hemen biter; uzatma bekleme + örnekleme süresi içinde olmazsa ölçüm hatalı. KAYAN PENCERE: eski (sabit bekleme + 5'lik ortalamaların en büyüğü).":
     'WHEN STABLE: the sensor idle value is taken before the pneumatic extends; only readings that differ from it by at least the CONTACT THRESHOLD are used (readings before contact are ignored). After contact, when READING COUNT consecutive readings stay within ± TOLERANCE the value is stable and the measurement is their average (the first impact peak is ignored). Finishes as soon as stable; if not within extend wait + sampling time the measurement fails. SLIDING WINDOW: previous (fixed wait + maximum of 5-sample averages).',
   'SABİTLENME OKUMA SAYISI': 'STABILITY READING COUNT',
-  'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 5).': 'Stable when this many consecutive readings are within tolerance (default 5).',
+  'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 10).': 'Stable when this many consecutive readings are within tolerance (default 10).',
+  // 2026-11-30 — ölçüm şok beklemesi
+  'ŞOK BEKLEMESİ': 'SHOCK WAIT',
+  'Sensör parçaya ilk değdikten sonra bu süre boyunca okumalar sayılmaz (vuruş / titreşim sönsün); sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca ölçüm biter. 0 = bekleme yok. Sensör denemesi ve büküm aynı ayarı kullanır (vars. 1000 ms).':
+    'After the sensor first touches the part, readings are not counted for this long (the impact / vibration settles); then the measurement finishes when READING COUNT consecutive readings stay within ± TOLERANCE. 0 = no wait. The sensor test and bending use the same setting (default 1000 ms).',
   'SABİTLENME TOLERANSI': 'STABILITY TOLERANCE',
   '1 pulse = 0,0005 mm → ±4 pulse = ±0,002 mm (vars. 4).': '1 pulse = 0.0005 mm → ±4 pulses = ±0.002 mm (default 4).',
   'TEMAS EŞİĞİ': 'CONTACT THRESHOLD',

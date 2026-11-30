@@ -162,6 +162,20 @@ const en: Record<string, string> = {
   'Ayarlar: uzatma bekleme {a} ms · ölçüm süresi {b} ms · geri çekme {c} ms': 'Settings: extend wait {a} ms · sample time {b} ms · retract {c} ms',
   'OKUMALAR': 'READINGS',
   'boştaki {b} · temas eşiği {c} · ±{t} pulse': 'idle {b} · contact threshold {c} · ±{t} pulse',
+  'boştaki {b} · temas eşiği {c} · şok beklemesi {s} ms · {n} okuma ±{t} pulse': 'idle {b} · contact threshold {c} · shock wait {s} ms · {n} readings ±{t} pulse',
+  'Şok beklemesi (sayılmaz)': 'Shock wait (not counted)',
+  'Biçim ms:ham · turuncu = temas başı · gri = şok beklemesi · yeşil = sabit sayılan (H bunların ortalaması)': 'Format ms:raw · orange = contact start · grey = shock wait · green = counted as stable (H is their average)',
+  // 2026-11-30 — SENSÖR DENEMESİ ölçüm ayarları
+  'ÖLÇÜM AYARLARI': 'MEASUREMENT SETTINGS',
+  'Okumalar, grafik ve süreler sonraki sayfada (›).': 'Readings, chart and durations are on the next page (›).',
+  'TOLERANS': 'TOLERANCE',
+  'Sabit sayılan okumaların hepsi bu aralıkta olmalı (en büyük − en küçük ≤ 2 × tolerans). 1 pulse = makine ayarındaki pulse başına mm (vars. 4).':
+    'All readings counted as stable must be within this range (largest − smallest ≤ 2 × tolerance). 1 pulse = the mm per pulse machine setting (default 4).',
+  'Sensör parçaya değince önce ŞOK BEKLEMESİ kadar beklenir (bu sürede okumalar sayılmaz), sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca ölçüm biter; çap bu okumaların ortalamasından hesaplanır. KAYDET makine ayarına yazar: bükümdeki geri esneme ölçümü de aynı değerleri kullanır (Admin Ayarları ölçüm alanlarıyla aynı ayar).':
+    'When the sensor touches the part it first waits for the SHOCK WAIT (readings are not counted meanwhile), then the measurement finishes when READING COUNT consecutive readings stay within ± TOLERANCE; the diameter is computed from their average. SAVE writes the machine setting: the springback measurement during bending uses the same values (same setting as the Admin Settings measurement fields).',
+  'Ölçüm ayarları okunamadı': 'Measurement settings could not be read',
+  'Kaydedildi — büküm ölçümü de bu ayarları kullanır.': 'Saved — the bending measurement uses these settings too.',
+  '± {p} pulse = ± {mm} mm': '± {p} pulse = ± {mm} mm',
   'Okuma (ham)': 'Reading (raw)',
   'Temas başı': 'Contact start',
   'Sabit sayılan': 'Counted as stable',

@@ -94,7 +94,7 @@ const DEMO_MACHINE_SETTINGS = {
   upperBallOuterDiameterMm: 280, lowerBallOuterDiameterMm: 280, leftBallOuterDiameterMm: 280, rightBallOuterDiameterMm: 280,
   rollOverlapCheckEnabled: true, rollOverlapMinClearanceMm: 0, rollOverlapJogMarginMm: 3,
   // 2026-11-26 — rotasyon top çapı → PLC + piston konumda tutma (backend varsayılanları; demoda etkisi yok)
-  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 10, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 5, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
+  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 10, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
   pistonHoldUpper: false, pistonHoldLower: true, pistonHoldLowerWhileClamped: false, pistonHoldDeadbandMm: 0.1,
   pistonHoldExitBandMm: 0.03, pistonHoldKpPctPerMm: 20, pistonHoldMinPct: 4, pistonHoldMaxPct: 8,
   pistonHoldNullRightMv: 0, pistonHoldNullLeftMv: 0, pistonHoldNullUpperMv: 0, pistonHoldNullLowerMv: 0,
@@ -2109,18 +2109,34 @@ export class DemoMachine extends EventEmitter {
       let aborted = false
       this.sensorTestAbort = () => { aborted = true }
       try {
+        // 2026-11-30 — gerçek ölçüm gibi ayarlardan: temastan sonra şok beklemesi, sonra N okuma ± tolerans
+        const ms0 = this.machineSettings as Record<string, unknown>
+        const count = Math.max(2, Number(ms0.measureStableSampleCount ?? 10))
+        const tol = Math.max(0, Number(ms0.measureStableTolerancePulses ?? 4))
+        const settle = Math.max(0, Number(ms0.measureSettleMs ?? 1000))
         const samples: { ms: number; raw: number }[] = []
         const stable = 5800 + Math.round(Math.random() * 300)
         const contactAt = 14 + Math.round(Math.random() * 6)
-        for (let i = 0; i < contactAt + 7; i++) {
+        let settleEnd = -1
+        let from = -1
+        const buf: number[] = []
+        for (let i = 0; i < 400; i++) {
           if (aborted) return { success: false, error: 'Ölçüm iptal edildi', side, diagnostics: null }
-          const raw = i < contactAt ? 1000 + Math.round(Math.random() * 2) : i === contactAt ? 7000 : stable + Math.round(Math.random() * 4) - 2
+          const sinceContact = (i - contactAt) * 62
+          // temasta pik, sonra ~1 sn sönen titreşim (± 40 pulse → ± 2)
+          const ring = sinceContact < 0 ? 0 : Math.round(40 * Math.exp(-sinceContact / 300) * Math.sin(i * 1.7))
+          const raw = i < contactAt ? 1000 + Math.round(Math.random() * 2) : i === contactAt ? 7000 : stable + ring + Math.round(Math.random() * 4) - 2
           samples.push({ ms: i * 62, raw })
           await new Promise((r) => setTimeout(r, 62))
+          if (i < contactAt || sinceContact < settle) continue
+          if (settleEnd < 0) settleEnd = i
+          buf.push(raw)
+          if (buf.length > count) buf.shift()
+          if (buf.length === count && Math.max(...buf) - Math.min(...buf) <= 2 * tol) { from = i - count + 1; break }
         }
         await new Promise((r) => setTimeout(r, 1500)) // geri çekme (demo kısaltılmış)
-        const from = samples.length - 5
-        const avgRaw = samples.slice(from).reduce((a, s) => a + s.raw, 0) / 5
+        if (from < 0) return { success: false, error: 'Ölçüm sabitlenmedi', side, diagnostics: null }
+        const avgRaw = samples.slice(from).reduce((a, s) => a + s.raw, 0) / count
         const H = (avgRaw - 1000) * 0.0012
         const L = 70
         const R = (L * L + H * H) / (2 * H)
@@ -2129,8 +2145,8 @@ export class DemoMachine extends EventEmitter {
           measurementDurationMs: samples[samples.length - 1].ms, totalDurationMs: samples[samples.length - 1].ms + 1500,
           pneumaticExtendWaitMs: 5000, pneumaticRetractWaitMs: 5000, sampleDurationMs: 5000,
           diagnostics: {
-            mode: 'STABLE', outcome: `SABİTLENDİ, H ${H.toFixed(4)} mm`, baselineRaw: 1000, contactMinPulses: 100, tolerancePulses: 4,
-            stableSampleCount: 5, maxDurationMs: 10000, contactIndex: contactAt, stableFrom: from, stableTo: samples.length - 1,
+            mode: 'STABLE', outcome: `SABİTLENDİ, H ${H.toFixed(4)} mm`, baselineRaw: 1000, contactMinPulses: 100, tolerancePulses: tol,
+            stableSampleCount: count, maxDurationMs: 10000 + settle, settleMs: settle, settleEndIndex: settle > 0 ? settleEnd : -1, contactIndex: contactAt, stableFrom: from, stableTo: samples.length - 1,
             peakDeviationPulses: 6000, samples,
           },
         }

@@ -10,6 +10,10 @@ import { SIDE_RULERS, sideRulerSettingKeys, type SideRulerKey } from '@shared/si
 // 2026-11-29: 'sonraki güncellemede bağlanacak' (PENDING) notu kaldırıldı — adaptif temas, boşluk alma hızı ve geri esneme
 // düzeltmesi ayarları artık makineye uygulanıyor (backend Core/Models/BendingTuning).
 
+/** 2026-11-30 (kullanıcı) — ölçümde şok beklemesi (SENSÖR DENEMESİ kartı da kullanır) */
+export const MEASURE_SETTLE_DESC =
+  'Sensör parçaya ilk değdikten sonra bu süre boyunca okumalar sayılmaz (vuruş / titreşim sönsün); sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca ölçüm biter. 0 = bekleme yok. Sensör denemesi ve büküm aynı ayarı kullanır (vars. 1000 ms).'
+
 export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
   {
     tab: 'MAKİNE',
@@ -796,7 +800,8 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: false, label: 'KAYAN PENCERE' },
             ],
           },
-          { key: 'measureStableSampleCount', label: 'SABİTLENME OKUMA SAYISI', unit: 'adet', min: 2, max: 50, integer: true, desc: 'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 5).' },
+          { key: 'measureSettleMs', label: 'ŞOK BEKLEMESİ', unit: 'ms', min: 0, max: 10000, integer: true, desc: MEASURE_SETTLE_DESC },
+          { key: 'measureStableSampleCount', label: 'SABİTLENME OKUMA SAYISI', unit: 'adet', min: 2, max: 50, integer: true, desc: 'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 10).' },
           { key: 'measureStableTolerancePulses', label: 'SABİTLENME TOLERANSI', unit: '± pulse', min: 0, max: 10000, integer: true, desc: '1 pulse = 0,0005 mm → ±4 pulse = ±0,002 mm (vars. 4).' },
           { key: 'measureContactMinPulses', label: 'TEMAS EŞİĞİ', unit: 'pulse', min: 1, max: 100000, integer: true, desc: 'Sensör boştaki değerden en az bu kadar ayrılınca temas sayılır (vars. 100 = 0,05 mm).' },
           {

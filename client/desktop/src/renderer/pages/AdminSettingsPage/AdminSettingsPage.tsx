@@ -326,7 +326,13 @@ function AdminEditor() {
       )}
 
       <PagedColumns resetKey={tab === TAB_TEST ? `${tab}/${testSub}` : tab}>
-      {tab === TAB_TEST && testSub === TEST_SUB_SENSOR && <SensorTestCard bendingActive={bendingActive} />}
+      {tab === TAB_TEST && testSub === TEST_SUB_SENSOR && <SensorTestCard
+          bendingActive={bendingActive}
+          onSettingsSaved={(p) => {
+            setMachine0((m) => ({ ...m, ...p }))
+            setMachine((m) => ({ ...m, ...p }))
+          }}
+        />}
       {tab === TAB_TEST && testSub === TEST_SUB_TOOLS && <TestToolsCard bendingActive={bendingActive} unsaved={machineChangeCount > 0} />}
       {pressureSub && <PressureDropTestCard bendingActive={bendingActive} settings={machine0} />}
       {tab === TAB_SENSOR && (
