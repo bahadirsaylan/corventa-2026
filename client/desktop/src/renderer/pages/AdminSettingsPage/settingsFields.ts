@@ -565,6 +565,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-11-30 (kullanıcı: "aşırı bükülen işi başarılı diye kapatma") — backend MarkOverbent
+            type: 'select',
+            key: 'overbentJobFailedEnabled',
+            label: 'AŞIRI BÜKÜLEN İŞ',
+            desc: 'BAŞARISIZ SAY: geri esneme ölçümü hedef çaptan tolerans kadar küçükse (parça fazla bükülmüş, açılamaz) iş BAŞARISIZ kapanır, "AŞIRI BÜKÜM — TOLERANS DIŞI" yazar. Hata kaydı alınmaz, bakım kilidine sayılmaz. TAMAMLANDI SAY: eski davranış.',
+            options: [
+              { value: true, label: 'BAŞARISIZ SAY' },
+              { value: false, label: 'TAMAMLANDI SAY' },
+            ],
+          },
+          {
             // 2026-11-28 (kullanıcı) — top değişiminde rotasyonun önce gidip durduğu mesafe (backend Core/Models/SwapShortRotation)
             type: 'select',
             key: 'swapShortRotationDoubleXa1Enabled',

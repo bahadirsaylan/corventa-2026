@@ -88,6 +88,14 @@ const en: Record<string, string> = {
   'DAİRESEL — TOP DEĞİŞİMİ': 'CIRCULAR — ROLL CHANGE',
   'Top değişiminde rotasyon önce bu kadar gidip durur, bükmeyi yapan top geri çekilir, diğer top gelir, sonra rotasyon devam eder (büküm, düzeltme ve elle düzeltmede). |XA1| × 2: stage XA1 değerinin iki katı. |XA1| + A: eski davranış.':
     'At a roll change the rotation first travels this far and stops, the bending roll retracts, the other roll comes in, then rotation continues (in bending, correction and manual correction). |XA1| × 2: twice the stage XA1 value. |XA1| + A: previous behaviour.',
+  "AŞIRI BÜKÜLEN İŞ":
+    "OVERBENT JOB",
+  "BAŞARISIZ SAY":
+    "MARK AS FAILED",
+  "TAMAMLANDI SAY":
+    "MARK AS COMPLETED",
+  "BAŞARISIZ SAY: geri esneme ölçümü hedef çaptan tolerans kadar küçükse (parça fazla bükülmüş, açılamaz) iş BAŞARISIZ kapanır, \"AŞIRI BÜKÜM — TOLERANS DIŞI\" yazar. Hata kaydı alınmaz, bakım kilidine sayılmaz. TAMAMLANDI SAY: eski davranış.":
+    "MARK AS FAILED: if the springback measurement is smaller than the target diameter by more than the tolerance (part overbent, cannot be opened) the job ends as FAILED with \"OVERBENT — OUT OF TOLERANCE\". No error snapshot, not counted for the maintenance lock. MARK AS COMPLETED: previous behaviour.",
 }
 
 export default en
