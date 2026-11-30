@@ -575,6 +575,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-11-30 (kullanıcı) — bilgisayar kapatma / yeniden başlatma öncesi gönye (backend ShutdownReadinessService, UI SafeShutdownModal)
+            type: 'select',
+            key: 'safeShutdownGonyeEnabled',
+            label: 'KAPATMADA GÖNYE',
+            desc: 'AL: bilgisayar kapatılırken önce sorun kontrol edilir, makine gönyeye alınır (motor kapalıysa çalıştırılır), sonra hidrolik motor, fan ve alarm kapatılıp bilgisayar kapanır. ALMA: gönye atlanır, sadece motor, fan ve alarm kapatılır. Arızada (acil stop, termik, faz) gönyesiz ya da ZORLA KAPAT seçilebilir.',
+            options: [
+              { value: true, label: 'AL' },
+              { value: false, label: 'ALMA' },
+            ],
+          },
+          {
             // 2026-11-27 (kullanıcı) — parça boyu sıfırlama mesafesinden kısa girilemez
             type: 'select',
             key: 'partMinLengthCheckEnabled',

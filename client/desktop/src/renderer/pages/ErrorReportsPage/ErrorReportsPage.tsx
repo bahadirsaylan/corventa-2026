@@ -32,6 +32,7 @@ const TRIGGER_LABELS: Record<string, string> = {
   SafetyWarning: 'GÜVENLİK UYARISI',
   EncoderStall: 'ENCODER DURMASI',
   SafeGonye: 'GÜVENLİ GÖNYE',
+  ForcedShutdown: 'ZORLA KAPATMA', // 2026-11-30
   RulersInvalid: 'CETVELLER GEÇERSİZ',
 }
 

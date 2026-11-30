@@ -6,6 +6,7 @@ import {
   Ipc,
   type ConnectionStatus,
   type MachineState,
+  type ShutdownCheck,
   type PistonJogRequest,
   type PistonPositionRequest,
   type PistonPressureRequest,
@@ -71,6 +72,8 @@ export const machineApi = {
   // 2026-11-20 — acil stop / encoder durması uyarısında sireni sustur (güvenlik düzelince kendiliğinden kalkar)
   muteAlarm: (): Promise<unknown> => ipcRenderer.invoke(Ipc.IpcInvoke.MuteAlarm),
   unmuteAlarm: (): Promise<unknown> => ipcRenderer.invoke(Ipc.IpcInvoke.UnmuteAlarm),
+  // 2026-11-30 GÜVENLİ KAPATMA — kapatmaya engel var mı
+  shutdownCheck: (): Promise<ShutdownCheck> => ipcRenderer.invoke(Ipc.IpcInvoke.ShutdownCheck),
 
   sendCommand: (command: unknown): Promise<unknown> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.SendMachineCommand, command),

@@ -33,6 +33,7 @@ import type {
   PressureDropTestLogSummary,
   PressureDropTestResult,
   SensorTestResult,
+  ShutdownCheck,
   PressureDropTestStartRequest,
   PressureDropTestStatus,
   UnloadPartRequest,
@@ -486,6 +487,11 @@ export class EngineApiClient {
   // 2026-11-20 — ALARMI SESSİZE AL (PLC nCmdAlarm=2; güvenlik düzelince backend 0'a çeker)
   muteAlarm(): Promise<unknown> {
     return http.post(`${this.baseUrl}/api/machine/alarm/mute`, {})
+  }
+
+  // 2026-11-30 — GÜVENLİ KAPATMA kontrolü
+  shutdownCheck(): Promise<ShutdownCheck> {
+    return http.get<ShutdownCheck>(`${this.baseUrl}/api/machine/shutdown-check`, { timeoutMs: 8_000 })
   }
 
   // 2026-11-29 — alarm sesini tekrar aç (susturmayı geri al)

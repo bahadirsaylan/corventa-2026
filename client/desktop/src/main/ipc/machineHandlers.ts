@@ -110,6 +110,8 @@ export function registerMachineHandlers(): void {
     return engineApi.setAlarm(!!on)
   })
 
+  ipcMain.handle(Ipc.IpcInvoke.ShutdownCheck, async () => engineApi.shutdownCheck())
+
   ipcMain.handle(Ipc.IpcInvoke.UnmuteAlarm, async () => {
     log.info('unmute alarm')
     return engineApi.unmuteAlarm()

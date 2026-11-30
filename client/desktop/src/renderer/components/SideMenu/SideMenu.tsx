@@ -9,7 +9,6 @@
 // soluk + kilitli görünür, dokununca yetki uyarısı verir.
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import CorventaLogo from '@/components/CorventaLogo/CorventaLogo'
 import { Icon } from '@/components/Icon'
@@ -24,6 +23,7 @@ import { useSideMenuStore } from '@/stores/sideMenuStore'
 import { useT } from '@/i18n'
 import { AUTO_BENDING_MODE } from '@shared/edition'
 import { SideMenuIcon, GearIcon } from './SideMenuIcons'
+import SafeShutdownModal from './SafeShutdownModal'
 import styles from './SideMenu.module.css'
 
 const QUICK_EDIT_PATH = '/settings/side-menu'
@@ -213,49 +213,9 @@ export default function SideMenu() {
         </button>
       </nav>
 
-      {power && <PowerConfirm power={power} onClose={() => setPower(null)} />}
+      {/* 2026-11-30 GÜVENLİ KAPATMA: kontrol → gönye → motor / fan / alarm kapat → PC (eski PowerConfirm yerine) */}
+      {power && <SafeShutdownModal power={power} onClose={() => setPower(null)} />}
     </>
   )
 }
 
-/** PC KAPAT / YENİDEN BAŞLAT onayı (2026-11-20). Önce hidrolik motor durdurulur (PC kapanınca PLC son komutu tutar). */
-function PowerConfirm({ power, onClose }: { power: 'restart' | 'shutdown'; onClose: () => void }) {
-  const t = useT()
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
-  const title = power === 'shutdown' ? t('BİLGİSAYAR KAPATILSIN MI?') : t('BİLGİSAYAR YENİDEN BAŞLATILSIN MI?')
-
-  async function go() {
-    if (busy) return
-    setBusy(true)
-    setMsg(null)
-    try {
-      try { await window.corventa.machine.setHydraulicMotor(false) } catch { /* makine yoksa da devam */ }
-      const r = await window.corventa.system.pcPower(power)
-      if (!r.ok) setMsg(r.error ?? t('İŞLEM YAPILAMADI'))
-      else if (r.simulated) setMsg(t('DEMO / GELİŞTİRME — BİLGİSAYAR KAPATILMADI'))
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return createPortal(
-    <div className={styles.powerOverlay} onClick={() => !busy && onClose()}>
-      <div className={styles.powerModal} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <span className={styles.powerIcon}><SideMenuIcon name={power === 'shutdown' ? 'power' : 'restart'} /></span>
-        <h2 className={styles.powerTitle}>{title}</h2>
-        <p className={styles.powerText}>{t('Hidrolik motor durdurulur, program kapanır.')}</p>
-        {msg && <p className={styles.powerMsg}>{msg}</p>}
-        <div className={styles.powerBtns}>
-          <button type="button" className={styles.powerCancel} disabled={busy} onClick={onClose}>{t('İPTAL')}</button>
-          <button type="button" className={styles.powerOk} disabled={busy} onClick={() => void go()}>
-            {power === 'shutdown' ? t('KAPAT') : t('YENİDEN BAŞLAT')}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  )
-}

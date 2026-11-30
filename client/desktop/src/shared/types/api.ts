@@ -286,6 +286,20 @@ export interface PressureDropTestStartRequest {
   windowMs?: number
   minBaseBar?: number
 }
+// 2026-11-30 GÜVENLİ KAPATMA — GET /api/machine/shutdown-check
+export interface ShutdownCheck {
+  /** meşgul durum yok → kapatılabilir */
+  canShutdown: boolean
+  /** gönye yapılabilir (ayar açık, meşgul değil, arıza yok) */
+  canGonye: boolean
+  gonyeEnabled: boolean
+  motorRunning: boolean
+  plcConnected: boolean
+  /** büküm / tahliye / test / hareket — bitene kadar kapatma yok */
+  busy: string[]
+  /** acil stop / faz / termik / PLC yok — gönye yok, gönyesiz kapatılabilir */
+  faults: string[]
+}
 // 2026-11-29 SENSÖR DENEMESİ (Admin > TEST) — POST /api/sensor-test { side } → bükümdeki geri esneme ölçümünün aynısı
 export type SensorTestSide = 'Left' | 'Right'
 export interface SensorTestSample {

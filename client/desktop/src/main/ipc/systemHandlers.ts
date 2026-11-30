@@ -10,6 +10,10 @@ import { IS_DEMO } from '@main/demo/DemoMachine'
 import { changeDemoZoom, currentDemoZoomPercent, demoWindowFitActive } from '@main/demo/demoWindow'
 import { childLogger } from '@main/lib/logger'
 import { connectivityService } from '@main/services/connectivity/ConnectivityService'
+import { engineApi } from '@main/services/engine-api/EngineApiClient'
+import { dataApi } from '@main/services/data-api/DataApiClient'
+import { getAuthUser } from '@main/services/auth/authSession'
+import { connectionManager } from '@main/services/ConnectionManager'
 import { Ipc } from '@shared'
 
 const log = childLogger('ipc:system')
@@ -41,8 +45,37 @@ export function registerSystemHandlers(): void {
   })
 
   // 2026-11-20 — PC KAPAT / YENİDEN BAŞLAT (hızlı menü). Demo / geliştirme (paketsiz) → çalıştırılmaz (simulated).
-  ipcMain.handle(Ipc.IpcInvoke.SystemPcPower, async (_evt, power: unknown) => {
+  ipcMain.handle(Ipc.IpcInvoke.SystemPcPower, async (_evt, power: unknown, force: unknown, forceReason: unknown) => {
     if (power !== 'restart' && power !== 'shutdown') return { ok: false, error: 'Geçersiz işlem' }
+    // 2026-11-30 GÜVENLİ KAPATMA: büküm / tahliye / test / hareket sürerken bilgisayar kapatılmaz (UI dışından çağrılsa da).
+    // Backend'e ulaşılamazsa (çalışmıyor → makine komut almıyor) izin verilir.
+    if (force === true) {
+      // 2026-11-30 (kullanıcı): ZORLA KAPATMA'yı kim yaptıysa DB'ye kaydedilir (Hata Kayıtları, tür ForcedShutdown) + ana süreç logu.
+      // Kayıt yazılamazsa (DataApi yok) kapatma engellenmez — iz ana süreç logunda kalır.
+      const u = getAuthUser()
+      const who = u ? `${u.username} / ${u.displayName} (${u.role})` : 'OTURUM YOK'
+      const why = typeof forceReason === 'string' && forceReason.trim() ? forceReason.trim().slice(0, 1200) : '-'
+      const reason = `ZORLA ${power === 'shutdown' ? 'KAPATMA' : 'YENİDEN BAŞLATMA'} — kullanıcı: ${who} — gönye / makine kontrolü atlandı — ekrandaki durum: ${why}`
+      log.warn('PC power ZORLA — makine kontrolü atlandı (operatör onayı)', { power, user: who, why })
+      let stateJson = '{}'
+      try { stateJson = JSON.stringify(connectionManager.getLatestState() ?? {}) } catch { /* yok */ }
+      try {
+        const r = await dataApi.createErrorSnapshot({ capturedAt: new Date().toISOString(), triggerType: 'ForcedShutdown', severity: 'warning', reason, machineStateJson: stateJson })
+        log.warn('ZORLA KAPATMA kaydedildi', { id: r?.id })
+      } catch (err) {
+        log.error('ZORLA KAPATMA DB kaydı yazılamadı — sadece bu logda', { error: (err as Error).message, reason })
+      }
+    }
+    else try {
+      const chk = await engineApi.shutdownCheck()
+      if (chk && chk.canShutdown === false) {
+        log.warn('PC power reddedildi — makine meşgul', { power, busy: chk.busy })
+        return { ok: false, error: `KAPATILAMAZ: ${chk.busy.join(' · ')}` }
+      }
+    } catch (err) {
+      log.warn('PC power — kapatma kontrolü yapılamadı (backend yok), devam', { error: (err as Error).message })
+    }
+    // Demo / geliştirme (paketsiz): kontrol ve ZORLA kaydı yukarıda gerçekten yapılır, bilgisayar kapatılmaz
     if (IS_DEMO || !app.isPackaged || process.platform !== 'win32') {
       log.info('pc power simulated', { power, demo: IS_DEMO, packaged: app.isPackaged })
       return { ok: true, simulated: true }

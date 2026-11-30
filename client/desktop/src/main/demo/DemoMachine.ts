@@ -94,7 +94,7 @@ const DEMO_MACHINE_SETTINGS = {
   upperBallOuterDiameterMm: 280, lowerBallOuterDiameterMm: 280, leftBallOuterDiameterMm: 280, rightBallOuterDiameterMm: 280,
   rollOverlapCheckEnabled: true, rollOverlapMinClearanceMm: 0, rollOverlapJogMarginMm: 3,
   // 2026-11-26 — rotasyon top çapı → PLC + piston konumda tutma (backend varsayılanları; demoda etkisi yok)
-  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 5, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
+  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 5, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
   pistonHoldUpper: false, pistonHoldLower: true, pistonHoldLowerWhileClamped: false, pistonHoldDeadbandMm: 0.1,
   pistonHoldExitBandMm: 0.03, pistonHoldKpPctPerMm: 20, pistonHoldMinPct: 4, pistonHoldMaxPct: 8,
   pistonHoldNullRightMv: 0, pistonHoldNullLeftMv: 0, pistonHoldNullUpperMv: 0, pistonHoldNullLowerMv: 0,
@@ -1528,6 +1528,17 @@ export class DemoMachine extends EventEmitter {
     // ── genel ──
     if (path === '/health') return { status: 'ok' }
     if (path === '/api/machine/state') return this.state
+    // GÜVENLİ KAPATMA (2026-11-30) — demo: acil stop (F3) arıza, çalışan iş meşgul
+    if (path === '/api/machine/shutdown-check') {
+      const busy: string[] = []
+      if (this.activeJobId != null) busy.push(`Çalışan büküm var (iş #${this.activeJobId})`)
+      const faults: string[] = isDemoEstopPressed() ? ['Acil stop basılı'] : []
+      const gonyeEnabled = this.machineSettings.safeShutdownGonyeEnabled !== false
+      return {
+        canShutdown: busy.length === 0, canGonye: gonyeEnabled && busy.length === 0 && faults.length === 0, gonyeEnabled,
+        motorRunning: this.state.hydraulicMotorState === 2, plcConnected: true, busy, faults,
+      }
+    }
 
     // ── Bulut v2: kalıp kütüphanesi, yönetilen veriler, checklist, demo servis talebi (demoCloudData.ts) ──
     const v2 = demoCloudData(rawUrl, u, path, method, b)

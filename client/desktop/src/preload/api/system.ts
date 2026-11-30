@@ -26,8 +26,10 @@ export const systemApi = {
 
   // İnternet erişimi (EXCEL 37) — son durum / hemen kontrol (değişimler events.onInternetStatusChanged ile gelir)
   // 2026-11-20 — PC KAPAT / YENİDEN BAŞLAT (sadece paketli + demo değil; aksi halde simulated: true)
-  pcPower: (power: 'restart' | 'shutdown'): Promise<{ ok: boolean; simulated?: boolean; error?: string }> =>
-    ipcRenderer.invoke(Ipc.IpcInvoke.SystemPcPower, power),
+  // 2026-11-30: force = ZORLA KAPAT (makine meşgul / arızalı olsa da — operatör iki kez onaylar)
+  // forceReason: zorla kapatmada ekranda görünen engeller / arızalar (kayda yazılır)
+  pcPower: (power: 'restart' | 'shutdown', force?: boolean, forceReason?: string): Promise<{ ok: boolean; simulated?: boolean; error?: string }> =>
+    ipcRenderer.invoke(Ipc.IpcInvoke.SystemPcPower, power, force === true, typeof forceReason === 'string' ? forceReason : ''),
 
   getInternetStatus: (): Promise<InternetStatus> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.SystemGetInternetStatus),

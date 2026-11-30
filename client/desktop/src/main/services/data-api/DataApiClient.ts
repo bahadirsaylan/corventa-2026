@@ -353,6 +353,11 @@ export class DataApiClient {
     return http.get<ErrorSnapshotPage>(`${this.baseUrl}/api/error-snapshots?${p.toString()}`)
   }
 
+  /** 2026-11-30 — ana süreçten kayıt (ZORLA KAPATMA kimin yaptığı) */
+  createErrorSnapshot(body: { capturedAt: string; triggerType: string; severity: 'error' | 'warning'; reason: string; machineStateJson: string }): Promise<{ id: number }> {
+    return http.post<{ id: number }>(`${this.baseUrl}/api/error-snapshots`, body, { timeoutMs: 4_000 })
+  }
+
   getErrorSnapshot(id: number): Promise<ErrorSnapshotDetail> {
     return http.get<ErrorSnapshotDetail>(`${this.baseUrl}/api/error-snapshots/${id}`)
   }
