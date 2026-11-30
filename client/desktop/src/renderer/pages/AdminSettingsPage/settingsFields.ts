@@ -468,10 +468,21 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             type: 'select',
             key: 'sideSupportAtSwapParallelEnabled',
             label: 'DAİRESEL — YAN DAYAMA SIRASINDA ROTASYON',
-            desc: 'DURMADAN: yan dayamalar konuma giderken top değişimi ve rotasyon devam eder; sonraki paso bükmeden önce yan dayamaların bitmesi beklenir. Tek rotasyon ön bükümde rotasyon hiç durmaz, parça 2 × stage geçince yan dayamalar başlar. DURARAK: rotasyon durur, yan dayamalar gelir, sonra devam eder (eski).',
+            desc: 'DURMADAN: yan dayamalar konuma giderken top değişimi ve rotasyon devam eder; sonraki paso bükmeden önce yan dayamaların bitmesi beklenir. Tek rotasyon ön bükümde rotasyon hiç durmaz; yan dayamaların başlama noktası aşağıdaki YAN DAYAMA BAŞLAMA ayarındadır. DURARAK: rotasyon durur, yan dayamalar gelir, sonra devam eder (eski).',
             options: [
               { value: true, label: 'DURMADAN' },
               { value: false, label: 'DURARAK' },
+            ],
+          },
+          {
+            // 2026-11-30 (kullanıcı) — yan dayamaya "git" komutunun verildiği rotasyon mesafesi (backend SideSupportTriggerAtXa1Enabled)
+            type: 'select',
+            key: 'sideSupportTriggerAtXa1Enabled',
+            label: 'DAİRESEL — YAN DAYAMA BAŞLAMA',
+            desc: '|XA1|: parça stage XA1 kadar ilerleyince yan dayamalar konuma gönderilir (rotasyon durmadan). |XA1| × 2: eski, kısa rotasyon mesafesinde. Büküm akışı (kısa rotasyon, top değişimi) değişmez. Sadece YAN DAYAMA SIRASINDA ROTASYON = DURMADAN iken geçerli.',
+            options: [
+              { value: true, label: '|XA1|' },
+              { value: false, label: '|XA1| × 2' },
             ],
           },
           { key: 'sideSupportSecondSideExtraMm', label: 'KARŞI TARAF EK MESAFE', unit: 'mm', min: 0, max: 500, desc: 'Dairesel bükümde karşı taraf yan dayamaları, ilk rotasyonda parça emniyet payı + stage XA1 + bu kadar ilerleyince gelir.' },

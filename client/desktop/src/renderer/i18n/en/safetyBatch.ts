@@ -217,6 +217,8 @@ const en: Record<string, string> = {
   "Bu işlem kullanıcı adınızla kayda geçer (Hata Kayıtları).": "This action is recorded with your user name (Error Reports).",
   "ZORLA KAPATMA": "FORCED SHUTDOWN",
   "Kapatma kontrolü yanıtı anlaşılamadı": "Shutdown check response not understood",
+  "DAİRESEL — YAN DAYAMA BAŞLAMA": "CIRCULAR — SIDE SUPPORT START",
+  "|XA1|: parça stage XA1 kadar ilerleyince yan dayamalar konuma gönderilir (rotasyon durmadan). |XA1| × 2: eski, kısa rotasyon mesafesinde. Büküm akışı (kısa rotasyon, top değişimi) değişmez. Sadece YAN DAYAMA SIRASINDA ROTASYON = DURMADAN iken geçerli.": "|XA1|: side supports are sent to position once the part has moved stage XA1 (rotation keeps running). |XA1| × 2: old, at the short-rotation distance. The bending flow (short rotation, roll swap) does not change. Only applies when ROTATION DURING SIDE SUPPORT = WITHOUT STOPPING.",
 }
 
 export default en
