@@ -239,19 +239,19 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         note: 'Bu değerler piston hedef hesabını doğrudan değiştirir. Sahada ölçülmeden değiştirmeyin.',
         fields: [
           // 2026-11-16 — her vals topu ayrı (eski tek TOP ÇAPI dördüne kopyalandı)
-          { key: 'upperBallDiameterMm', label: 'ÜST TOP ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Sıkıştırma hedefinde kullanılır. Rotasyon encoder\'ı (RV3100) üst topta — aşağıdaki ayar açıkken rotasyon mesafeleri de bu çapla hesaplanır.' },
+          { key: 'upperBallDiameterMm', label: 'ÜST TOP ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Sıkıştırma hedefinde kullanılır.' },
           // 2026-11-26 (kullanıcı: "top çapları değişebilir, SoftPLC'de de değişmeli") — PLC holding 34
           {
             type: 'select',
             key: 'rotationDiameterToPlcEnabled',
             label: 'ROTASYON TOP ÇAPINI PLC\'YE GÖNDER',
-            desc: 'AÇIK: rotasyon mm hesabı ÜST TOP ÇAPI ile yapılır (değişiklik rotasyon dururken ve iş yokken uygulanır). KAPALI: PLC sabit 220 mm kullanır (eski davranış).',
+            desc: 'AÇIK: rotasyon mm hesabı ALT TOP ÇAPI ile yapılır (değişiklik rotasyon dururken ve iş yokken uygulanır). KAPALI: PLC sabit 220 mm kullanır (eski davranış).',
             options: [
               { value: false, label: 'KAPALI' },
               { value: true, label: 'AÇIK' },
             ],
           },
-          { key: 'lowerBallDiameterMm', label: 'ALT TOP ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Büküm hesabı, sıvama ve sıkıştırma hedefinde kullanılır.' },
+          { key: 'lowerBallDiameterMm', label: 'ALT TOP ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Büküm hesabı, sıvama ve sıkıştırma hedefinde kullanılır. Rotasyon encoder\'ı (RV3100) alt topta — ROTASYON TOP ÇAPINI PLC\'YE GÖNDER açıkken rotasyon mesafeleri de bu çapla hesaplanır.' },
           { key: 'leftBallDiameterMm', label: 'SOL TOP ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'DEĞİŞKEN TOP ÇAPI FORMÜLÜ açıkken büküm hesabında yan top çapı (sağ ile aynı olmalı). Kapalıyken sadece kayıt.' },
           { key: 'rightBallDiameterMm', label: 'SAĞ TOP ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Sol ile aynı olmalı (formül sol top çapını kullanır).' },
           // 2026-11-20 — yukarıdakiler İÇ çap (parça oluk dibine oturur). DIŞ çap = kenar → üst-alt top bindirme kontrolü

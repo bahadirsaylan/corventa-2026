@@ -28,10 +28,10 @@ const en: Record<string, string> = {
   'Valf açıkken hep eklenir (+ = geri yönde). Sızıntı yönünün tersine küçük değer. Bilinmiyorsa 0.':
     'Always added while the valve is open (+ = backward). A small value against the leak direction. 0 if unknown.',
   "ROTASYON TOP ÇAPINI PLC'YE GÖNDER": 'SEND ROTATION ROLL DIAMETER TO PLC',
-  'AÇIK: rotasyon mm hesabı ÜST TOP ÇAPI ile yapılır (değişiklik rotasyon dururken ve iş yokken uygulanır). KAPALI: PLC sabit 220 mm kullanır (eski davranış).':
-    'ON: rotation mm are computed with the UPPER ROLL DIAMETER (a change is applied when rotation is stopped and no job runs). OFF: the PLC uses a fixed 220 mm (previous behaviour).',
-  "Sıkıştırma hedefinde kullanılır. Rotasyon encoder'ı (RV3100) üst topta — aşağıdaki ayar açıkken rotasyon mesafeleri de bu çapla hesaplanır.":
-    'Used for the clamping target. The rotation encoder (RV3100) is on the upper roll — with the setting below ON, rotation distances are computed with this diameter too.',
+  'AÇIK: rotasyon mm hesabı ALT TOP ÇAPI ile yapılır (değişiklik rotasyon dururken ve iş yokken uygulanır). KAPALI: PLC sabit 220 mm kullanır (eski davranış).':
+    'ON: rotation mm are computed with the LOWER ROLL DIAMETER (a change is applied when rotation is stopped and no job runs). OFF: the PLC uses a fixed 220 mm (previous behaviour).',
+  "Büküm hesabı, sıvama ve sıkıştırma hedefinde kullanılır. Rotasyon encoder'ı (RV3100) alt topta — ROTASYON TOP ÇAPINI PLC'YE GÖNDER açıkken rotasyon mesafeleri de bu çapla hesaplanır.":
+    'Used in the bending calculation, sivama and the clamping target. The rotation encoder (RV3100) is on the lower roll — with SEND ROTATION ROLL DIAMETER TO PLC ON, rotation distances are computed with this diameter too.',
 }
 
 export default en
