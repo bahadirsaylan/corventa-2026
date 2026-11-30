@@ -219,6 +219,10 @@ const en: Record<string, string> = {
   "Kapatma kontrolü yanıtı anlaşılamadı": "Shutdown check response not understood",
   "DAİRESEL — YAN DAYAMA BAŞLAMA": "CIRCULAR — SIDE SUPPORT START",
   "|XA1|: parça stage XA1 kadar ilerleyince yan dayamalar konuma gönderilir (rotasyon durmadan). |XA1| × 2: eski, kısa rotasyon mesafesinde. Büküm akışı (kısa rotasyon, top değişimi) değişmez. Sadece YAN DAYAMA SIRASINDA ROTASYON = DURMADAN iken geçerli.": "|XA1|: side supports are sent to position once the part has moved stage XA1 (rotation keeps running). |XA1| × 2: old, at the short-rotation distance. The bending flow (short rotation, roll swap) does not change. Only applies when ROTATION DURING SIDE SUPPORT = WITHOUT STOPPING.",
+  "DAİRESEL — MAKARA HER PASODA YUKARI": "CIRCULAR — REEL UP EVERY PASS",
+  "AÇIK: büküm N pasoda bitecekse parçanın gittiği taraftaki makara her pasoda rotasyonla birlikte paso / N kadar yükselir, son pasoda üst sınırda olur (paso sayısı adaptif temastan sonra değişirse yeni sayıya göre). Büküm bitince iki makara üst sınırda kalır (geri esneme). Başlangıç = makara büküm konumu, üst sınır = izin verilen aralığın üstü − MAKARA ÜST PAYI. KAPALI: makara büküm konumunda sabit.": "ON: if bending takes N passes, the reel on the side the part moves towards rises by pass / N with every pass during rotation and is at the top limit on the last pass (if the pass count changes after adaptive contact, the new count is used). When bending ends both reels stay at the top limit (springback). Start = reel bending position, top limit = top of the allowed range − REEL TOP MARGIN. OFF: reel stays at its bending position.",
+  "MAKARA ÜST PAYI": "REEL TOP MARGIN",
+  "Makara üst sınırı, izin verilen aralığın üstünden bu kadar aşağıda — kurs sonuna dayanmasın.": "The reel top limit is this much below the top of the allowed range — so it does not hit the end of stroke.",
 }
 
 export default en
