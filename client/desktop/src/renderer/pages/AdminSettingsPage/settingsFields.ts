@@ -576,6 +576,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-11-30 (kullanıcı) — renderer constants/capacityCatalog.ts (KAPASITE_KATALOGU_KADIR.xlsx)
+            type: 'select',
+            key: 'capacityCatalogAllProfilesEnabled',
+            label: 'KAPASİTE KONTROLÜ',
+            desc: 'TÜM PROFİLLER: çember ölçü ekranında kapasite kataloğu (min. çap, deformasyon, pekleşme) lama, dolu kare, dolu mil, boru, kare / dikdörtgen kutu, UPN, IPN ve HEB için çalışır; katalogda yazan stage dışındaki stage engellenir. SADECE LAMA: eski davranış (stage kontrolü yok).',
+            options: [
+              { value: true, label: 'TÜM PROFİLLER' },
+              { value: false, label: 'SADECE LAMA' },
+            ],
+          },
+          {
             // 2026-11-28 (kullanıcı) — top değişiminde rotasyonun önce gidip durduğu mesafe (backend Core/Models/SwapShortRotation)
             type: 'select',
             key: 'swapShortRotationDoubleXa1Enabled',

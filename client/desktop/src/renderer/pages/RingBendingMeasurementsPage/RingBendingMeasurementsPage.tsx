@@ -9,6 +9,7 @@ import AiRecipePreviewModal from '@/components/AiRecipePreviewModal/AiRecipePrev
 import MeasurementForm, { MeasurementValues, type PlanPreview } from './MeasurementForm'
 import { computeRingPlan } from '@/services/bendingPlanPreview'
 import { chosenStage } from '@/services/stageChoice'
+import { useStageOptions } from '@/components/StageChoice/StageChoiceField'
 import CapacityCheckModal from './CapacityCheckModal'
 import { checkCapacity, type CapacityCheck, type CapacityIssue } from '@/constants/capacityCatalog'
 import styles from './RingBendingMeasurementsPage.module.css'
@@ -136,23 +137,50 @@ export default function RingBendingMeasurementsPage() {
       ? manualTarget.stageNumber
       : null
 
+  // 2026-11-30 (kullanıcı) — kapasite kataloğu tüm profiller + stage: boru tipi (yön ekranı), kullanılacak stage
+  // (kilitli elle hedef > operatör seçimi > önerilen) ve ayar (CapacityCatalogAllProfilesEnabled, vars. AÇIK)
+  const pipeType = useBendingJobStore((s) => s.params.profileSubType)
+  const { selected: selectedStage } = useStageOptions(parseFloat(values.A) || 0)
+  const effectiveStage = manualStage ?? selectedStage?.stageNumber ?? null
+  const [capacityAllProfiles, setCapacityAllProfiles] = useState(true)
+  useEffect(() => {
+    let alive = true
+    window.corventa.settings
+      .getMachine()
+      .then((m) => {
+        if (alive) setCapacityAllProfiles((m as Record<string, unknown> | null)?.capacityCatalogAllProfilesEnabled !== false)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
   function runCapacityCheck(v: MeasurementValues) {
     return checkCapacity({
       profileId,
       direction: bendingDirection,
       a: parseFloat(v.A),
       b: parseFloat(v.B),
+      s: parseFloat(v.S),
+      pipeType,
       diameterMm: parseFloat(v.R),
       stepMm: parseFloat(v.G),
+      stageNumber: effectiveStage,
+      allProfiles: capacityAllProfiles,
     })
   }
 
+  // Canlı kapasite uyarısı — ölçüler, stage veya ayar değişince (A/B/S/R/G hepsi girilmişse)
+  useEffect(() => {
+    const keys = ['A', 'B', 'S', 'R', 'G'] as const
+    const allPresent = keys.every((k) => values[k].trim() !== '' && Number.isFinite(parseFloat(values[k])))
+    setLiveCapacityIssues(allPresent ? runCapacityCheck(values).issues : [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values.A, values.B, values.S, values.R, values.G, effectiveStage, capacityAllProfiles, profileId, bendingDirection, pipeType])
+
   function handleFormChange(v: MeasurementValues) {
     setValues(v)
-    const keys = ['A', 'B', 'R', 'G'] as const
-    if (!keys.some((k) => v[k] !== values[k])) return
-    const allPresent = keys.every((k) => v[k].trim() !== '' && Number.isFinite(parseFloat(v[k])))
-    setLiveCapacityIssues(allPresent ? runCapacityCheck(v).issues : [])
   }
 
   function handleReset() {

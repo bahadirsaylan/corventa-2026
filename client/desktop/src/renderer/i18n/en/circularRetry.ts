@@ -96,6 +96,20 @@ const en: Record<string, string> = {
     "MARK AS COMPLETED",
   "BAŞARISIZ SAY: geri esneme ölçümü hedef çaptan tolerans kadar küçükse (parça fazla bükülmüş, açılamaz) iş BAŞARISIZ kapanır, \"AŞIRI BÜKÜM — TOLERANS DIŞI\" yazar. Hata kaydı alınmaz, bakım kilidine sayılmaz. TAMAMLANDI SAY: eski davranış.":
     "MARK AS FAILED: if the springback measurement is smaller than the target diameter by more than the tolerance (part overbent, cannot be opened) the job ends as FAILED with \"OVERBENT — OUT OF TOLERANCE\". No error snapshot, not counted for the maintenance lock. MARK AS COMPLETED: previous behaviour.",
+  "KAPASİTE KONTROLÜ":
+    "CAPACITY CHECK",
+  "TÜM PROFİLLER":
+    "ALL PROFILES",
+  "SADECE LAMA":
+    "FLAT BAR ONLY",
+  "TÜM PROFİLLER: çember ölçü ekranında kapasite kataloğu (min. çap, deformasyon, pekleşme) lama, dolu kare, dolu mil, boru, kare / dikdörtgen kutu, UPN, IPN ve HEB için çalışır; katalogda yazan stage dışındaki stage engellenir. SADECE LAMA: eski davranış (stage kontrolü yok).":
+    "ALL PROFILES: on the circle measurement screen the capacity catalogue (min. diameter, deformation, work hardening) is checked for flat bar, solid square, solid round, pipe, square / rectangular tube, UPN, IPN and HEB; a stage not listed in the catalogue is blocked. FLAT BAR ONLY: previous behaviour (no stage check).",
+  "KOLAY":
+    "EASY",
+  "ZOR":
+    "HARD",
+  "BU PROFİL STAGE {stage} İLE BÜKÜLEMEZ (KAPASİTE). UYGUN STAGE: {list}.":
+    "THIS PROFILE CANNOT BE BENT WITH STAGE {stage} (CAPACITY). SUITABLE STAGE: {list}.",
 }
 
 export default en
