@@ -167,6 +167,7 @@ const en: Record<string, string> = {
   'Biçim ms:ham · turuncu = temas başı · gri = şok beklemesi · yeşil = sabit sayılan (H bunların ortalaması)': 'Format ms:raw · orange = contact start · grey = shock wait · green = counted as stable (H is their average)',
   // 2026-11-30 — SENSÖR DENEMESİ ölçüm ayarları
   'ÖLÇÜM AYARLARI': 'MEASUREMENT SETTINGS',
+  'Rulman düzeltmesi: R {raw} − {r} = {fin} mm': 'Roller correction: R {raw} − {r} = {fin} mm',
   'Okumalar, grafik ve süreler sonraki sayfada (›).': 'Readings, chart and durations are on the next page (›).',
   'TOLERANS': 'TOLERANCE',
   'Sabit sayılan okumaların hepsi bu aralıkta olmalı (en büyük − en küçük ≤ 2 × tolerans). 1 pulse = makine ayarındaki pulse başına mm (vars. 4).':

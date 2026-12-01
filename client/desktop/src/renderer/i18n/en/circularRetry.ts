@@ -45,6 +45,16 @@ const en: Record<string, string> = {
     'WHEN STABLE: the sensor idle value is taken before the pneumatic extends; only readings that differ from it by at least the CONTACT THRESHOLD are used (readings before contact are ignored). After contact, when READING COUNT consecutive readings stay within ± TOLERANCE the value is stable and the measurement is their average (the first impact peak is ignored). Finishes as soon as stable; if not within extend wait + sampling time the measurement fails. SLIDING WINDOW: previous (fixed wait + maximum of 5-sample averages).',
   'SABİTLENME OKUMA SAYISI': 'STABILITY READING COUNT',
   'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 10).': 'Stable when this many consecutive readings are within tolerance (default 10).',
+  // 2026-12-01 — ölçüm formülü L + rulman
+  'SENSÖR YARIM AÇIKLIĞI (L)': 'SENSOR HALF SPAN (L)',
+  'Ölçüm aparatının iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi bu değeri kullanır (vars. 70).':
+    'Half the distance between the two support points of the measuring fixture. Formula: R = (L² + H²) / 2H. The bending measurement and the sensor test use this value (default 70).',
+  'ÖLÇÜM RULMANI ÇAPI': 'MEASURING ROLLER DIAMETER',
+  'Ölçüm aparatının parçaya değen rulmanlarının çapı. RULMAN DÜZELTMESİ açıkken hesaplanan yarıçaptan bu çapın yarısı düşülür (vars. 35).':
+    'Diameter of the fixture rollers that touch the part. With ROLLER CORRECTION ON, half of this diameter is subtracted from the calculated radius (default 35).',
+  'RULMAN DÜZELTMESİ': 'ROLLER CORRECTION',
+  'AÇIK: rulmanlar parçanın dış yüzüne değdiği için hesaplanan yarıçaptan rulman çapının yarısı düşülür, çap = 2 × düzeltilmiş yarıçap. AI eski kayıtları otomatik çevirerek eşleştirir. KAPALI: eski formül (düzeltme yok).':
+    'ON: the rollers touch the outer surface of the part, so half the roller diameter is subtracted from the calculated radius; diameter = 2 × corrected radius. AI converts old records automatically when matching. OFF: previous formula (no correction).',
   // 2026-11-30 — ölçüm şok beklemesi
   'ŞOK BEKLEMESİ': 'SHOCK WAIT',
   'Sensör parçaya ilk değdikten sonra bu süre boyunca okumalar sayılmaz (vuruş / titreşim sönsün); sonra art arda OKUMA SAYISI kadar okuma ± TOLERANS içinde kalınca ölçüm biter. 0 = bekleme yok. Sensör denemesi ve büküm aynı ayarı kullanır (vars. 1000 ms).':

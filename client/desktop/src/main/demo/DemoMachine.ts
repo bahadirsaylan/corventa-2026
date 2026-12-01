@@ -94,7 +94,7 @@ const DEMO_MACHINE_SETTINGS = {
   upperBallOuterDiameterMm: 280, lowerBallOuterDiameterMm: 280, leftBallOuterDiameterMm: 280, rightBallOuterDiameterMm: 280,
   rollOverlapCheckEnabled: true, rollOverlapMinClearanceMm: 0, rollOverlapJogMarginMm: 3,
   // 2026-11-26 — rotasyon top çapı → PLC + piston konumda tutma (backend varsayılanları; demoda etkisi yok)
-  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 10, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
+  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 10, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
   pistonHoldUpper: false, pistonHoldLower: true, pistonHoldLowerWhileClamped: false, pistonHoldDeadbandMm: 0.1,
   pistonHoldExitBandMm: 0.03, pistonHoldKpPctPerMm: 20, pistonHoldMinPct: 4, pistonHoldMaxPct: 8,
   pistonHoldNullRightMv: 0, pistonHoldNullLeftMv: 0, pistonHoldNullUpperMv: 0, pistonHoldNullLowerMv: 0,
@@ -2138,10 +2138,14 @@ export class DemoMachine extends EventEmitter {
         if (from < 0) return { success: false, error: 'Ölçüm sabitlenmedi', side, diagnostics: null }
         const avgRaw = samples.slice(from).reduce((a, s) => a + s.raw, 0) / count
         const H = (avgRaw - 1000) * 0.0012
-        const L = 70
-        const R = (L * L + H * H) / (2 * H)
+        const L = Number(ms0.slpisLMm ?? 70) || 70
+        const rawR = (L * L + H * H) / (2 * H)
+        // 2026-12-01 — gerçek ölçüm gibi rulman düzeltmesi (ayar açıkken R − rulman çapı / 2)
+        const rollerR = ms0.measureSubtractRollerRadiusEnabled === false ? 0 : (Number(ms0.slpisRulmanCapMm ?? 35) || 0) / 2
+        const R = rawR - rollerR
         return {
           success: true, error: null, side, sensorValueMm: H, sensorRawValue: Math.round(avgRaw), radiusMm: R, diameterMm: 2 * R, halfWidthMm: L,
+          rawRadiusMm: rawR, rollerRadiusMm: rollerR,
           measurementDurationMs: samples[samples.length - 1].ms, totalDurationMs: samples[samples.length - 1].ms + 1500,
           pneumaticExtendWaitMs: 5000, pneumaticRetractWaitMs: 5000, sampleDurationMs: 5000,
           diagnostics: {

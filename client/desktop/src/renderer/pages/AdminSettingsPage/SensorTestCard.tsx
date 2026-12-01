@@ -202,6 +202,15 @@ export default function SensorTestCard({
             <Cell label={t('YARIM GENİŞLİK (L)')} value={`${fmt(result.halfWidthMm, 1)} mm`} />
           </div>
         )}
+        {ok && result && (result.rollerRadiusMm ?? 0) > 0 && result.rawRadiusMm != null && (
+          <p className={css.note}>
+            {t('Rulman düzeltmesi: R {raw} − {r} = {fin} mm', {
+              raw: fmt(result.rawRadiusMm, 2),
+              r: fmt(result.rollerRadiusMm, 2),
+              fin: fmt(result.radiusMm, 2),
+            })}
+          </p>
+        )}
         {result?.diagnostics && <p className={css.note}>{t('Okumalar, grafik ve süreler sonraki sayfada (›).')}</p>}
       </div>
 

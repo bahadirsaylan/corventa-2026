@@ -332,6 +332,9 @@ export interface SensorTestResult {
   success: boolean
   error: string | null
   side?: string
+  /** 2026-12-01 rulman düzeltmesinden önceki R ve düşülen rulman yarıçapı (kapalıyken 0; eski backend göndermez) */
+  rawRadiusMm?: number | null
+  rollerRadiusMm?: number | null
   sensorValueMm?: number | null
   sensorRawValue?: number | null
   radiusMm?: number | null

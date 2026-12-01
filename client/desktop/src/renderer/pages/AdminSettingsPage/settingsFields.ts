@@ -823,6 +823,19 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         title: 'YARIÇAP SENSÖRLERİ (GT2)',
         fields: [
           { key: 'radiusSensorMmPerPulse', label: 'PULSE BAŞINA MM', unit: 'mm', min: 0.000001, max: 1 },
+          // 2026-12-01 (kullanıcı) — ölçüm formülü: R = (L² + H²) / 2H − rulman çapı / 2 (backend SlpisLMm / SlpisRulmanCapMm / MeasureSubtractRollerRadiusEnabled)
+          { key: 'slpisLMm', label: 'SENSÖR YARIM AÇIKLIĞI (L)', unit: 'mm', min: 1, max: 1000, desc: 'Ölçüm aparatının iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi bu değeri kullanır (vars. 70).' },
+          { key: 'slpisRulmanCapMm', label: 'ÖLÇÜM RULMANI ÇAPI', unit: 'mm', min: 1, max: 200, desc: 'Ölçüm aparatının parçaya değen rulmanlarının çapı. RULMAN DÜZELTMESİ açıkken hesaplanan yarıçaptan bu çapın yarısı düşülür (vars. 35).' },
+          {
+            type: 'select',
+            key: 'measureSubtractRollerRadiusEnabled',
+            label: 'RULMAN DÜZELTMESİ',
+            desc: 'AÇIK: rulmanlar parçanın dış yüzüne değdiği için hesaplanan yarıçaptan rulman çapının yarısı düşülür, çap = 2 × düzeltilmiş yarıçap. AI eski kayıtları otomatik çevirerek eşleştirir. KAPALI: eski formül (düzeltme yok).',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
           { key: 'leftRadiusSensorZeroOffsetMm', label: 'SOL SENSÖR SIFIR OFSETİ', unit: 'mm', min: -1000, max: 1000, negative: true },
           { key: 'rightRadiusSensorZeroOffsetMm', label: 'SAĞ SENSÖR SIFIR OFSETİ', unit: 'mm', min: -1000, max: 1000, negative: true },
         ],
