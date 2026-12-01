@@ -20,6 +20,13 @@ export interface BendingJob {
   // Profile
   profileType: ProfileType
   profileSubType?: string | null
+  /** 2026-12-01 profil büküm ayarı anahtarı (backend Core/Models/ProfileBend) + büküm başı kararı (StartJob yazar) */
+  profileKey?: string | null
+  planClampMode?: 'PRESSURE' | 'POSITION' | null
+  planClampExtraMm?: number | null
+  planRotationMode?: 'SWAP' | 'SINGLE' | null
+  planSideSupportMode?: 'AUTO' | 'FIXED' | null
+  planSingleRotationReason?: 'PROFILE' | 'SHORT_PART' | null
   direction: BendingDirection
   method: BendingMethod
 
@@ -111,6 +118,8 @@ export interface BendingJobCreateRequest {
   profileType: ProfileType
   /** Profil alt tipi — boş boru: 'DIKISLI' | 'ETLI'; diğerlerinde null */
   profileSubType?: string | null
+  /** 2026-12-01 profil büküm ayarı anahtarı (constants/profileBend.ts profileBendKeyOf) */
+  profileKey?: string | null
   direction: BendingDirection
   method: BendingMethod
 

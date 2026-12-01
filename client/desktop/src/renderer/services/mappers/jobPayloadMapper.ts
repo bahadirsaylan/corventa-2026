@@ -12,6 +12,7 @@
 // CLAUDE.md "Uzman Review Hazırlığı" altında not edildi.
 
 import { t } from '@/i18n'
+import { profileBendKeyOf } from '@/constants/profileBend'
 import type { BendingJobParams, BendingProfileId } from '@/store/bendingJobStore'
 import {
   BendingDirection,
@@ -224,6 +225,8 @@ export function mapToCreateRequest(
     profileType,
     // Boş boru alt tipi (dikişli/etli) — sadece 'circle' profilinde
     profileSubType: params.profileId === 'circle' ? params.profileSubType : null,
+    // 2026-12-01 — profil büküm ayarı anahtarı (backend büküm başında sıkıştırma / rotasyon / yan dayama biçimini buna göre seçer)
+    profileKey: profileBendKeyOf(params.profileId, params.profileSubType),
     direction,
     method,
     profileA: A,
