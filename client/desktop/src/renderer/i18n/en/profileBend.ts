@@ -50,6 +50,15 @@ const en: Record<string, string> = {
   'FAZLA BÜKÜLMÜŞ': 'OVERBENT',
   'DÜZELTME YAPILACAK': 'CORRECTION FOLLOWS',
   'TEKRAR ÖLÇÜLECEK': 'WILL REMEASURE',
+  // 2026-12-01 — makara rotasyondan sonra
+  "AÇIK: büküm N pasoda bitecekse parçanın geldiği taraftaki makara her pasoda paso / N kadar yükselir, son pasoda üst sınırda olur (paso sayısı adaptif temastan sonra değişirse yeni sayıya göre). Yan dayama SABİT profillerde de çalışır. Büküm bitince iki makara üst sınırda kalır (geri esneme). Başlangıç = makara büküm konumu, üst sınır = izin verilen aralığın üstü − MAKARA ÜST PAYI. KAPALI: makara büküm konumunda sabit.":
+    'ON: if the bending takes N passes, the reel on the side the part arrives at rises by pass / N in every pass and is at the top limit in the last pass (if the pass count changes after adaptive contact, the new count is used). Also works for profiles with FIXED side supports. When bending ends both reels stay at the top limit (springback). Start = reel bending position, top limit = top of the allowed range − REEL TOP MARGIN. OFF: reel stays at its bending position.',
+  'MAKARA NE ZAMAN YÜKSELSİN': 'WHEN SHOULD THE REEL RISE',
+  'ROTASYON BİTİNCE: rotasyon sırasında makara hiç hareket etmez; rotasyon bitince parçanın geldiği tarafın makarası sonraki adımına çıkar, varınca büküm sürer. ROTASYONLA BİRLİKTE: eski davranış (rotasyon başlarken).':
+    'AFTER ROTATION: the reel never moves during rotation; when rotation ends the reel on the side the part arrived at goes to its next step, then bending continues. WITH ROTATION: previous behaviour (when rotation starts).',
+  'ROTASYON BİTİNCE': 'AFTER ROTATION',
+  'ROTASYONLA BİRLİKTE': 'WITH ROTATION',
+  'Makara üst sınırı, izin verilen aralığın üstünden bu kadar aşağıda — kurs sonuna dayanmasın (vars. 100).': 'Reel top limit is this much below the top of the allowed range — so it does not hit the end of stroke (default 100).',
 }
 
 export default en

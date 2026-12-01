@@ -494,13 +494,24 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             type: 'select',
             key: 'sideSupportReelProgressiveEnabled',
             label: 'DAİRESEL — MAKARA HER PASODA YUKARI',
-            desc: 'AÇIK: büküm N pasoda bitecekse parçanın gittiği taraftaki makara her pasoda rotasyonla birlikte paso / N kadar yükselir, son pasoda üst sınırda olur (paso sayısı adaptif temastan sonra değişirse yeni sayıya göre). Büküm bitince iki makara üst sınırda kalır (geri esneme). Başlangıç = makara büküm konumu, üst sınır = izin verilen aralığın üstü − MAKARA ÜST PAYI. KAPALI: makara büküm konumunda sabit.',
+            desc: 'AÇIK: büküm N pasoda bitecekse parçanın geldiği taraftaki makara her pasoda paso / N kadar yükselir, son pasoda üst sınırda olur (paso sayısı adaptif temastan sonra değişirse yeni sayıya göre). Yan dayama SABİT profillerde de çalışır. Büküm bitince iki makara üst sınırda kalır (geri esneme). Başlangıç = makara büküm konumu, üst sınır = izin verilen aralığın üstü − MAKARA ÜST PAYI. KAPALI: makara büküm konumunda sabit.',
             options: [
               { value: true, label: 'AÇIK' },
               { value: false, label: 'KAPALI' },
             ],
           },
-          { key: 'sideSupportReelTopMarginMm', label: 'MAKARA ÜST PAYI', unit: 'mm', min: 0, max: 200, desc: 'Makara üst sınırı, izin verilen aralığın üstünden bu kadar aşağıda — kurs sonuna dayanmasın.' },
+          {
+            // 2026-12-01 (kullanıcı) — makara kademesi rotasyon bitince (backend SideSupportReelAfterRotationEnabled)
+            type: 'select',
+            key: 'sideSupportReelAfterRotationEnabled',
+            label: 'MAKARA NE ZAMAN YÜKSELSİN',
+            desc: 'ROTASYON BİTİNCE: rotasyon sırasında makara hiç hareket etmez; rotasyon bitince parçanın geldiği tarafın makarası sonraki adımına çıkar, varınca büküm sürer. ROTASYONLA BİRLİKTE: eski davranış (rotasyon başlarken).',
+            options: [
+              { value: true, label: 'ROTASYON BİTİNCE' },
+              { value: false, label: 'ROTASYONLA BİRLİKTE' },
+            ],
+          },
+          { key: 'sideSupportReelTopMarginMm', label: 'MAKARA ÜST PAYI', unit: 'mm', min: 0, max: 500, desc: 'Makara üst sınırı, izin verilen aralığın üstünden bu kadar aşağıda — kurs sonuna dayanmasın (vars. 100).' },
           { key: 'sideSupportSecondSideExtraMm', label: 'KARŞI TARAF EK MESAFE', unit: 'mm', min: 0, max: 500, desc: 'Dairesel bükümde karşı taraf yan dayamaları, ilk rotasyonda parça emniyet payı + stage XA1 + bu kadar ilerleyince gelir.' },
           {
             // 2026-11-28 (kullanıcı) — her tarafta üç yan dayamanın gönderilme sırası (backend Core/Models/SideSupportBendOrder)
