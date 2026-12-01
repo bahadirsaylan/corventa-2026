@@ -59,6 +59,14 @@ const en: Record<string, string> = {
   'ROTASYON BİTİNCE': 'AFTER ROTATION',
   'ROTASYONLA BİRLİKTE': 'WITH ROTATION',
   'Makara üst sınırı, izin verilen aralığın üstünden bu kadar aşağıda — kurs sonuna dayanmasın (vars. 100).': 'Reel top limit is this much below the top of the allowed range — so it does not hit the end of stroke (default 100).',
+  // 2026-12-01 — gönye sayfası 4. kart
+  'STAGE / GÖNYE SEÇİMİ': 'STAGE / SQUARING',
+  'CETVEL SIFIRLAMA · TÜM PİSTONLAR': 'RULER RESET · ALL PISTONS',
+  'ALINDI': 'DONE',
+  // 2026-12-01 — yan dayama iki taraf aynı anda
+  'YAN DAYAMA İKİ TARAF AYNI ANDA': 'SIDE SUPPORTS BOTH SIDES AT ONCE',
+  'AÇIK: sağ ve sol yan dayamalar aynı anda gider (her taraf kendi sırasıyla — aynı anda en fazla 2 yan dayama): bükümde konumlama (SABİT), gönye ve stage geçişinde geri çekme. KAPALI: eski, tek tek (önce sağ, sonra sol).':
+    'ON: right and left side supports move at the same time (each side in its own order — at most 2 at once): positioning for bending (FIXED), retracting at squaring and stage change. OFF: previous, one by one (right first, then left).',
 }
 
 export default en

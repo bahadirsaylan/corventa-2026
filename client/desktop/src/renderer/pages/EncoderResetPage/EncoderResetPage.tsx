@@ -218,14 +218,15 @@ export default function EncoderResetPage() {
 
         <div className={styles.card}>
           <div className={styles.sectionTitleRow}>
-            <span className={styles.sectionTitle}>{t('STAGE SEÇİMİ')}</span>
+            <span className={styles.sectionTitle}>{t('STAGE / GÖNYE SEÇİMİ')}</span>
             <span className={styles.stageHint}>
               {stageRunning != null
                 ? t('STAGE {n} KONUMUNA GİDİLİYOR…', { n: stageRunning })
                 : t(stageBlockedReason ?? 'DOKUNARAK SEÇİN')}
             </span>
           </div>
-          <div className={styles.stageGrid}>
+          {/* 2026-12-01 (kullanıcı): stage kartlarının yanında 4. kart GÖNYE — altta ayrı GÖNYE AL düğmesi yok */}
+          <div className={styles.stageGrid} style={{ gridTemplateColumns: `repeat(${stages.length + 1}, minmax(0, 1fr))` }}>
             {stages.map((st) => {
               const current = physical.isGonyeCompleted && physical.currentStage === st.stageNumber
               return (
@@ -246,6 +247,21 @@ export default function EncoderResetPage() {
                 </button>
               )
             })}
+            <button
+              type="button"
+              className={`${styles.stageBtn} ${styles.gonyeCard}`}
+              data-running={running || undefined}
+              disabled={busy || blockedReason != null}
+              onClick={() => setConfirming(true)}
+            >
+              <span className={styles.stageName}>
+                <IconLabel icon="reference" size="md">{running ? t('GÖNYE ALINIYOR…') : t('GÖNYE')}</IconLabel>
+              </span>
+              <span className={styles.stageOffsets}>{t('CETVEL SIFIRLAMA · TÜM PİSTONLAR')}</span>
+              {physical.isGonyeCompleted && !running && (
+                <span className={styles.stageCurrent}><IconLabel icon="check">{t('ALINDI')}</IconLabel></span>
+              )}
+            </button>
           </div>
         </div>
 
@@ -287,14 +303,6 @@ export default function EncoderResetPage() {
               <span className={styles.overrideHint}>{t('ENGEL UYARISINI YOK SAYMAK İÇİN ATÖLYE SORUMLUSU GİRİŞİ GEREKİR')}</span>
             )
           )}
-          <button
-            type="button"
-            className={styles.resetBtn}
-            onClick={() => setConfirming(true)}
-            disabled={busy || blockedReason != null}
-          >
-            {running ? t('GÖNYE ALINIYOR…') : <IconLabel icon="reference" size="md">{t('GÖNYE AL')}</IconLabel>}
-          </button>
         </div>
       </div>
 

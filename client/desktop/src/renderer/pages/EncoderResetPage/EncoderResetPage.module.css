@@ -134,3 +134,7 @@
 }
 .overrideBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 .overrideHint { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #b45309; max-width: 260px; }
+
+/* 2026-12-01 (kullanıcı) — GÖNYE stage kartlarının yanında 4. kart (ayrı GÖNYE AL düğmesi yok) */
+.gonyeCard { background: #fff5f5; border: 2px solid var(--color-primary); }
+.gonyeCard .stageName { color: var(--color-primary); }

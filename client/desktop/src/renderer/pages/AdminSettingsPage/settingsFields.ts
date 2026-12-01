@@ -429,6 +429,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: true, label: 'AÇIK' },
             ],
           },
+          {
+            // 2026-12-01 (kullanıcı) — sağ ve sol aynı anda (backend SideSupportBothSidesParallelEnabled)
+            type: 'select',
+            key: 'sideSupportBothSidesParallelEnabled',
+            label: 'YAN DAYAMA İKİ TARAF AYNI ANDA',
+            desc: 'AÇIK: sağ ve sol yan dayamalar aynı anda gider (her taraf kendi sırasıyla — aynı anda en fazla 2 yan dayama): bükümde konumlama (SABİT), gönye ve stage geçişinde geri çekme. KAPALI: eski, tek tek (önce sağ, sonra sol).',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
           { key: 'topJawThicknessMm', label: 'TOP ÇENE KALINLIĞI', unit: 'mm', min: -50, max: 400, desc: 'Gövde ve mafsal bu kadar + kendi ek değeri kadar ileri çıkar.' },
           { key: 'rightBodyBendMm', label: 'SAĞ GÖVDE (EK)', unit: 'mm', min: -50, max: 400, desc: 'Hedef = çene kalınlığı + bu değer.' },
           { key: 'leftBodyBendMm', label: 'SOL GÖVDE (EK)', unit: 'mm', min: -50, max: 400, desc: 'Hedef = çene kalınlığı + bu değer.' },
