@@ -13,6 +13,7 @@ import {
   type GonyeSettingsDto,
   type MachineIdentity,
   type MachineSettingsDto,
+  ProfileBendSettingRow,
   type MaintenancePeriodKey,
   type MaintenanceState,
   type MaintenanceRulesConfig,
@@ -80,6 +81,10 @@ export const settingsApi = {
 
   // Makine ayarları (Bending API) — sadece değişen alanlar gönderilir (patch); main güncel kaydı okuyup birleştirir
   getMachine: (): Promise<MachineSettingsDto> => ipcRenderer.invoke(Ipc.IpcInvoke.SettingsGetMachine),
+  // 2026-12-01 — PROFİL BÜKÜM AYARLARI (DataApi; kaydetme SERVICEMAN+)
+  getProfileBend: (): Promise<ProfileBendSettingRow[]> => ipcRenderer.invoke(Ipc.IpcInvoke.ProfileBendList),
+  saveProfileBend: (rows: Partial<ProfileBendSettingRow>[]): Promise<ProfileBendSettingRow[]> =>
+    ipcRenderer.invoke(Ipc.IpcInvoke.ProfileBendSave, rows),
   updateMachine: (patch: MachineSettingsDto): Promise<MachineSettingsDto> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.SettingsUpdateMachine, patch),
   getGonye: (): Promise<GonyeSettingsDto> => ipcRenderer.invoke(Ipc.IpcInvoke.SettingsGetGonye),

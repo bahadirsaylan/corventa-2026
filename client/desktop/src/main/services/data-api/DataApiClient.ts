@@ -28,6 +28,7 @@ import type {
   SavedBend,
   SavedBendSaveBody,
   SavedBendSummary,
+  ProfileBendSettingRow,
   UserPreference,
   MaintenancePeriodKey,
   MaintenanceState,
@@ -400,6 +401,15 @@ export class DataApiClient {
 
   // ---------- STANDART SÜRÜM — kayıtlı bükümler (2026-11-17, STANDART_SURUM.md §3.3) ----------
   // POST/PUT/ran OPERATOR+, DELETE SUPERVISOR+ — Bearer başlığını http katmanı ekler (makrolar gibi).
+
+  // ---------- PROFİL BÜKÜM AYARLARI (2026-12-01) — PUT SERVICEMAN+ ----------
+  listProfileBendSettings(): Promise<ProfileBendSettingRow[]> {
+    return http.get<ProfileBendSettingRow[]>(`${this.baseUrl}/api/profile-bend-settings`)
+  }
+
+  saveProfileBendSettings(rows: Partial<ProfileBendSettingRow>[]): Promise<ProfileBendSettingRow[]> {
+    return http.put<ProfileBendSettingRow[]>(`${this.baseUrl}/api/profile-bend-settings`, rows)
+  }
 
   listSavedBends(): Promise<SavedBendSummary[]> {
     return http.get<SavedBendSummary[]>(`${this.baseUrl}/api/saved-bends`)

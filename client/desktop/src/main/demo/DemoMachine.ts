@@ -31,6 +31,7 @@ import { app, type BrowserWindow } from 'electron'
 
 import { demoAuth, demoRequireRole } from '@main/demo/demoAuth'
 import { demoMacros } from '@main/demo/demoMacros'
+import { demoProfileBend } from './demoProfileBend'
 import { demoSavedBends } from '@main/demo/demoSavedBends'
 import { demoAiRecipeRules } from '@main/demo/demoAiRecipeRules'
 import { applyDemoContamination, demoAlertAcks, demoResolveMaintenanceAlerts, isDemoEstopPressed } from '@main/demo/demoAlertAcks'
@@ -94,7 +95,7 @@ const DEMO_MACHINE_SETTINGS = {
   upperBallOuterDiameterMm: 280, lowerBallOuterDiameterMm: 280, leftBallOuterDiameterMm: 280, rightBallOuterDiameterMm: 280,
   rollOverlapCheckEnabled: true, rollOverlapMinClearanceMm: 0, rollOverlapJogMarginMm: 3,
   // 2026-11-26 — rotasyon top çapı → PLC + piston konumda tutma (backend varsayılanları; demoda etkisi yok)
-  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 10, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
+  swapSlackTakeUpEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 10, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, clampPositionMaxPressureBar: 0, shortPartSingleRotationFactor: 3, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
   pistonHoldUpper: false, pistonHoldLower: true, pistonHoldLowerWhileClamped: false, pistonHoldDeadbandMm: 0.1,
   pistonHoldExitBandMm: 0.03, pistonHoldKpPctPerMm: 20, pistonHoldMinPct: 4, pistonHoldMaxPct: 8,
   pistonHoldNullRightMv: 0, pistonHoldNullLeftMv: 0, pistonHoldNullUpperMv: 0, pistonHoldNullLowerMv: 0,
@@ -2082,6 +2083,7 @@ export class DemoMachine extends EventEmitter {
     // EXCEL 28 — usta öğrenme programı / makro (demoMacros.ts)
     if (path === '/api/macros' || path.startsWith('/api/macros/')) return demoMacros(rawUrl, path, method, b)
     if (path === '/api/saved-bends' || path.startsWith('/api/saved-bends/')) return demoSavedBends(rawUrl, path, method, b)
+    if (path === '/api/profile-bend-settings') return demoProfileBend(method, b) // 2026-12-01
     // Bulut bağlantısı (BULUT_API.md §4) — demoCloud.ts
     if (path.startsWith('/api/cloud/')) return demoCloud(rawUrl, path, method, b)
     // BASINÇ DÜŞÜŞ TESTİ (Admin Ayarları > TEST) — demoPressureTest.ts

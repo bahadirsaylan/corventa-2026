@@ -666,6 +666,14 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         ],
       },
       {
+        // 2026-12-01 (kullanıcı) — kısa parçada tek rotasyon (backend ShortPartSingleRotationFactor)
+        title: 'KISA PARÇA',
+        note: 'Profil başına sıkıştırma / rotasyon / yan dayama: Admin Ayarları > BÜKÜM > PROFİL BÜKÜM AYARLARI.',
+        fields: [
+          { key: 'shortPartSingleRotationFactor', label: 'KISA PARÇA KATSAYISI', unit: '× XA1', min: 0, max: 20, desc: 'Parça boyu bu katsayı × aktif stage XA1 değerinden kısaysa dairesel büküm profil ayarı ne olursa olsun TEK ROTASYON yapılır (Stage 2: 3 × 465 = 1395 mm). 0 = kural kapalı (vars. 3).' },
+        ],
+      },
+      {
         // 2026-11-02 — makine yazılımına BAĞLI (StartJob okur)
         title: 'ÖN BÜKÜM (DAİRESEL)',
         note: 'Varsayılan KAPALI. Açtıktan sonra ilk bükümü makinenin başında izleyin.',
@@ -729,6 +737,8 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'clampStartupIgnoreMs', label: 'KALKIŞ BASINCINI YOK SAY', unit: 'ms', min: 0, max: 3000, integer: true, nullable: true, desc: 'Hareket başında basınç sıçraması bu süre yok sayılır. Boş = 500 ms.' },
           { key: 'clampOverpressureConfirmSamples', label: 'ACİL STOP ONAY ÖRNEĞİ', min: 1, max: 20, integer: true, nullable: true, desc: 'Yolda eşik üstü basınç bu kadar ardışık okumada (100 ms arayla) görülürse acil stop. Boş = 2.' },
           { key: 'clampTimeoutSec', label: 'SIKIŞTIRMA ZAMAN AŞIMI', unit: 'sn', min: 3, max: 120, integer: true, nullable: true, desc: 'Bu sürede temas olmazsa sıkıştırma hata ile durur. Boş = 15 sn.' },
+          // 2026-12-01 (kullanıcı) — KONUM (basınçsız) sıkıştırma güvenlik sınırı (backend ClampPositionMaxPressureBar)
+          { key: 'clampPositionMaxPressureBar', label: 'KONUM SIKIŞTIRMA BASINÇ SINIRI', unit: 'bar', min: 0, max: 250, integer: true, desc: 'Profil büküm ayarında sıkıştırma KONUM (basınçsız) seçili profillerde: üst top hedefe giderken S1 bu değere ulaşırsa durur ve sıkıştırma hatalı olur. 0 = kapalı (basınç hiç okunmaz).' },
         ],
       },
       {

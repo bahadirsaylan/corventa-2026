@@ -161,3 +161,16 @@ export interface GonyeSettingsDto {
   referencePressureBar: number
   [k: string]: unknown
 }
+
+// 2026-12-01 (kullanıcı) PROFİL BÜKÜM AYARLARI — DataApi /api/profile-bend-settings (backend Core/Models/ProfileBend)
+export interface ProfileBendSettingRow {
+  profileKey: string
+  label: string
+  clampMode: 'PRESSURE' | 'POSITION'
+  clampExtraMm: number
+  rotationMode: 'SWAP' | 'SINGLE'
+  sideSupportMode: 'AUTO' | 'FIXED'
+  saved?: boolean
+  updatedAt?: string | null
+  updatedBy?: string | null
+}

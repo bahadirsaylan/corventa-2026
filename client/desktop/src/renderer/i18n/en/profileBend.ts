@@ -1,0 +1,44 @@
+// 2026-12-01 — PROFİL BÜKÜM AYARLARI (ProfileBendSettingsPage + Admin alanları)
+const en: Record<string, string> = {
+  'PROFİL BÜKÜM AYARLARI': 'PROFILE BENDING SETTINGS',
+  'PROFİL BAŞINA BÜKÜM BİÇİMİ': 'BENDING MODE PER PROFILE',
+  'Her profil için büküm biçimi. SIKIŞTIRMA: BASINÇLI = bugünkü (üst top temas + basınç). KONUM = basınçsız: üst top hesaplanan temas konumu + EK mm kadar gidip durur, basınç aranmaz (güvenlik sınırı: Admin > SIKIŞTIRMA > KONUM SIKIŞTIRMA BASINÇ SINIRI). ROTASYON (dairesel): TOP DEĞİŞİMLİ = bugünkü (kısa + uzun rotasyon, aradaki vals değişimi). TEK ROTASYON = her pasoda aktif top basılıyken parça tek seferde diğer uca; geri esneme düzeltmesi ve elle düzeltme de aynı. Parça boyu kısa parça sınırından kısaysa her durumda TEK ROTASYON. YAN DAYAMA (dairesel + çok açılı): OTOMATİK = bugünkü. SABİT = sıkıştırmadan önce tüm yan dayamalar konuma gelir, büküm boyunca hareket etmez; ölçümde sadece gövde gidip gelir. Değişiklik bir sonraki bükümde geçerli olur.':
+    'Bending mode for each profile. CLAMPING: PRESSURE = current (upper roll contact + pressure). POSITION = pressureless: the upper roll goes to the calculated contact position + EXTRA mm and stops, no pressure is sought (safety limit: Admin > CLAMPING > POSITION CLAMP PRESSURE LIMIT). ROTATION (circular): ROLL SWAP = current (short + long rotation with the roll swap between). SINGLE ROTATION = in every pass the part is driven to the other end in one go while the active roll is pressed; springback correction and manual correction too. If the part is shorter than the short part limit, always SINGLE ROTATION. SIDE SUPPORT (circular + multi-angle): AUTOMATIC = current. FIXED = all side supports go to position before clamping and do not move during bending; only the body moves for measurement. Changes apply from the next bending.',
+  'PROFİL': 'PROFILE',
+  'SIKIŞTIRMA': 'CLAMPING',
+  'EK': 'EXTRA',
+  'ROTASYON': 'ROTATION',
+  'YAN DAYAMA': 'SIDE SUPPORT',
+  'BASINÇLI': 'PRESSURE',
+  'KONUM': 'POSITION',
+  'TOP DEĞİŞİMLİ': 'ROLL SWAP',
+  'TEK ROTASYON': 'SINGLE ROTATION',
+  'OTOMATİK': 'AUTOMATIC',
+  'SABİT': 'FIXED',
+  'SIKIŞTIRMA EK': 'CLAMP EXTRA',
+  'Kaydedildi — bir sonraki bükümde geçerli.': 'Saved — applies from the next bending.',
+  '{n} profilde değişiklik': '{n} profiles changed',
+  'Ek mesafe {a} … {b} mm olmalı': 'Extra distance must be {a} … {b} mm',
+  'SAYFA {a} / {b}': 'PAGE {a} / {b}',
+  'KARE KUTU': 'SQUARE TUBE',
+  'DİKDÖRTGEN KUTU': 'RECTANGULAR TUBE',
+  'DİKİŞLİ BORU': 'WELDED PIPE',
+  'ETLİ BORU': 'SEAMLESS PIPE',
+  'LAMA': 'FLAT BAR',
+  'KÖŞEBENT (L)': 'ANGLE (L)',
+  'T PROFİL': 'T PROFILE',
+  'ÖZEL KESİT': 'CUSTOM SECTION',
+  'Her profil için sıkıştırma (basınçlı / konum), rotasyon (top değişimli / tek) ve yan dayama (otomatik / sabit).':
+    'Clamping (pressure / position), rotation (roll swap / single) and side support (automatic / fixed) for each profile.',
+  'AYARLARI AÇ': 'OPEN SETTINGS',
+  'KONUM SIKIŞTIRMA BASINÇ SINIRI': 'POSITION CLAMP PRESSURE LIMIT',
+  'Profil büküm ayarında sıkıştırma KONUM (basınçsız) seçili profillerde: üst top hedefe giderken S1 bu değere ulaşırsa durur ve sıkıştırma hatalı olur. 0 = kapalı (basınç hiç okunmaz).':
+    'For profiles with POSITION (pressureless) clamping: if S1 reaches this value while the upper roll moves to its target, it stops and clamping fails. 0 = off (pressure is not read).',
+  'KISA PARÇA': 'SHORT PART',
+  'Profil başına sıkıştırma / rotasyon / yan dayama: Admin Ayarları > BÜKÜM > PROFİL BÜKÜM AYARLARI.': 'Clamping / rotation / side support per profile: Admin Settings > BENDING > PROFILE BENDING SETTINGS.',
+  'KISA PARÇA KATSAYISI': 'SHORT PART FACTOR',
+  'Parça boyu bu katsayı × aktif stage XA1 değerinden kısaysa dairesel büküm profil ayarı ne olursa olsun TEK ROTASYON yapılır (Stage 2: 3 × 465 = 1395 mm). 0 = kural kapalı (vars. 3).':
+    'If the part length is shorter than this factor × the active stage XA1, circular bending uses SINGLE ROTATION regardless of the profile setting (Stage 2: 3 × 465 = 1395 mm). 0 = rule off (default 3).',
+}
+
+export default en

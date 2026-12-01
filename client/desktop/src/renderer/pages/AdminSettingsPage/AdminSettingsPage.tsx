@@ -344,6 +344,18 @@ function AdminEditor() {
           }}
         />
       )}
+      {tab === 'BÜKÜM' && (
+        // 2026-12-01 (kullanıcı) — profil başına sıkıştırma / rotasyon / yan dayama (ayrı sayfa, DataApi)
+        <div className={styles.card}>
+          <div className={styles.sectionTitle}>{t('PROFİL BÜKÜM AYARLARI')}</div>
+          <p className={styles.sectionNote}>
+            {t('Her profil için sıkıştırma (basınçlı / konum), rotasyon (top değişimli / tek) ve yan dayama (otomatik / sabit).')}
+          </p>
+          <button type="button" className={styles.resetBtn} onClick={() => navigate('/settings/profile-bend')}>
+            {t('AYARLARI AÇ')}
+          </button>
+        </div>
+      )}
       {tab === TAB_CLAMP && (
         // 2026-11-04 — sıkıştırma telemetrisi (her sıkıştırmanın 100 ms zaman çizgisi + sonrası konum kaybı)
         <div className={styles.card}>

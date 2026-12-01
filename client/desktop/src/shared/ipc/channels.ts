@@ -175,6 +175,10 @@ export const IpcInvoke = {
   SavedBendRan: 'saved-bend:ran',
   SavedBendDelete: 'saved-bend:delete',
 
+  // DataApi — PROFİL BÜKÜM AYARLARI (2026-12-01). Yazma SERVICEMAN+ (DataApi [RequireRole]).
+  ProfileBendList: 'profile-bend:list',
+  ProfileBendSave: 'profile-bend:save',
+
   // DataApi — Bulut bağlantısı (BULUT_API.md §4) + güncelleme kurulumu (§5, main setup'ı başlatıp kapanır)
   CloudGetStatus: 'cloud:get-status',
   CloudActivate: 'cloud:activate',

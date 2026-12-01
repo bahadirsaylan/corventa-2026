@@ -73,6 +73,24 @@ export function registerSettingsHandlers(): void {
 
   ipcMain.handle(Ipc.IpcInvoke.SettingsGetMachine, async () => engineApi.getMachineSettings())
 
+  // 2026-12-01 — PROFİL BÜKÜM AYARLARI (DataApi; PUT SERVICEMAN+ — Bearer http katmanında)
+  ipcMain.handle(Ipc.IpcInvoke.ProfileBendList, async () => dataApi.listProfileBendSettings())
+  ipcMain.handle(Ipc.IpcInvoke.ProfileBendSave, async (_evt, rows: unknown) => {
+    const list = Array.isArray(rows) ? rows : []
+    const clean = list.map((r) => {
+      const o = (r ?? {}) as Record<string, unknown>
+      return {
+        profileKey: String(o.profileKey ?? ''),
+        clampMode: o.clampMode === 'POSITION' ? 'POSITION' : 'PRESSURE',
+        clampExtraMm: Number.isFinite(Number(o.clampExtraMm)) ? Number(o.clampExtraMm) : 0,
+        rotationMode: o.rotationMode === 'SINGLE' ? 'SINGLE' : 'SWAP',
+        sideSupportMode: o.sideSupportMode === 'FIXED' ? 'FIXED' : 'AUTO',
+      } as const
+    })
+    log.info('save-profile-bend-settings', { rows: clean.length })
+    return dataApi.saveProfileBendSettings(clean)
+  })
+
   ipcMain.handle(Ipc.IpcInvoke.SettingsUpdateMachine, async (_evt, patch: MachineSettingsDto) => {
     log.info('update-machine-settings', { fields: Object.keys(patch ?? {}) })
     const current = await engineApi.getMachineSettings()
