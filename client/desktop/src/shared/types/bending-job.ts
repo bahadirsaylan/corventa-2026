@@ -252,6 +252,25 @@ export interface BendingProgress {
   // EXCEL 32 — o an bükülen pasonun GERÇEK aktif piston hedefinden beklenen R (mm, sadece gösterim).
   // null/undefined → adaptif paso 1, Arc/Serpantin, eski backend → statik etiket.
   currentPasoExpectedRadiusMm?: number | null
+  // 2026-12-01 (kullanıcı) — son geri esneme ölçümü (büküm üst ekranında gösterilir); null = henüz ölçüm yok
+  lastMeasurement?: BendingMeasurementInfo | null
+}
+
+export interface BendingMeasurementInfo {
+  /** kaçıncı ölçüm (dairesel: geri esneme iterasyonu; çok açılı: segment içi) */
+  iteration: number
+  side?: 'Left' | 'Right' | string | null
+  success: boolean
+  diameterMm?: number | null
+  targetDiameterMm: number
+  toleranceMm?: number | null
+  /** ölçülen − hedef (mm) */
+  differenceMm?: number | null
+  /** çok açılıda null (kendi kuralı) */
+  withinTolerance?: boolean | null
+  segmentOrder?: number | null
+  error?: string | null
+  measuredAt?: string
 }
 
 // ─────────────────────────────────────────────────────────────

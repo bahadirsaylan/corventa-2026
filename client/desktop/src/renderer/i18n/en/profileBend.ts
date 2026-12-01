@@ -39,6 +39,17 @@ const en: Record<string, string> = {
   'KISA PARÇA KATSAYISI': 'SHORT PART FACTOR',
   'Parça boyu bu katsayı × aktif stage XA1 değerinden kısaysa dairesel büküm profil ayarı ne olursa olsun TEK ROTASYON yapılır (Stage 2: 3 × 465 = 1395 mm). 0 = kural kapalı (vars. 3).':
     'If the part length is shorter than this factor × the active stage XA1, circular bending uses SINGLE ROTATION regardless of the profile setting (Stage 2: 3 × 465 = 1395 mm). 0 = rule off (default 3).',
+  // 2026-12-01 — büküm üst ekranı son ölçüm
+  'SON ÖLÇÜM': 'LAST MEASUREMENT',
+  'SEG {n}': 'SEG {n}',
+  '{n}. ÖLÇÜM': 'MEASUREMENT {n}',
+  'ÖLÇÜM HATALI': 'MEASUREMENT FAILED',
+  'HEDEF': 'TARGET',
+  'FARK': 'DIFF',
+  'TOLERANS İÇİNDE': 'WITHIN TOLERANCE',
+  'FAZLA BÜKÜLMÜŞ': 'OVERBENT',
+  'DÜZELTME YAPILACAK': 'CORRECTION FOLLOWS',
+  'TEKRAR ÖLÇÜLECEK': 'WILL REMEASURE',
 }
 
 export default en

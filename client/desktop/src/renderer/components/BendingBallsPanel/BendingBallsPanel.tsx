@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import { BendingMethod, type BendingJob, type BendingProgress } from '@shared/types'
+import { BendingMethod, type BendingJob, type BendingMeasurementInfo, type BendingProgress } from '@shared/types'
 
 import ProfileArcStage from './ProfileArcStage'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
@@ -379,6 +379,9 @@ function MonitorPanel() {
         <ProfileArcStage top={top} bottom={bottom} left={left} right={right} radiusLabel={radiusLabel} rotating={rotating} />
       </div>
 
+      {/* 2026-12-01 (kullanıcı) — son geri esneme ölçümü (sağ üst köşe) */}
+      {progress?.lastMeasurement && <LastMeasurementBadge m={progress.lastMeasurement} />}
+
       {/* ── İlerleme footer ────────────────────────── */}
       <div className={styles.statsBar}>
         <div className={styles.statsCol}>
@@ -491,6 +494,47 @@ function MacroMonitorPanel() {
           </p>
         </div>
       </div>
+    </div>
+  )
+}
+
+// 2026-12-01 (kullanıcı): geri esneme ölçümünden sonra ölçülen çap üst ekranın sağ üst köşesinde.
+// Yeşil = tolerans içinde, turuncu = tolerans dışı (düzeltme yapılacak), kırmızı = ölçüm hatalı; çok açılıda tolerans kararı
+// segmentin kendi kuralı olduğu için renk nötr.
+function LastMeasurementBadge({ m }: { m: BendingMeasurementInfo }) {
+  const t = useT()
+  const side = m.side === 'Right' ? t('SAĞ') : m.side === 'Left' ? t('SOL') : null
+  const kind = !m.success ? 'err' : m.withinTolerance === true ? 'ok' : m.withinTolerance === false ? 'warn' : 'info'
+  const diff = m.differenceMm
+  const num = (v: number, d = 1) => v.toFixed(d)
+  return (
+    <div className={styles.measBadge} data-kind={kind}>
+      <span className={styles.measTitle}>
+        {t('SON ÖLÇÜM')}
+        {side ? ` · ${side}` : ''}
+        {m.segmentOrder != null ? ` · ${t('SEG {n}', { n: m.segmentOrder })}` : ''}
+        {` · ${t('{n}. ÖLÇÜM', { n: m.iteration })}`}
+      </span>
+      {m.success && m.diameterMm != null ? (
+        <span className={styles.measValue}>Ø {num(m.diameterMm)}</span>
+      ) : (
+        <span className={styles.measValue}>{t('ÖLÇÜM HATALI')}</span>
+      )}
+      <span className={styles.measSub}>
+        {t('HEDEF')} Ø {num(m.targetDiameterMm, 0)}
+        {m.success && diff != null ? ` · ${t('FARK')} ${diff > 0 ? '+' : ''}${num(diff)}` : ''}
+      </span>
+      <span className={styles.measState}>
+        {kind === 'ok'
+          ? t('TOLERANS İÇİNDE')
+          : kind === 'warn'
+            ? diff != null && diff < 0
+              ? t('FAZLA BÜKÜLMÜŞ')
+              : t('DÜZELTME YAPILACAK')
+            : kind === 'err'
+              ? t('TEKRAR ÖLÇÜLECEK')
+              : ''}
+      </span>
     </div>
   )
 }

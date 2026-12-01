@@ -822,6 +822,7 @@ export class DemoMachine extends EventEmitter {
 
   private setProgress(jobId: number, completed: number, total: number, message: string, extra: Partial<BendingProgress> = {}): void {
     const keepR = this.progress?.jobId === jobId ? this.progress.currentRadiusMm : null
+    const keepM = this.progress?.jobId === jobId ? this.progress.lastMeasurement : null // 2026-12-01 son ölçüm korunur
     if (message && (this.progress?.jobId !== jobId || this.progress?.message !== message)) {
       this.addJobLog(jobId, 'Step', message)
       this.addJobLog(jobId, 'Detay', `BendingJobController: progress ${completed}/${total} — ${message}`)
@@ -833,6 +834,7 @@ export class DemoMachine extends EventEmitter {
       percentComplete: total > 0 ? Math.min(100, (completed / total) * 100) : 0,
       message,
       currentRadiusMm: keepR ?? null,
+      lastMeasurement: keepM ?? null,
       ...extra,
     } as BendingProgress
   }
@@ -1195,6 +1197,9 @@ export class DemoMachine extends EventEmitter {
         await this.sleep(2000, token)
         const m = measures[Math.min(it - 1, measures.length - 1)]
         const err = Math.abs(m - T)
+        // 2026-12-01 — backend gibi son ölçüm üst ekrana
+        if (this.progress?.jobId === job.id)
+          this.progress = { ...this.progress, lastMeasurement: { iteration: it, side: partOnRight ? 'Right' : 'Left', success: true, diameterMm: m, targetDiameterMm: T, toleranceMm: tol, differenceMm: m - T, withinTolerance: err <= tol, measuredAt: new Date().toISOString() } }
         await this.movePneumatic(sideKey, false, token)
         if (err <= tol) {
           msg(`${fmt(m)} ölçüldü ✓ tolerans içinde`, { currentRadiusMm: m / 2 })
