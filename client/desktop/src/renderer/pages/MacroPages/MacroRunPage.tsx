@@ -47,7 +47,12 @@ export default function MacroRunPage() {
   const [contextConfirm, setContextConfirm] = useState(false)
 
   const run = useMacroRunStore()
-  const machine = useMachineStateStore((s) => s.state)
+  // 2026-12-02: tüm makine durumuna değil sadece kullanılan alanlara abone (sayfa 10 Hz yeniden çizilmesin)
+  const gonyeDone = useMachineStateStore((s) => s.state.physicalInfo.isGonyeCompleted)
+  const currentStage = useMachineStateStore((s) => s.state.physicalInfo.currentStage)
+  // çalışan adımın ekseninin anlık değeri — sadece o eksen (tüm durum değil)
+  const liveAxis = macro && run.macroId === id && run.currentIndex >= 0 ? macro.steps[run.currentIndex]?.axis : undefined
+  const liveAxisNow = useMachineStateStore((s) => (liveAxis ? readAxisValue(s.state, liveAxis) : 0))
   // Durum çubuğu için canlı ön koşul (motor / acil stop / aktif büküm) — her state push'ta yeniden hesaplanır
   useBendingActivityStore((s) => s.active)
   const blockReason = macroStartBlockReason()
@@ -124,7 +129,7 @@ export default function MacroRunPage() {
     macro.recordedStage == null && macro.recordedGonyeCompleted == null
       ? t('BİLİNMİYOR')
       : `${macro.recordedGonyeCompleted ? t('GÖNYE VAR') : t('GÖNYE YOK')} · ${t('STAGE')} ${macro.recordedStage ?? '—'}`
-  const currentContext = `${machine.physicalInfo.isGonyeCompleted ? t('GÖNYE VAR') : t('GÖNYE YOK')} · ${t('STAGE')} ${machine.physicalInfo.currentStage}`
+  const currentContext = `${gonyeDone ? t('GÖNYE VAR') : t('GÖNYE YOK')} · ${t('STAGE')} ${currentStage}`
 
   let banner: { cls: string; icon: 'info' | 'success' | 'warning' | 'error'; text: string } | null = null
   if (ours && run.status === 'awaiting-confirm' && current) {
@@ -147,7 +152,7 @@ export default function MacroRunPage() {
         axis: t(AXIS_LABELS[current.axis]),
         value: formatStepValue(current),
         unit: axisUnit(current),
-        now: readAxisValue(machine, current.axis).toFixed(current.axis === 'Rotation' || isPneumaticAxis(current.axis) ? 0 : 2),
+        now: liveAxisNow.toFixed(current.axis === 'Rotation' || isPneumaticAxis(current.axis) ? 0 : 2),
       }),
     }
   } else if (ours && run.status === 'done') {

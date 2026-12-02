@@ -8,6 +8,7 @@
 // bükümdeki ölçüm de aynı ayarı kullanır.
 
 import { useEffect, useRef, useState } from 'react'
+import LiveText from '@/components/LiveText/LiveText'
 import type { SensorTestResult, SensorTestSide } from '@shared/types'
 import {
   FieldRow,
@@ -178,9 +179,11 @@ export default function SensorTestCard({
         </div>
 
         {running && (
-          <p className={css.status} data-kind="run">
-            {t('ÖLÇÜLÜYOR — gövde geri, pnömatik uzar, sensör okunur, pnömatik geri çekilir…')} {(elapsed / 1000).toFixed(1)} {t('sn')}
-          </p>
+          <div className={css.status} data-kind="run">
+            {t('ÖLÇÜLÜYOR — gövde geri, pnömatik uzar, sensör okunur, pnömatik geri çekilir…')}
+            {/* 2026-12-02: 200 ms'de bir değişen süre canvas'ta (sayfalı sütunlarda metin değişimi donma yapıyordu) */}
+            <LiveText segs={[{ text: `${(elapsed / 1000).toFixed(1)} ${t('sn')}`, size: 14, weight: 800 }]} />
+          </div>
         )}
         {!running && (err || blocked) && (
           <p className={css.status} data-kind="err">

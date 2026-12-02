@@ -10,6 +10,7 @@
 // "eski → yeni" listesiyle onay alınır. Büküm sürerken kayıt kapalıdır (backend ayarları yeniden yükler).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import LiveText from '@/components/LiveText/LiveText'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { MaintenancePeriodKey, MaintenanceRulesConfig, OilHeatingStatus, StageInfo } from '@shared/types'
 import {
@@ -642,12 +643,14 @@ function TestToolsCard({ bendingActive, unsaved }: { bendingActive: boolean; uns
           {t('Makinede parça OLMAMALI ve hidrolik motor çalışıyor olmalı. Program önce gönye alır, sonra toplar ileri-geri hareket eder; DURDUR tüm hareketi keser.')}
         </p>
         {oil && (
-          <p className={styles.message} data-kind={oil.state === 'Failed' ? 'err' : 'ok'}>
+          <div className={styles.message} data-kind={oil.state === 'Failed' ? 'err' : 'ok'}>
             {t(OIL_STATE_LABEL[oil.state] ?? oil.state)}
             {oil.message ? ` — ${tp(oil.message)}` : ''}
-            {` · ${t('Yağ')}: ${oil.currentTempC ?? '—'} °C`}
-            {oil.startedAt ? ` / ${t('hedef')} ${oil.targetTempC} °C · ${fmtTime(oil.elapsedSec)}` : ''}
-          </p>
+            {/* 2026-12-02: her saniye değişen sıcaklık / süre canvas'ta (sayfalı sütunlarda metin değişimi donma yapıyordu) */}
+            <LiveText
+              segs={[{ text: `${t('Yağ')}: ${oil.currentTempC ?? '—'} °C${oil.startedAt ? ` / ${t('hedef')} ${oil.targetTempC} °C · ${fmtTime(oil.elapsedSec)}` : ''}`, size: 13, weight: 700 }]}
+            />
+          </div>
         )}
         {(oilErr || (!active && startBlocked)) && (
           <p className={styles.message} data-kind="err">

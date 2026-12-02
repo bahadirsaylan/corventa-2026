@@ -7,6 +7,7 @@
 // grafik + sonuç (+ KAYDI AÇ). KAYITLAR / KAYDI AÇ üst alanı kaplayan PressureDropLogsPanel'i açar (geçmiş CSV kayıtları).
 
 import { useEffect, useRef, useState } from 'react'
+import LiveText from '@/components/LiveText/LiveText'
 import type { PressureDropTestSample, PressureDropTestSide, PressureDropTestStatus } from '@shared/types'
 import {
   SettingsSection,
@@ -243,10 +244,11 @@ export default function PressureDropTestCard({ bendingActive, settings }: { bend
 }
 
 function Cell({ label, value }: { label: string; value: string }) {
+  // 2026-12-02: değer canvas'ta — sayfalı sütunlarda (PagedColumns) metin değişimi tüm yerleşimi yeniden hesaplatıyordu (donma)
   return (
     <div className={css.cell}>
       <span className={css.cellLabel}>{label}</span>
-      <span className={css.cellValue}>{value}</span>
+      <LiveText className={css.cellValue} segs={[{ text: value, size: 15, weight: 800 }]} />
     </div>
   )
 }
