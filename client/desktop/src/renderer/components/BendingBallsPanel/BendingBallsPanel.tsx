@@ -11,6 +11,7 @@ import { useLocation } from 'react-router-dom'
 import { BendingMethod, type BendingJob, type BendingMeasurementInfo, type BendingProgress } from '@shared/types'
 
 import ProfileArcStage from './ProfileArcStage'
+import { arcBendingOrder } from '@/components/BottomStatsPanel/ArcBendingStrip'
 import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import ManualControlPad from '@/components/ManualControlPad/ManualControlPad'
 import MacroRecordBar from '@/pages/MacroPages/MacroRecordBar'
@@ -339,13 +340,16 @@ function ControlPanel() {
 /**
  * 2026-11-02 — SADECE GÖSTERİM. Çok açılı (Arc) bükümde parça sıfırlamada rotasyon encoder'ı İLK DÜZLÜĞÜN
  * SONUNDA (1. radyüs başı) sıfırlanır (ZeroPartArcHandler: zeroAdditionalForward = 1. düzlük − güvenlik payı).
- * Ör. 1. düzlük 500, parça 3000 → parça sonunda encoder 2500. Gösterilen = encoder + yön × max(1. düzlük,
+ * Ör. 1. düzlük 500, parça 3000 → parça sonunda encoder 2500. Ters sıralı işte ilk düzlük = parça sonundaki kalan. Gösterilen = encoder + yön × max(1. düzlük,
  * güvenlik payı) → parçanın başından gerçek yol (3000). Hareket / manuel ekran / makro ham encoder'ı kullanır.
  */
 function arcRotationDisplayOffset(job: BendingJob | null): number {
   if (!job || job.method !== BendingMethod.Arc || !job.segments?.length) return 0
-  const seg1 = job.segments.find((s) => s.segmentOrder === 1) ?? job.segments[0]
-  const offset = Math.max(seg1.straightAfterMm ?? 0, job.safetyMarginMm ?? 0)
+  // 2026-12-02 (kullanıcı: "sıfırlamadan sonra rotasyon 100 gözüküyor"): TERS sıralı işte backend ilk olarak parçanın
+  // SONUNDAKİ düzlüğü (kalan) büker — DB'deki 1. segmentin düzlüğü değil. Büküm sırasındaki ilk düzlük kullanılır
+  // (ArcBendingStrip ile aynı dönüşüm = backend BuildReversedSegments). Düz sırada değer eskisiyle aynı.
+  const firstStraight = arcBendingOrder(job).segments[0]?.L ?? 0
+  const offset = Math.max(firstStraight, job.safetyMarginMm ?? 0)
   // Sol sensörde parça ilerlerken encoder artar, sağda azalır (backend rotForward)
   return (job.activeSensorSide === 'Right' ? -1 : 1) * offset
 }
