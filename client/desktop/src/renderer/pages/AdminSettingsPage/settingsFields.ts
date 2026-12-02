@@ -857,7 +857,7 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             type: 'select',
             key: 'measureValidationEnabled',
             label: 'ÖLÇÜM DOĞRULAMA',
-            desc: 'AÇIK: yeni ölçüm bir öncekinden BÜYÜME İZNİ kadardan fazla büyük ya da yapılan düzeltmenin beklediğinden KÜÇÜLME SINIRI kadardan fazla küçükse şüphelidir: aynı sensör rotasyon yapmadan tekrar ölçer; birbirine YAKINLIK içinde 2 okuma + 1 kontrol okuması bulunca üçünün ortalaması alınır. Dairesel: iki sensör UYUŞMAZLIK SINIRI kadardan fazla uyuşmazsa parça düzeltme yapılmadan diğer sensöre gönderilip orada da ölçülür; en küçük düzeltmeyi gerektiren ölçüm kullanılır, kendi ölçüm serisini bozan sensör bu iş için HATALI işaretlenir (sonraki her ölçümünde iki kez ölçer). Tutarlı değer vermeyen sensör de HATALI olur ve diğer sensörle devam edilir; iki sensör de tutarsızsa iş durur. Çok açılıda tutarlı değer bulunamazsa iş durur.',
+            desc: 'AÇIK: parça her geçişte daha çok bükülür, yeni ölçüm bir öncekinden (hangi sensör ölçtüyse) küçük olmalı — ne kadar küçük olduğu önemli değil. Öncekinden BÜYÜME İZNİ kadardan fazla BÜYÜK ölçüm ve hedefe HEDEFE YAKIN TEYİT kadar yaklaşmış ölçüm teyit edilir: aynı sensör rotasyon yapmadan tekrar ölçer, YAKINLIK içinde 2 okuma + 1 kontrol → üçünün ortalaması. Dairesel: teyitten sonra da öncekinden büyükse parça DÜZELTME YAPILMADAN diğer sensöre gönderilir, orada (teyitli) ölçülür; o sensör daha küçük ölçerse ilk sensör hata yapmış sayılır, düzeltme doğru ölçüme göre yapılır. Bir sensör SENSÖR HATA UYARISI kadar hata yaparsa büküm sonunda kalibrasyon uyarısı verilir. Tutarlı değer vermeyen sensör de hata sayılır, diğer sensörle devam edilir; iki sensör de tutarsızsa iş durur. Çok açılıda tutarlı değer bulunamazsa iş durur.',
             options: [
               { value: true, label: 'AÇIK' },
               { value: false, label: 'KAPALI' },
@@ -865,10 +865,11 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           },
           { key: 'measureValidationConvergeMm', label: 'YAKINLIK', unit: 'mm', min: 0.1, max: 50, desc: 'İki okuma arasındaki fark bu kadar veya azsa tutarlı sayılır (çap). Vars. 3.' },
           { key: 'measureValidationRiseMm', label: 'BÜYÜME İZNİ', unit: 'mm', min: 0, max: 50, desc: 'Parça her geçişte ütülenir, ölçüm küçülmeli. Öncekinden bu kadardan fazla büyükse şüpheli. Vars. 3.' },
-          { key: 'measureValidationDropMm', label: 'KÜÇÜLME SINIRI', unit: 'mm', min: 1, max: 1000, desc: 'Yapılan düzeltmenin beklediği küçülmenin ötesinde bu kadardan fazla küçükse şüpheli (düzeltme yoksa doğrudan önceki ölçümden). Vars. 50.' },
+          // 2026-12-02 (kullanıcı) — backend MeasureConfirmNearTargetMm
+          { key: 'measureConfirmNearTargetMm', label: 'HEDEFE YAKIN TEYİT', unit: 'mm', min: 0, max: 1000, desc: 'Ölçülen çap hedefe bu kadar (veya daha az) yaklaşmışsa ölçüm her zaman teyit edilir (2 okuma + kontrol). 0 = kapalı. Vars. 50.' },
           { key: 'measureValidationMaxAttempts', label: 'EN FAZLA DENEME', min: 2, max: 30, integer: true, desc: 'Tekrar ölçüm sayısı. Dairesel: bulunamazsa sensör HATALI, diğer sensörle devam; çok açılı: iş durur. Vars. 10.' },
-          // 2026-12-02 (kullanıcı) — backend MeasureSensorDisagreementMm
-          { key: 'measureSensorDisagreementMm', label: 'UYUŞMAZLIK SINIRI', unit: 'mm', min: 0, max: 1000, desc: 'Dairesel: karşı sensörün ölçümü, önceki ölçüm − yapılan düzeltmeye göre beklenenden bu kadardan fazla saparsa iki sensör uyuşmuyor sayılır; parça düzeltmesiz diğer sensöre gönderilip orada da ölçülür. 0 = kapalı. Vars. 50.' },
+          // 2026-12-02 (kullanıcı) — backend MeasureSensorErrorWarnCount
+          { key: 'measureSensorErrorWarnCount', label: 'SENSÖR HATA UYARISI', min: 1, max: 50, integer: true, desc: 'Dairesel: bir sensör bu işte bu kadar (veya daha fazla) hatalı ölçüm yaparsa büküm sonunda kalibrasyonunu kontrol edin uyarısı verilir. Vars. 2.' },
           {
             // 2026-12-02 (kullanıcı) — backend MeasureArmRestEnabled / MeasureArmRestMaxMs
             type: 'select',
@@ -880,6 +881,8 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: false, label: 'KAPALI' },
             ],
           },
+          // 2026-12-02 (kullanıcı) — backend MeasureArmRestMinMs
+          { key: 'measureArmRestMinMs', label: 'KOL EN AZ GERİ ÇEKME', unit: 'ms', min: 0, max: 30000, integer: true, desc: 'Ölçümden önce geri çekme komutundan sonra en az bu kadar beklenir (sensör ucu parçadan ayrılınca hemen durur ama pnömatik silindir hâlâ geri gidiyor olabilir). 0 = kapalı. Vars. 2000.' },
           { key: 'measureArmRestMaxMs', label: 'KOL EN UZUN BEKLEME', unit: 'ms', min: 1000, max: 60000, integer: true, desc: 'Ölçüm kolunun geri gelmesi için en uzun bekleme. Vars. 10000.' },
         ],
       },
