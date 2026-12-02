@@ -430,6 +430,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-02 (kullanıcı) — dairesel SABİT: sensör tarafı top değişiminde (backend SideSupportFixedSecondSideAtSwapEnabled)
+            type: 'select',
+            key: 'sideSupportFixedSecondSideAtSwapEnabled',
+            label: 'DAİRESEL — SABİT YAN DAYAMA ZAMANI',
+            desc: 'Profilde yan dayama SABİT iken (dairesel). KARŞI TARAF ÖNCE: sıkıştırmadan önce sadece sensörün karşı tarafı gelir (sol sensör → sağ); sensör tarafı, parça o tarafa giderken top değişiminde kısa rotasyon durunca gelir, sonra ikisi de büküm boyunca yerinde kalır. İKİ TARAF ÖNCE: ikisi de sıkıştırmadan önce.',
+            options: [
+              { value: true, label: 'KARŞI TARAF ÖNCE' },
+              { value: false, label: 'İKİ TARAF ÖNCE' },
+            ],
+          },
+          {
             // 2026-12-01 (kullanıcı) — sağ ve sol aynı anda (backend SideSupportBothSidesParallelEnabled)
             type: 'select',
             key: 'sideSupportBothSidesParallelEnabled',
@@ -685,6 +696,13 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           },
           { key: 'rollOverlapMinClearanceMm', label: 'KENARLAR ARASI EN AZ BOŞLUK', unit: 'mm', min: 0, max: 50, desc: 'Üst ve alt top kenarları arasında bırakılacak pay.' },
           { key: 'rollOverlapJogMarginMm', label: 'JOG DURDURMA PAYI', unit: 'mm', min: 0, max: 50, desc: 'İleri jog sırasında kenarlar bu kadar yaklaşınca top durur.' },
+        ],
+      },
+      {
+        // 2026-12-02 (kullanıcı) — ilk (adaptif) paso top değişiminde pasife geçen top (backend FirstPasoSwapPassiveRaiseMm)
+        title: 'İLK PASO TOP DEĞİŞİMİ',
+        fields: [
+          { key: 'firstPasoSwapPassiveRaiseMm', label: 'İLK PASO PASİF TOP YÜKSEKLİĞİ', unit: 'mm', min: 0, max: 200, desc: 'Dairesel, top değişimli bükümde sadece İLK (adaptif) pasoda: aktiften pasife geçen top en geriye değil, en gerinin bu kadar önüne çekilir (bükme konumunu geçmez). Sonraki pasolarda pasif top yine en geriye gider. 0 = eski (en geri). Vars. 30.' },
         ],
       },
       {

@@ -67,6 +67,16 @@ const en: Record<string, string> = {
   'YAN DAYAMA İKİ TARAF AYNI ANDA': 'SIDE SUPPORTS BOTH SIDES AT ONCE',
   'AÇIK: sağ ve sol yan dayamalar aynı anda gider (her taraf kendi sırasıyla — aynı anda en fazla 2 yan dayama): bükümde konumlama (SABİT), gönye ve stage geçişinde geri çekme. KAPALI: eski, tek tek (önce sağ, sonra sol).':
     'ON: right and left side supports move at the same time (each side in its own order — at most 2 at once): positioning for bending (FIXED), retracting at squaring and stage change. OFF: previous, one by one (right first, then left).',
+  // 2026-12-02 — SABİT ikinci taraf + ilk paso pasif top
+  'DAİRESEL — SABİT YAN DAYAMA ZAMANI': 'CIRCULAR — FIXED SIDE SUPPORT TIMING',
+  'Profilde yan dayama SABİT iken (dairesel). KARŞI TARAF ÖNCE: sıkıştırmadan önce sadece sensörün karşı tarafı gelir (sol sensör → sağ); sensör tarafı, parça o tarafa giderken top değişiminde kısa rotasyon durunca gelir, sonra ikisi de büküm boyunca yerinde kalır. İKİ TARAF ÖNCE: ikisi de sıkıştırmadan önce.':
+    'When the profile side support is FIXED (circular). OPPOSITE SIDE FIRST: before clamping only the side opposite the sensor comes (left sensor → right); the sensor side comes at the roll swap when the short rotation stops while the part travels to that side, then both stay in place during bending. BOTH SIDES FIRST: both before clamping.',
+  'KARŞI TARAF ÖNCE': 'OPPOSITE SIDE FIRST',
+  'İKİ TARAF ÖNCE': 'BOTH SIDES FIRST',
+  'İLK PASO TOP DEĞİŞİMİ': 'FIRST PASS ROLL SWAP',
+  'İLK PASO PASİF TOP YÜKSEKLİĞİ': 'FIRST PASS PASSIVE ROLL HEIGHT',
+  'Dairesel, top değişimli bükümde sadece İLK (adaptif) pasoda: aktiften pasife geçen top en geriye değil, en gerinin bu kadar önüne çekilir (bükme konumunu geçmez). Sonraki pasolarda pasif top yine en geriye gider. 0 = eski (en geri). Vars. 30.':
+    'Circular roll-swap bending, FIRST (adaptive) pass only: the roll going from active to passive is retracted not fully but this much in front of the rearmost position (never past the bending position). In later passes the passive roll still goes fully back. 0 = previous (fully back). Default 30.',
 }
 
 export default en
