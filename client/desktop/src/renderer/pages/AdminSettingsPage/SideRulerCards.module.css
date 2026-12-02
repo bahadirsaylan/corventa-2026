@@ -62,3 +62,6 @@
   white-space: normal;
 }
 
+
+/* 2026-12-02 — canlı değerler canvas (LiveText): sabit yükseklik, metin değişimi yerleşimi etkilemez */
+.liveCanvas { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

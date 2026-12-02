@@ -12,6 +12,7 @@ import { useMachineStateStore } from '@/stores/machineStateStore'
 import { SIDE_RULERS, sideRulerToMm, type SideRulerDef } from '@shared/sideRulers'
 import { SIDE_RULER_FIELD_DEFS } from './settingsFields'
 import own from './SideRulerCards.module.css'
+import LiveText from '@/components/LiveText/LiveText'
 
 const same = (a: SettingValue | undefined, b: SettingValue | undefined) => a === b || (a == null && b == null)
 
@@ -137,14 +138,16 @@ function RulerLive({ rulerKey, rawMin, rawMax, stroke, offset }: { rulerKey: Sid
   }
   const calMm = sideRulerToMm(raw, rawMin, rawMax, stroke)
   const shownMm = Math.round((calMm - offset) * 100) / 100
+  // 2026-12-02: canlı değerler canvas'ta — sayfalı sütunlarda metin değişimi tüm yerleşimi yeniden hesaplatıyordu (donma)
   return (
-    <div className={own.live}>
-      <span className={own.big}>
-        {shownMm.toFixed(1)} <span className={own.unit}>mm</span>
-      </span>
-      <span className={own.sub}>
-        {t('HAM')}: {raw} · {t('KALİBRE')}: {calMm.toFixed(1)} mm · {t('OFSET')}: {offset.toFixed(1)} mm
-      </span>
+    <div className={own.liveCanvas}>
+      <LiveText className={own.big} segs={[{ text: shownMm.toFixed(1), size: 22, weight: 900 }, { text: 'mm', size: 13, weight: 700 }]} />
+      <LiveText
+        className={own.sub}
+        lines={2}
+        lineHeight={16}
+        segs={[{ text: `${t('HAM')}: ${raw} · ${t('KALİBRE')}: ${calMm.toFixed(1)} mm · ${t('OFSET')}: ${offset.toFixed(1)} mm`, size: 12, weight: 500 }]}
+      />
     </div>
   )
 }

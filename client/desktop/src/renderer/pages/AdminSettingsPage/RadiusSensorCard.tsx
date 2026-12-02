@@ -10,6 +10,7 @@ import ConfirmModal from '@/components/ConfirmModal/ConfirmModal'
 import { settingsFormStyles as styles } from '@/components/SettingsForm/SettingsForm'
 import { useT, tp } from '@/i18n'
 import { useMachineStateStore } from '@/stores/machineStateStore'
+import LiveText from '@/components/LiveText/LiveText'
 import own from './RadiusSensorCard.module.css'
 
 type Side = 'left' | 'right'
@@ -137,13 +138,14 @@ function SensorColumn({
           {zeroed ? t('SIFIRLI') : t('HAM')}
         </span>
       </div>
-      <div className={own.value}>
-        {(zeroed ? eff : mm).toFixed(4)} <span className={own.unit}>mm</span>
-      </div>
-      <div className={own.sub}>
-        PULSE: {raw}
-        {zeroed && ` · ${t('HAM')}: ${mm.toFixed(4)} mm`}
-      </div>
+      {/* 2026-12-02: canlı değerler canvas'ta — sayfalı sütunlarda metin değişimi tüm yerleşimi yeniden hesaplatıyordu (donma) */}
+      <LiveText className={own.value} segs={[{ text: (zeroed ? eff : mm).toFixed(4), size: 26, weight: 900 }, { text: 'mm', size: 14, weight: 700 }]} />
+      <LiveText
+        className={own.sub}
+        lines={2}
+        lineHeight={16}
+        segs={[{ text: `PULSE: ${raw}${zeroed ? ` · ${t('HAM')}: ${mm.toFixed(4)} mm` : ''}`, size: 12, weight: 500 }]}
+      />
       <div className={own.btnRow}>
         <button type="button" className={styles.saveBtn} disabled={locked} onClick={() => onAction(side, 'zero')}>
           {t('SIFIRLA')}
