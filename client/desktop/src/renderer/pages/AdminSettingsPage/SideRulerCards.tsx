@@ -42,9 +42,14 @@ export default function SideRulerCards({ values, original, onChange }: Props) {
 function RulerCard({ def, values, original, onChange }: Props & { def: SideRulerDef }) {
   const t = useT()
   const f = SIDE_RULER_FIELD_DEFS(def.key)
-  const live = useMachineStateStore((s) => s.state.sideSupportRulers?.[def.key])
-  const available = live?.available === true
-  const raw = available ? live.raw : null
+  // 2026-12-02 (kullanıcı: bu sekmede PC donuyor): canlı ham değer SADECE RulerLive'da — kart (4 ayar satırı + düğmeler) cetvel
+  // titredikçe saniyede 10 kez yeniden çizilmesin. Kart sadece "okunuyor mu" (nadiren değişir) bilgisine abone; düğmeler anlık
+  // değeri basıldığı anda store'dan okur.
+  const available = useMachineStateStore((s) => s.state.sideSupportRulers?.[def.key]?.available === true)
+  const readRaw = (): number | null => {
+    const r = useMachineStateStore.getState().state.sideSupportRulers?.[def.key]
+    return r?.available === true ? r.raw : null
+  }
 
   const num = (key: string, d: number) => {
     const v = Number(values[key])
@@ -54,9 +59,6 @@ function RulerCard({ def, values, original, onChange }: Props & { def: SideRuler
   const rawMax = num(f.rawMax.key, def.rawMax)
   const stroke = num(f.strokeMm.key, def.strokeMm)
   const offset = num(f.offsetMm.key, 0)
-  // Formdaki (kaydedilmemiş olabilir) kalibrasyonla hesap — düğmelerin etkisi kaydetmeden görünsün
-  const calMm = raw == null ? null : sideRulerToMm(raw, rawMin, rawMax, stroke)
-  const shownMm = calMm == null ? null : Math.round((calMm - offset) * 100) / 100
   const calibrated = values[f.calibrated.key] !== false
   const hasSettings = values[f.rawMin.key] !== undefined
 
@@ -81,20 +83,7 @@ function RulerCard({ def, values, original, onChange }: Props & { def: SideRuler
         <span className={styles.sectionTitle}>{t(def.label)}</span>
         {!calibrated && <span className={own.badge}>{t('KALİBRE EDİLMEDİ')}</span>}
       </div>
-      <div className={own.live}>
-        {available ? (
-          <>
-            <span className={own.big}>
-              {shownMm!.toFixed(1)} <span className={own.unit}>mm</span>
-            </span>
-            <span className={own.sub}>
-              {t('HAM')}: {raw} · {t('KALİBRE')}: {calMm!.toFixed(1)} mm · {t('OFSET')}: {offset.toFixed(1)} mm
-            </span>
-          </>
-        ) : (
-          <span className={own.sub}>{t('CETVEL OKUNAMIYOR (PLC programı eski olabilir)')}</span>
-        )}
-      </div>
+      <RulerLive rulerKey={def.key} rawMin={rawMin} rawMax={rawMax} stroke={stroke} offset={offset} />
       {!hasSettings && (
         <p className={styles.message} data-kind="err">
           {t('Bu cetvelin ayarları makine yazılımında yok — yazılımı güncelleyin.')}
@@ -107,21 +96,55 @@ function RulerCard({ def, values, original, onChange }: Props & { def: SideRuler
         {row(f.offsetMm, onChange)}
       </div>
       <div className={own.btnRow}>
-        <button type="button" className={styles.resetBtn} disabled={raw == null || !hasSettings} onClick={() => setRaw(f.rawMin.key, raw)}>
+        <button type="button" className={styles.resetBtn} disabled={!available || !hasSettings} onClick={() => { const r = readRaw(); if (r != null) setRaw(f.rawMin.key, r) }}>
           {t('EN GERİ DEĞERİ KAYDET')}
         </button>
-        <button type="button" className={styles.resetBtn} disabled={raw == null || !hasSettings} onClick={() => setRaw(f.rawMax.key, raw)}>
+        <button type="button" className={styles.resetBtn} disabled={!available || !hasSettings} onClick={() => { const r = readRaw(); if (r != null) setRaw(f.rawMax.key, r) }}>
           {t('EN İLERİ DEĞERİ KAYDET')}
         </button>
       </div>
       <div className={own.btnRow}>
-        <button type="button" className={styles.resetBtn} disabled={calMm == null || !hasSettings} onClick={() => onChange(f.offsetMm.key, calMm)}>
+        <button
+          type="button"
+          className={styles.resetBtn}
+          disabled={!available || !hasSettings}
+          onClick={() => {
+            const r = readRaw()
+            if (r != null) onChange(f.offsetMm.key, sideRulerToMm(r, rawMin, rawMax, stroke))
+          }}
+        >
           {t('BURAYI SIFIR YAP')}
         </button>
         <button type="button" className={styles.resetBtn} disabled={!hasSettings || offset === 0} onClick={() => onChange(f.offsetMm.key, 0)}>
           {t('SIFIRI KALDIR')}
         </button>
       </div>
+    </div>
+  )
+}
+
+/** Canlı cetvel satırı — sadece bu küçük bileşen ham değer değiştikçe yeniden çizilir (formdaki kalibrasyonla hesap). */
+function RulerLive({ rulerKey, rawMin, rawMax, stroke, offset }: { rulerKey: SideRulerDef['key']; rawMin: number; rawMax: number; stroke: number; offset: number }) {
+  const t = useT()
+  const available = useMachineStateStore((s) => s.state.sideSupportRulers?.[rulerKey]?.available === true)
+  const raw = useMachineStateStore((s) => s.state.sideSupportRulers?.[rulerKey]?.raw ?? null)
+  if (!available || raw == null) {
+    return (
+      <div className={own.live}>
+        <span className={own.sub}>{t('CETVEL OKUNAMIYOR (PLC programı eski olabilir)')}</span>
+      </div>
+    )
+  }
+  const calMm = sideRulerToMm(raw, rawMin, rawMax, stroke)
+  const shownMm = Math.round((calMm - offset) * 100) / 100
+  return (
+    <div className={own.live}>
+      <span className={own.big}>
+        {shownMm.toFixed(1)} <span className={own.unit}>mm</span>
+      </span>
+      <span className={own.sub}>
+        {t('HAM')}: {raw} · {t('KALİBRE')}: {calMm.toFixed(1)} mm · {t('OFSET')}: {offset.toFixed(1)} mm
+      </span>
     </div>
   )
 }

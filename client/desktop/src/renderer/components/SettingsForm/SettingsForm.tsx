@@ -159,13 +159,25 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
       setPage((p) => Math.min(p, n - 1))
     }
     measure()
-    const ro = new ResizeObserver(measure)
+    // 2026-12-02 (kullanıcı: ÖLÇÜM & SENSÖR sekmesinde PC donuyor, "makine bağlantısı koptu"): eskiden HER metin değişikliğinde
+    // (characterData — canlı cetvel değerleri saniyede 10 kez) iki sütunlu yerleşimin tamamı zorla yeniden ölçülüyordu → demoda 10 sn'de
+    // 98 uzun görev / 8,2 sn kilit. Artık sadece kart eklenip çıkınca (childList) ve boyut değişince; ölçümler birleştirilir (≤ 200 ms'de bir).
+    let timer: number | null = null
+    const schedule = () => {
+      if (timer != null) return
+      timer = window.setTimeout(() => {
+        timer = null
+        measure()
+      }, 200)
+    }
+    const ro = new ResizeObserver(schedule)
     ro.observe(el)
-    const mo = new MutationObserver(measure)
-    mo.observe(el, { childList: true, subtree: true, characterData: true })
+    const mo = new MutationObserver(schedule)
+    mo.observe(el, { childList: true, subtree: true })
     return () => {
       ro.disconnect()
       mo.disconnect()
+      if (timer != null) window.clearTimeout(timer)
     }
   }, [])
 
