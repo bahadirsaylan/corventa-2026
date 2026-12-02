@@ -33,6 +33,7 @@ import AlertAcksPage from '@/pages/AlertAcksPage/AlertAcksPage'
 import AiRecipeRulesPage from '@/pages/AiRecipeRulesPage/AiRecipeRulesPage'
 import ClampLogsPage from '@/pages/ClampLogsPage/ClampLogsPage'
 import ProfileBendSettingsPage from '@/pages/ProfileBendSettingsPage/ProfileBendSettingsPage'
+import MaterialBendSettingsPage from '@/pages/MaterialBendSettingsPage/MaterialBendSettingsPage'
 import SensorModesPage from '@/pages/SensorModesPage/SensorModesPage'
 import MachineValuesPage from '@/pages/MachineValuesPage/MachineValuesPage'
 import BendingHistoryPage from '@/pages/BendingHistoryPage/BendingHistoryPage'
@@ -121,6 +122,7 @@ export default function App() {
             <Route path="settings/admin" element={<RequireRole permission="admin-settings"><AdminSettingsPage /></RequireRole>} />
             <Route path="settings/clamp-logs" element={<RequireRole permission="admin-settings"><ClampLogsPage /></RequireRole>} />
             <Route path="settings/profile-bend" element={<RequireRole permission="admin-settings"><ProfileBendSettingsPage /></RequireRole>} />
+            <Route path="settings/material-bend" element={<RequireRole permission="admin-settings"><MaterialBendSettingsPage /></RequireRole>} />
             {/* 2026-11-27 — hızlı menüden yan dayama ofseti */}
             <Route path="settings/side-offsets" element={<RequireRole permission="admin-settings"><SideOffsetsPage /></RequireRole>} />
             <Route path="settings/sensors" element={<RequireRole permission="admin-settings"><SensorModesPage /></RequireRole>} />

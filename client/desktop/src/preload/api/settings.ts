@@ -14,6 +14,7 @@ import {
   type MachineIdentity,
   type MachineSettingsDto,
   ProfileBendSettingRow,
+  type MaterialBendSettingRow,
   type MaintenancePeriodKey,
   type MaintenanceState,
   type MaintenanceRulesConfig,
@@ -85,6 +86,10 @@ export const settingsApi = {
   getProfileBend: (): Promise<ProfileBendSettingRow[]> => ipcRenderer.invoke(Ipc.IpcInvoke.ProfileBendList),
   saveProfileBend: (rows: Partial<ProfileBendSettingRow>[]): Promise<ProfileBendSettingRow[]> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.ProfileBendSave, rows),
+  // 2026-12-02 — malzeme (boş / dolu) büküm ayarları
+  getMaterialBend: (): Promise<MaterialBendSettingRow[]> => ipcRenderer.invoke(Ipc.IpcInvoke.MaterialBendList),
+  saveMaterialBend: (rows: Partial<MaterialBendSettingRow>[]): Promise<MaterialBendSettingRow[]> =>
+    ipcRenderer.invoke(Ipc.IpcInvoke.MaterialBendSave, rows),
   updateMachine: (patch: MachineSettingsDto): Promise<MachineSettingsDto> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.SettingsUpdateMachine, patch),
   getGonye: (): Promise<GonyeSettingsDto> => ipcRenderer.invoke(Ipc.IpcInvoke.SettingsGetGonye),

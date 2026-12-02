@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PhysicalMeasureNotice from '@/components/PhysicalMeasureNotice/PhysicalMeasureNotice'
 import { fillHiddenProfileFields, useVisibleProfileFields } from '@/constants/profileFields'
 import { useNavigate } from 'react-router-dom'
 import { useBendingJobStore } from '@/store/bendingJobStore'
@@ -99,6 +100,8 @@ export default function SivamaBendingMeasurementsPage() {
         iconAlt="Artificial Intelligence"
         label={modeLabel}
       />
+      {/* 2026-12-02 (kullanıcı) — fiziksel ölçü uyarısı */}
+      <PhysicalMeasureNotice />
 
       {/* ── Title ───────────────────────────────── */}
       <h2 className={styles.title}>{t('KIVRIM ÖLÇÜLERİNİ GİRİNİZ')}</h2>

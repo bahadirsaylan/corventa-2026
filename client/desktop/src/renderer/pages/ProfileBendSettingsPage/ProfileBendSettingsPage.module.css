@@ -31,3 +31,7 @@
 .status { flex: 1; font-size: 13px; font-weight: 700; color: var(--color-text-muted); }
 .status[data-kind='err'] { color: #b91c1c; }
 .status[data-kind='ok'] { color: #15803d; }
+
+/* 2026-12-02 — gruplu profil: sıkıştırma malzeme ayarından */
+.group { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 0 8px; border-radius: 8px; background: #f1f5f9; font-size: 12px; font-weight: 900; color: var(--color-text); }
+.group small { font-size: 10px; font-weight: 800; color: var(--color-text-muted); letter-spacing: 0.04em; }

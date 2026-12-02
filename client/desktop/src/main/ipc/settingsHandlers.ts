@@ -91,6 +91,28 @@ export function registerSettingsHandlers(): void {
     return dataApi.saveProfileBendSettings(clean)
   })
 
+  // 2026-12-02 — MALZEME (BOŞ / DOLU) BÜKÜM AYARLARI (DataApi; PUT SERVICEMAN+). Satır tamamen yazılır (null = makine ayarı).
+  ipcMain.handle(Ipc.IpcInvoke.MaterialBendList, async () => dataApi.listMaterialBendSettings())
+  ipcMain.handle(Ipc.IpcInvoke.MaterialBendSave, async (_evt, rows: unknown) => {
+    const list = Array.isArray(rows) ? rows : []
+    const num = (v: unknown): number | null => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v))
+    const int = (v: unknown): number | null => { const n = num(v); return n == null ? null : Math.round(n) }
+    const clean = list.map((r) => {
+      const o = (r ?? {}) as Record<string, unknown>
+      return {
+        method: String(o.method ?? '') as 'CIRCULAR',
+        materialGroup: (o.materialGroup === 'SOLID' ? 'SOLID' : 'HOLLOW') as 'HOLLOW' | 'SOLID',
+        clampPressureBar: int(o.clampPressureBar),
+        clampExtraMm: num(o.clampExtraMm),
+        slackDistanceMm: num(o.slackDistanceMm),
+        slackPressureBar: int(o.slackPressureBar),
+        adaptiveInitialSlackDistanceMm: num(o.adaptiveInitialSlackDistanceMm),
+      }
+    })
+    log.info('save-material-bend-settings', { rows: clean.length })
+    return dataApi.saveMaterialBendSettings(clean)
+  })
+
   ipcMain.handle(Ipc.IpcInvoke.SettingsUpdateMachine, async (_evt, patch: MachineSettingsDto) => {
     log.info('update-machine-settings', { fields: Object.keys(patch ?? {}) })
     const current = await engineApi.getMachineSettings()

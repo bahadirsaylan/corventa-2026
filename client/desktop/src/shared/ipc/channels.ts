@@ -178,6 +178,8 @@ export const IpcInvoke = {
   // DataApi — PROFİL BÜKÜM AYARLARI (2026-12-01). Yazma SERVICEMAN+ (DataApi [RequireRole]).
   ProfileBendList: 'profile-bend:list',
   ProfileBendSave: 'profile-bend:save',
+  MaterialBendList: 'material-bend:list',
+  MaterialBendSave: 'material-bend:save',
 
   // DataApi — Bulut bağlantısı (BULUT_API.md §4) + güncelleme kurulumu (§5, main setup'ı başlatıp kapanır)
   CloudGetStatus: 'cloud:get-status',

@@ -29,6 +29,7 @@ import type {
   SavedBendSaveBody,
   SavedBendSummary,
   ProfileBendSettingRow,
+  MaterialBendSettingRow,
   UserPreference,
   MaintenancePeriodKey,
   MaintenanceState,
@@ -405,6 +406,15 @@ export class DataApiClient {
   // ---------- PROFİL BÜKÜM AYARLARI (2026-12-01) — PUT SERVICEMAN+ ----------
   listProfileBendSettings(): Promise<ProfileBendSettingRow[]> {
     return http.get<ProfileBendSettingRow[]>(`${this.baseUrl}/api/profile-bend-settings`)
+  }
+
+  // 2026-12-02 — malzeme (boş / dolu) büküm ayarları (PUT SERVICEMAN+)
+  listMaterialBendSettings(): Promise<MaterialBendSettingRow[]> {
+    return http.get<MaterialBendSettingRow[]>(`${this.baseUrl}/api/material-bend-settings`)
+  }
+
+  saveMaterialBendSettings(rows: Partial<MaterialBendSettingRow>[]): Promise<MaterialBendSettingRow[]> {
+    return http.put<MaterialBendSettingRow[]>(`${this.baseUrl}/api/material-bend-settings`, rows)
   }
 
   saveProfileBendSettings(rows: Partial<ProfileBendSettingRow>[]): Promise<ProfileBendSettingRow[]> {

@@ -356,6 +356,18 @@ function AdminEditor() {
           </button>
         </div>
       )}
+      {tab === 'BÜKÜM' && (
+        // 2026-12-02 (kullanıcı) — büküm tipi × BOŞ / DOLU: sıkıştırma + boşluk alma (ayrı sayfa, DataApi)
+        <div className={styles.card}>
+          <div className={styles.sectionTitle}>{t('MALZEME (BOŞ / DOLU) AYARLARI')}</div>
+          <p className={styles.sectionNote}>
+            {t('Boş (kutu / boru) her zaman konumla, dolu (dolu mil / kare / lama) her zaman basınçla sıkıştırılır. Büküm tipine göre sıkıştırma ve boşluk alma değerleri.')}
+          </p>
+          <button type="button" className={styles.resetBtn} onClick={() => navigate('/settings/material-bend')}>
+            {t('AYARLARI AÇ')}
+          </button>
+        </div>
+      )}
       {tab === TAB_CLAMP && (
         // 2026-11-04 — sıkıştırma telemetrisi (her sıkıştırmanın 100 ms zaman çizgisi + sonrası konum kaybı)
         <div className={styles.card}>

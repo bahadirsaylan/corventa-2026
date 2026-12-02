@@ -430,6 +430,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-02 (kullanıcı) — backend SideSupportAfterSwapRetractEnabled
+            type: 'select',
+            key: 'sideSupportAfterSwapRetractEnabled',
+            label: 'TOP DEĞİŞİMİNDE YAN DAYAMA',
+            desc: 'Dairesel bükümde top değişiminde yeni tarafın yan dayamaları ne zaman gelsin. TOP İNDİKTEN SONRA: kısa rotasyon durur, aktif top pasife (geriye) iner, sonra yan dayamalar konuma gider (SABİT ve OTOMATİK). ESKİ: kısa rotasyon sırasında / durunca, top inmeden.',
+            options: [
+              { value: true, label: 'TOP İNDİKTEN SONRA' },
+              { value: false, label: 'ESKİ' },
+            ],
+          },
+          {
             // 2026-12-02 (kullanıcı) — dairesel SABİT: sensör tarafı top değişiminde (backend SideSupportFixedSecondSideAtSwapEnabled)
             type: 'select',
             key: 'sideSupportFixedSecondSideAtSwapEnabled',
@@ -699,6 +710,22 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         ],
       },
       {
+        // 2026-12-02 (kullanıcı) — backend MaterialGroupSettingsEnabled
+        title: 'MALZEME (BOŞ / DOLU)',
+        fields: [
+          {
+            type: 'select',
+            key: 'materialGroupSettingsEnabled',
+            label: 'MALZEME (BOŞ / DOLU) AYARLARI',
+            desc: 'AÇIK: kutu / boru (BOŞ) her zaman konumla, dolu mil / dolu kare / lama (DOLU) her zaman basınçla sıkıştırılır; sıkıştırma ve boşluk alma değerleri MALZEME (BOŞ / DOLU) AYARLARI sayfasından (büküm tipine göre). KAPALI: eski (profil ayarı + makine ayarları).',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+        ],
+      },
+      {
         // 2026-12-02 (kullanıcı) — ilk (adaptif) paso top değişiminde pasife geçen top (backend FirstPasoSwapPassiveRaiseMm)
         title: 'İLK PASO TOP DEĞİŞİMİ',
         fields: [
@@ -822,11 +849,34 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         ],
       },
       {
+        // 2026-12-02 (kullanıcı) — backend MeasureValidation* (Application/Services/MeasurementValidation)
+        title: 'ÖLÇÜM DOĞRULAMA',
+        note: 'Dairesel ve çok açılı geri esneme ölçümü. Şüpheli ölçümde aynı sensör parça yerindeyken tekrar ölçer.',
+        fields: [
+          {
+            type: 'select',
+            key: 'measureValidationEnabled',
+            label: 'ÖLÇÜM DOĞRULAMA',
+            desc: 'AÇIK: yeni ölçüm bir öncekinden BÜYÜME İZNİ kadardan fazla büyük ya da yapılan düzeltmenin beklediğinden KÜÇÜLME SINIRI kadardan fazla küçükse şüphelidir: aynı sensör rotasyon yapmadan tekrar ölçer; birbirine YAKINLIK içinde 2 okuma + 1 kontrol okuması bulunca üçünün ortalaması alınır. Bulunamazsa iş durur. Dairesel bükümde önceki ölçümü yapan diğer sensör bu iş için HATALI işaretlenir ve sonraki her ölçümünde iki kez ölçüp kendini teyit eder.',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+          { key: 'measureValidationConvergeMm', label: 'YAKINLIK', unit: 'mm', min: 0.1, max: 50, desc: 'İki okuma arasındaki fark bu kadar veya azsa tutarlı sayılır (çap). Vars. 3.' },
+          { key: 'measureValidationRiseMm', label: 'BÜYÜME İZNİ', unit: 'mm', min: 0, max: 50, desc: 'Parça her geçişte ütülenir, ölçüm küçülmeli. Öncekinden bu kadardan fazla büyükse şüpheli. Vars. 3.' },
+          { key: 'measureValidationDropMm', label: 'KÜÇÜLME SINIRI', unit: 'mm', min: 1, max: 1000, desc: 'Yapılan düzeltmenin beklediği küçülmenin ötesinde bu kadardan fazla küçükse şüpheli (düzeltme yoksa doğrudan önceki ölçümden). Vars. 50.' },
+          { key: 'measureValidationMaxAttempts', label: 'EN FAZLA DENEME', min: 2, max: 30, integer: true, desc: 'Tekrar ölçüm sayısı; tutarlı değer bulunamazsa iş durur. Vars. 10.' },
+        ],
+      },
+      {
         title: 'GERİ ESNEME DÜZELTMESİ',
         fields: [
           { key: 'springbackMaxIterations', label: 'ÇEMBER EN FAZLA İTERASYON', min: 1, max: 20, integer: true },
           { key: 'arcMeasureMaxIterations', label: 'ÇOK AÇILI EN FAZLA İTERASYON', min: 1, max: 20, integer: true },
           { key: 'springbackRotationOnlyMaxMm', label: 'SADECE ROTASYON SINIRI', unit: 'mm', min: 0, max: 500, desc: 'Çap farkı bu kadar veya altındaysa düzeltme bükümü yapılmaz, sadece rotasyon.' },
+          // 2026-12-02 (kullanıcı) — backend SpringbackFinalRotationMaxMm
+          { key: 'springbackFinalRotationMaxMm', label: 'SON ROTASYON EŞİĞİ', unit: 'mm', min: 0, max: 500, desc: 'Dairesel: ölçülen çap hedefin üstünde ve fark toleranstan büyük ama bu değerden küçük/eşitse piston itilmez, bir son rotasyon yapılır, tekrar ölçülmez ve büküm BAŞARILI biter. 0 = kapalı. Çok açılıda geçerli değil. Vars. 25.' },
           // 2026-11-29 (kullanıcı): eski PLC geri esneme ölçümünün alanları kaldırıldı (springbackStableTimeMs, springbackIncreaseThresholdMm,
           // springbackMinThresholdMm — kodda okunmuyordu; bugünkü ölçüm Measure* ayarlarını kullanır). DB kolonları duruyor, gerekirse geri eklenir.
         ],

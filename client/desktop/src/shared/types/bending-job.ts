@@ -270,6 +270,10 @@ export interface BendingMeasurementInfo {
   withinTolerance?: boolean | null
   segmentOrder?: number | null
   error?: string | null
+  /** 2026-12-02 ölçüm doğrulaması notu (ör. "3 ÖLÇÜM ORTALAMASI") */
+  note?: string | null
+  /** 2026-12-02 bu işte HATALI işaretli sensörler */
+  faultySides?: string[] | null
   measuredAt?: string
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PhysicalMeasureNotice from '@/components/PhysicalMeasureNotice/PhysicalMeasureNotice'
 import { chosenStage } from '@/services/stageChoice'
 import { fillHiddenProfileFields, useVisibleProfileFields } from '@/constants/profileFields'
 import { useNavigate } from 'react-router-dom'
@@ -269,6 +270,8 @@ export default function ArcBendingMeasurementsPage() {
         iconAlt="Artificial Intelligence"
         label={modeLabel}
       />
+      {/* 2026-12-02 (kullanıcı) — fiziksel ölçü uyarısı */}
+      <PhysicalMeasureNotice />
       <h2 className={styles.title}>{t('KIVRIM ÖLÇÜLERİNİ GİRİNİZ')}</h2>
 
       <div className={styles.content}>

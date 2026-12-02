@@ -72,6 +72,7 @@ export const ROUTE_PERMISSIONS: ReadonlyArray<readonly [string, Permission]> = [
   ['/settings/admin', 'admin-settings'],
   ['/settings/clamp-logs', 'admin-settings'],
   ['/settings/profile-bend', 'admin-settings'],
+  ['/settings/material-bend', 'admin-settings'],
   ['/settings/side-offsets', 'admin-settings'],
   ['/settings/sensors', 'admin-settings'],
   ['/settings/encoder-reset', 'encoder-reset'],

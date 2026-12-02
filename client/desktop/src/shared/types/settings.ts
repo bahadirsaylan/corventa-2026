@@ -162,6 +162,27 @@ export interface GonyeSettingsDto {
   [k: string]: unknown
 }
 
+// 2026-12-02 (kullanıcı) MALZEME (BOŞ / DOLU) BÜKÜM AYARLARI — DataApi /api/material-bend-settings (backend Core/Models/MaterialGroup)
+export type MaterialMethod = 'CIRCULAR' | 'ARC' | 'SERPANTIN' | 'SIVAMA'
+export type MaterialGroupKey = 'HOLLOW' | 'SOLID'
+export interface MaterialBendValues {
+  clampPressureBar: number | null
+  clampExtraMm: number | null
+  slackDistanceMm: number | null
+  slackPressureBar: number | null
+  adaptiveInitialSlackDistanceMm: number | null
+}
+export interface MaterialBendSettingRow extends MaterialBendValues {
+  method: MaterialMethod
+  materialGroup: MaterialGroupKey
+  hasSlack: boolean
+  /** boş bırakılınca kullanılacak bugünkü değerler */
+  defaults?: Partial<MaterialBendValues> | null
+  saved?: boolean
+  updatedAt?: string | null
+  updatedBy?: string | null
+}
+
 // 2026-12-01 (kullanıcı) PROFİL BÜKÜM AYARLARI — DataApi /api/profile-bend-settings (backend Core/Models/ProfileBend)
 export interface ProfileBendSettingRow {
   profileKey: string

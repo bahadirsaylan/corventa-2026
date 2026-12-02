@@ -20,3 +20,14 @@ export function profileBendKeyOf(profileId: BendingProfileId | null | undefined,
 
 export const CLAMP_EXTRA_MIN_MM = -5
 export const CLAMP_EXTRA_MAX_MM = 20
+
+// 2026-12-02 (kullanıcı) MALZEME GRUBU — backend Core/Models/MaterialGroup.Of ile birebir. Gruplu profilde sıkıştırma biçimini grup belirler
+// (BOŞ = KONUM, DOLU = BASINÇLI; Admin > MALZEME (BOŞ / DOLU) AYARLARI). Diğer profiller grupsuz → profil ayarı.
+export type MaterialGroupKey = 'HOLLOW' | 'SOLID'
+export function materialGroupOf(profileKey: string | null | undefined): MaterialGroupKey | null {
+  switch (profileKey) {
+    case 'square-out': case 'square-in': case 'circle:DIKISLI': case 'circle:ETLI': return 'HOLLOW'
+    case 'circle-filled': case 'square-filled': case 'i-single': return 'SOLID'
+    default: return null
+  }
+}

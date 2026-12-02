@@ -528,6 +528,12 @@ function LastMeasurementBadge({ m }: { m: BendingMeasurementInfo }) {
         {t('HEDEF')} Ø {num(m.targetDiameterMm, 0)}
         {m.success && diff != null ? ` · ${t('FARK')} ${diff > 0 ? '+' : ''}${num(diff)}` : ''}
       </span>
+      {m.note && <span className={styles.measSub}>{t(m.note)}</span>}
+      {m.faultySides && m.faultySides.length > 0 && (
+        <span className={styles.measFaulty}>
+          {m.faultySides.map((s) => (s === 'Right' ? t('SAĞ') : t('SOL'))).join(' + ')} {t('SENSÖR HATALI')}
+        </span>
+      )}
       <span className={styles.measState}>
         {kind === 'ok'
           ? t('TOLERANS İÇİNDE')
