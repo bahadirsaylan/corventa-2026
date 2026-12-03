@@ -1,0 +1,55 @@
+/* GÜVENLİ KAPATMA (2026-11-30) — eski PC KAPAT onayıyla aynı görünüm (SideMenu .power*), eldiven için büyük düğmeler */
+.overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: flex-start; justify-content: center; padding: 120px 16px 16px;
+}
+.modal {
+  width: 620px; max-width: 100%;
+  background: var(--color-surface, #fff); border-radius: 14px; padding: 24px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.head { display: flex; align-items: center; gap: 14px; }
+.icon { width: 52px; height: 52px; color: var(--color-primary); flex-shrink: 0; }
+.icon svg { width: 100%; height: 100%; }
+.title { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 0.05em; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.step {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border-radius: 10px;
+  background: #f3f4f6; color: #6b7280; font-size: 16px; font-weight: 800; letter-spacing: 0.04em;
+}
+.step[data-state='run'] { background: #dbeafe; color: #1e3a8a; }
+.step[data-state='ok'] { background: #dcfce7; color: #166534; }
+.step[data-state='err'] { background: #fee2e2; color: #991b1b; }
+.step[data-state='skip'] { background: #f9fafb; color: #9ca3af; }
+.stepIcon { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stepLabel { flex: 1; }
+.spinner {
+  width: 22px; height: 22px; border-radius: 50%; border: 3px solid #93c5fd; border-top-color: #1e3a8a;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.text { margin: 0; font-size: 15px; line-height: 1.45; color: var(--color-text); text-align: center; width: 100%; }
+.box { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; font-size: 15px; line-height: 1.4; }
+.box[data-kind='err'] { background: #fee2e2; color: #991b1b; }
+.box[data-kind='warn'] { background: #fef3c7; color: #92400e; }
+.msg { margin: 0; font-size: 14px; font-weight: 800; text-align: center; }
+.msg[data-kind='err'] { color: #991b1b; }
+.msg[data-kind='ok'] { color: #166534; }
+
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 4px; }
+.cancel, .ok, .wide {
+  min-height: 64px; border-radius: 10px; font-size: 17px; font-weight: 900; letter-spacing: 0.05em; cursor: pointer;
+}
+.cancel { background: #fff; border: 2px solid var(--color-border); color: var(--color-text); }
+.ok { background: var(--color-primary); border: 2px solid var(--color-primary-dark); color: #fff; }
+.wide { grid-column: 1 / -1; background: #374151; border: 2px solid #1f2937; color: #fff; }
+.btns > .text { grid-column: 1 / -1; }
+/* ZORLA KAPAT (2026-11-30) — arıza / meşgulken son çare, kırmızı */
+.force { grid-column: 1 / -1; min-height: 64px; border-radius: 10px; font-size: 17px; font-weight: 900; letter-spacing: 0.05em; cursor: pointer;
+  background: #fff; border: 3px solid #dc2626; color: #b91c1c; }
+.forceOk { min-height: 64px; border-radius: 10px; font-size: 17px; font-weight: 900; letter-spacing: 0.05em; cursor: pointer;
+  background: #dc2626; border: 2px solid #991b1b; color: #fff; }

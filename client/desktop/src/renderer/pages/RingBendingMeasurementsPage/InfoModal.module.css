@@ -3,7 +3,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 720px;
+  bottom: 0; /* 2026-11-17 (QA): sabit 720px yerine sayfanın tamamı — alt şeritte (30 px) karartılmamış bant kalıyordu */
   background-color: rgba(0, 0, 0, 0.25);
   display: flex;
   align-items: center;
@@ -35,9 +35,13 @@
 }
 
 .closeBtn {
+  /* 2026-11-29: eldivenle basılabilsin — görünüm aynı (⊗), dokunma alanı 52 px */
+  min-width: 52px;
+  min-height: 52px;
+  margin: -12px -14px -12px 8px;
   background: none;
   border: none;
-  font-size: 22px;
+  font-size: 30px;
   cursor: pointer;
   color: #555;
   line-height: 1;
@@ -61,4 +65,21 @@
   letter-spacing: 0.03em;
   margin: 0;
   text-transform: uppercase;
+}
+
+/* 2026-11-29 — ayar ekranları (variant="settings"): ekranın üst bölgesinde, geniş, okunaklı */
+.overlayFixed {
+  position: fixed;
+  z-index: 300;
+  align-items: flex-start;
+  padding-top: 200px;
+}
+.modalWide {
+  width: 640px;
+}
+.modalDescriptionWide {
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
