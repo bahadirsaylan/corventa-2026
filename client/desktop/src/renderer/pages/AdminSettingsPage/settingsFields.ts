@@ -441,6 +441,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-03 (kullanıcı: "almayı deneyecek, alamazsa devam edecek") — backend SlackFailure (Application/Services/SwapSlackTakeUp.cs)
+            type: 'select',
+            key: 'slackFailContinueEnabled',
+            label: 'BOŞLUK ALINAMAZSA',
+            desc: 'DEVAM ET: boşluk alma (pasoda, DEVAM ET sırasında ve top değişiminde) denenir; üst top hedefe / basınca gelemezse durdurulur, iş loguna uyarı yazılır, büküm devam eder (acil stop / faz / termik / iptal yine durdurur). İŞİ DURDUR: eski davranış, iş hata ile biter.',
+            options: [
+              { value: true, label: 'DEVAM ET' },
+              { value: false, label: 'İŞİ DURDUR' },
+            ],
+          },
+          {
             // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
             type: 'select',
             key: 'positionTargetRoundUpEnabled',

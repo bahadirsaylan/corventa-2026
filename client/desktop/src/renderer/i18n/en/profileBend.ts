@@ -171,6 +171,12 @@ const en: Record<string, string> = {
     "CLOSE SEARCH",
   "Bu aramayla eşleşen ayar yok.":
     "No setting matches this search.",
+  "BOŞLUK ALINAMAZSA":
+    "IF SLACK TAKE-UP FAILS",
+  "İŞİ DURDUR":
+    "STOP THE JOB",
+  "DEVAM ET: boşluk alma (pasoda, DEVAM ET sırasında ve top değişiminde) denenir; üst top hedefe / basınca gelemezse durdurulur, iş loguna uyarı yazılır, büküm devam eder (acil stop / faz / termik / iptal yine durdurur). İŞİ DURDUR: eski davranış, iş hata ile biter.":
+    "CONTINUE: slack take-up (in each pass, on RESUME and at roll change) is attempted; if the upper roll cannot reach the target / pressure it is stopped, a warning is written to the job log and bending continues (emergency stop / phase / thermal / cancel still stop it). STOP THE JOB: old behaviour, the job ends with an error.",
 }
 
 export default en
