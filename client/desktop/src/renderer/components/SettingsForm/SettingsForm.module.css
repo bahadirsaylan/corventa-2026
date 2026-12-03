@@ -138,8 +138,12 @@
   overflow: hidden; overflow-anchor: none; /* 2026-11-29: satır büyüyünce tarayıcı kaydırma düzeltmesi kutuyu yarım sayfa kaydırmasın */
 }
 .columns > *, .columns .card { margin-bottom: 10px; }
-.columns .card { break-inside: avoid; -webkit-column-break-inside: avoid; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* 2026-12-03 (kullanıcı: değer solda, düğme sağ sütunda) — box-decoration-break: clone Chrome 134'te satırların break-inside: avoid'unu bozuyordu
+   (etiket bir sütunda, kutu diğerinde) → kaldırıldı; bölünen kartın kenarlığı sütun sonunda açık kalır */
+.columns .card { break-inside: avoid; -webkit-column-break-inside: avoid; }
 .columns .row { break-inside: avoid; }
+/* 2026-12-03 (kullanıcı: yan dayama cetvel kartında OFSET düğmeleri sağ sütuna kayıyordu) — özel kartlar (cetvel, sensör, test) da sütun arasında bölünmesin */
+.columns > * { break-inside: avoid; -webkit-column-break-inside: avoid; }
 .colPad { break-before: column; height: 1px; }
 .columns .card + .card { margin-top: 0; }
 .pager { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 16px; }

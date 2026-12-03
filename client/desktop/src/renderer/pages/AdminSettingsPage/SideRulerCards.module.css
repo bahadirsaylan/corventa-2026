@@ -1,12 +1,17 @@
 /* Yan dayama cetveli kartı — yarım sayfa genişliği (PagedColumns iki sütun) */
 .card {
   min-width: 0;
+  /* 2026-12-03 — sütuna (400 px) pay bırakarak sığsın */
+  gap: 3px;
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 
 .head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 28px;
   gap: 8px;
 }
 
@@ -55,6 +60,9 @@
 /* Ortak resetBtn yatay dolgusu dar kartta taşıyordu (RadiusSensorCard ile aynı çözüm) */
 .btnRow > button {
   flex: 1;
+  min-height: 44px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   min-width: 0;
   padding-left: 6px;
   padding-right: 6px;
@@ -65,3 +73,6 @@
 
 /* 2026-12-02 — canlı değerler canvas (LiveText): sabit yükseklik, metin değişimi yerleşimi etkilemez */
 .liveCanvas { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* 2026-12-03 — canlı mm başlık satırında (kanvas genişliği bu kutudan) */
+.bigBox { flex: 0 0 120px; margin-left: auto; }

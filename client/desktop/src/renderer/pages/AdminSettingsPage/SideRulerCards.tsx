@@ -80,11 +80,14 @@ function RulerCard({ def, values, original, onChange }: Props & { def: SideRuler
 
   return (
     <div className={`${styles.card} ${own.card}`}>
+      {/* 2026-12-03 (kullanıcı: OFSET düğmeleri sağ sütuna kayıyordu) — kart sütundan (400 px) uzundu, tarayıcı ikiye bölüyordu:
+          canlı değer başlık satırında, açıklama tek satır, 4 düğme tek satır → kart sütuna sığar */}
       <div className={own.head}>
         <span className={styles.sectionTitle}>{t(def.label)}</span>
         {!calibrated && <span className={own.badge}>{t('KALİBRE EDİLMEDİ')}</span>}
+        <RulerLive part="big" rulerKey={def.key} rawMin={rawMin} rawMax={rawMax} stroke={stroke} offset={offset} />
       </div>
-      <RulerLive rulerKey={def.key} rawMin={rawMin} rawMax={rawMax} stroke={stroke} offset={offset} />
+      <RulerLive part="sub" rulerKey={def.key} rawMin={rawMin} rawMax={rawMax} stroke={stroke} offset={offset} />
       {!hasSettings && (
         <p className={styles.message} data-kind="err">
           {t('Bu cetvelin ayarları makine yazılımında yok — yazılımı güncelleyin.')}
@@ -103,8 +106,6 @@ function RulerCard({ def, values, original, onChange }: Props & { def: SideRuler
         <button type="button" className={styles.resetBtn} disabled={!available || !hasSettings} onClick={() => { const r = readRaw(); if (r != null) setRaw(f.rawMax.key, r) }}>
           {t('EN İLERİ DEĞERİ KAYDET')}
         </button>
-      </div>
-      <div className={own.btnRow}>
         <button
           type="button"
           className={styles.resetBtn}
@@ -125,11 +126,12 @@ function RulerCard({ def, values, original, onChange }: Props & { def: SideRuler
 }
 
 /** Canlı cetvel satırı — sadece bu küçük bileşen ham değer değiştikçe yeniden çizilir (formdaki kalibrasyonla hesap). */
-function RulerLive({ rulerKey, rawMin, rawMax, stroke, offset }: { rulerKey: SideRulerDef['key']; rawMin: number; rawMax: number; stroke: number; offset: number }) {
+function RulerLive({ part, rulerKey, rawMin, rawMax, stroke, offset }: { part: 'big' | 'sub'; rulerKey: SideRulerDef['key']; rawMin: number; rawMax: number; stroke: number; offset: number }) {
   const t = useT()
   const available = useMachineStateStore((s) => s.state.sideSupportRulers?.[rulerKey]?.available === true)
   const raw = useMachineStateStore((s) => s.state.sideSupportRulers?.[rulerKey]?.raw ?? null)
   if (!available || raw == null) {
+    if (part === 'big') return null
     return (
       <div className={own.live}>
         <span className={own.sub}>{t('CETVEL OKUNAMIYOR (PLC programı eski olabilir)')}</span>
@@ -139,15 +141,14 @@ function RulerLive({ rulerKey, rawMin, rawMax, stroke, offset }: { rulerKey: Sid
   const calMm = sideRulerToMm(raw, rawMin, rawMax, stroke)
   const shownMm = Math.round((calMm - offset) * 100) / 100
   // 2026-12-02: canlı değerler canvas'ta — sayfalı sütunlarda metin değişimi tüm yerleşimi yeniden hesaplatıyordu (donma)
+  if (part === 'big')
+    return <span className={own.bigBox}><LiveText className={own.big} segs={[{ text: shownMm.toFixed(1), size: 22, weight: 900 }, { text: 'mm', size: 13, weight: 700 }]} /></span>
   return (
-    <div className={own.liveCanvas}>
-      <LiveText className={own.big} segs={[{ text: shownMm.toFixed(1), size: 22, weight: 900 }, { text: 'mm', size: 13, weight: 700 }]} />
-      <LiveText
-        className={own.sub}
-        lines={2}
-        lineHeight={16}
-        segs={[{ text: `${t('HAM')}: ${raw} · ${t('KALİBRE')}: ${calMm.toFixed(1)} mm · ${t('OFSET')}: ${offset.toFixed(1)} mm`, size: 12, weight: 500 }]}
-      />
-    </div>
+    <LiveText
+      className={own.sub}
+      lines={1}
+      lineHeight={16}
+      segs={[{ text: `${t('HAM')}: ${raw} · ${t('KALİBRE')}: ${calMm.toFixed(1)} mm · ${t('OFSET')}: ${offset.toFixed(1)} mm`, size: 12, weight: 500 }]}
+    />
   )
 }

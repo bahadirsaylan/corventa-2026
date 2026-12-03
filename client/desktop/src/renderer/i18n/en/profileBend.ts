@@ -150,6 +150,27 @@ const en: Record<string, string> = {
   'SAĞ HATALI ÖLÇTÜ — SOL İLE DOĞRULANDI': 'RIGHT MEASURED WRONG — CONFIRMED WITH LEFT',
   'ÖNCEKİNDEN BÜYÜK — SOL SENSÖRLE KONTROL': 'LARGER THAN PREVIOUS — CHECKING WITH LEFT SENSOR',
   'SOL SENSÖRLE ÖLÇÜLECEK': 'WILL BE MEASURED WITH LEFT SENSOR',
+  // 2026-12-03 — her ölçümde art arda yakın ölçümler + AYAR ARA
+  "Dairesel ve çok açılı geri esneme ölçümü. Her ölçümde pnömatik birkaç kez gidip okur; birbirine yakın ölçümlerin ortalaması kullanılır.":
+    "Circular and multi-angle springback measurement. For each measurement the pneumatic extends and reads several times; the average of agreeing measurements is used.",
+  "AÇIK: her ölçümde (dairesel + çok açılı) sensör parça yerindeyken tekrar tekrar ölçer — pnömatik uzar, okur, ÖLÇÜM PNÖMATİĞİ GERİ ÇEKME BEKLEMESİ kadar geri çekilir, tekrar uzar — art arda YAKIN ÖLÇÜM SAYISI kadar ölçüm YAKINLIK içinde olunca ortalaması alınır. EN FAZLA DENEME içinde bulunamazsa: dairesel → o sensör hata yapmış sayılır, parça düzeltmesiz diğer sensöre gider (iki sensör de tutarsızsa iş durur); çok açılı → iş durur. Parça her geçişte daha çok bükülür, ölçüm bir öncekinden (hangi sensör ölçtüyse) küçük olmalı — ne kadar küçük olduğu önemli değil. Dairesel: öncekinden BÜYÜME İZNİ kadardan fazla BÜYÜKSE parça düzeltme yapılmadan diğer sensöre gönderilip orada ölçülür; o daha küçük ölçerse ilk sensör hata yapmıştır, düzeltme doğru ölçüme göre yapılır. Bir sensör SENSÖR HATA UYARISI kadar hata yaparsa büküm sonunda kalibrasyon uyarısı verilir. KAPALI: tek ölçüm.":
+    "ON: every measurement (circular + multi-angle) is repeated with the part in place — the pneumatic extends, reads, retracts for MEASURE PNEUMATIC RETRACT WAIT, extends again — until CONSISTENT MEASUREMENTS consecutive measurements agree within AGREEMENT; their average is used. If not found within MAX ATTEMPTS: circular → that sensor is counted as faulty and the part goes to the other sensor without correction (if both are inconsistent the job stops); multi-angle → the job stops. The part is bent more on every pass, so a measurement must be smaller than the previous one (whichever sensor took it) — how much smaller does not matter. Circular: if it is larger than the previous by more than INCREASE ALLOWANCE, the part is sent to the other sensor without correction and measured there; if that one reads smaller, the first sensor was wrong and the correction uses the right measurement. If a sensor makes SENSOR ERROR WARNING errors, a calibration warning is shown at the end of the bend. OFF: a single measurement.",
+  "Art arda ölçümlerin en büyüğü ile en küçüğü arasındaki fark (çap) bu kadar veya azsa tutarlı sayılır. Vars. 3.":
+    "Consecutive measurements count as consistent when the difference between the largest and smallest (diameter) is at most this. Default 3.",
+  "YAKIN ÖLÇÜM SAYISI":
+    "CONSISTENT MEASUREMENTS",
+  "Pnömatik her seferinde gidip okur ve geri çekilir. Art arda bu kadar ölçüm birbirine YAKINLIK içinde olmalı; ortalaması kabul edilir. (Sensör denemesindeki OKUMA SAYISI farklıdır: tek temas içindeki sabitlenme okumaları.) Vars. 3.":
+    "Each time the pneumatic extends, reads and retracts. This many consecutive measurements must agree within AGREEMENT; their average is accepted. (Different from READINGS in the sensor test: stability readings within one contact.) Default 3.",
+  "Bir ölçümde pnömatik en fazla bu kadar gidip okur. Dairesel: bulunamazsa o sensör hata yapmış sayılır, diğer sensörle devam; çok açılı: iş durur. Vars. 10.":
+    "Maximum number of times the pneumatic extends and reads for one measurement. Circular: if not found, that sensor counts as faulty and the other sensor continues; multi-angle: the job stops. Default 10.",
+  "AYAR ARA":
+    "SEARCH SETTINGS",
+  "ARA":
+    "SEARCH",
+  "ARAMAYI KAPAT":
+    "CLOSE SEARCH",
+  "Bu aramayla eşleşen ayar yok.":
+    "No setting matches this search.",
 }
 
 export default en

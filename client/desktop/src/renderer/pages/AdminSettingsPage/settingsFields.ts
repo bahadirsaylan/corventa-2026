@@ -233,6 +233,65 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           },
         ],
       },
+      {
+        // 2026-11-26 — hidrolikçi: "konuma götürüp voltajı sıfırlamak yetmez, konumda tutmalısınız" (PLC FB_PistonControl 8b)
+        title: 'PİSTON KONUMDA TUTMA',
+        note: 'Paylaşılan valf başka eksen (rotasyon, diğer piston, yan dayama) için açılınca duran piston kayar. Açıkken SADECE büküm işi, elle düzeltme ve tahliye sırasında piston bırakıldığı yerde tutulur: kayma ölü bandı aşınca düşük gerilimle geri itilir. Üst top parça sıkılıyken asla tutulmaz. PLC programı güncel değilse etkisizdir (PLC/PISTON_TUTMA_YUKLEME.md).',
+        fields: [
+          {
+            type: 'select',
+            key: 'pistonHoldEnabled',
+            label: 'KONUMDA TUTMA',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
+          // 2026-11-27 (kullanıcı) — elle kontrolde de: bir eksen hareket ederken kaçan diğer toplar düzeltilir
+          {
+            type: 'select',
+            key: 'pistonHoldManualControl',
+            label: 'ELLE KONTROLDE DE TUT',
+            desc: 'AÇIK: iş yokken de (tuş takımı, yan dayamalar, rotasyon) bir eksen hareket ederken kaçan diğer toplar düzeltilir. Gönye, stage geçişi, yağ ısıtma ve basınç düşüş testi sırasında tutma yapılmaz.',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+          { type: 'select', key: 'pistonHoldLeft', label: 'SOL TOP', options: [{ value: true, label: 'TUT' }, { value: false, label: 'TUTMA' }] },
+          { type: 'select', key: 'pistonHoldRight', label: 'SAĞ TOP', options: [{ value: true, label: 'TUT' }, { value: false, label: 'TUTMA' }] },
+          { type: 'select', key: 'pistonHoldLower', label: 'ALT TOP', options: [{ value: true, label: 'TUT' }, { value: false, label: 'TUTMA' }] },
+          {
+            type: 'select',
+            key: 'pistonHoldLowerWhileClamped',
+            label: 'ALT TOP — PARÇA SIKILIYKEN',
+            desc: 'AÇIK: parça sıkılıyken de alt top tutulur (geri iterken sıkıştırma basıncı değişebilir). Önce KAPALI deneyin.',
+            options: [
+              { value: false, label: 'TUTMA' },
+              { value: true, label: 'TUT' },
+            ],
+          },
+          {
+            type: 'select',
+            key: 'pistonHoldUpper',
+            label: 'ÜST TOP (SIKILI DEĞİLKEN)',
+            desc: 'Üst top sadece parça sıkılı değilken tutulur; sıkıştırma sürerken ve sonrasında (geri çekilene kadar) hiç tutulmaz.',
+            options: [
+              { value: false, label: 'TUTMA' },
+              { value: true, label: 'TUT' },
+            ],
+          },
+          { key: 'pistonHoldDeadbandMm', label: 'ÖLÜ BANT', unit: 'mm', min: 0.02, max: 2, desc: 'Bu kadar kayınca düzeltmeye başlar. Salınım varsa büyütün.' },
+          { key: 'pistonHoldExitBandMm', label: 'BİTİŞ BANDI', unit: 'mm', min: 0, max: 2, desc: 'Bu kadar yaklaşınca düzeltmeyi bırakır (ölü banttan küçük).' },
+          { key: 'pistonHoldKpPctPerMm', label: 'KAZANÇ', unit: '%/mm', min: 0, max: 200, desc: 'Hata başına gerilim. Salınım varsa düşürün.' },
+          { key: 'pistonHoldMinPct', label: 'EN DÜŞÜK GERİLİM', unit: '%', min: 0, max: 20, desc: 'Valf ölü bölgesi — piston kıpırdamıyorsa ("TUTMA ARIZASI") artırın.' },
+          { key: 'pistonHoldMaxPct', label: 'EN YÜKSEK GERİLİM', unit: '%', min: 0, max: 20, desc: 'Düzeltme en fazla bu kadar gerilimle yapılır (PLC sınırı %20).' },
+          { key: 'pistonHoldNullLeftMv', label: 'SOL VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true, desc: 'Valf açıkken hep eklenir (+ = geri yönde). Sızıntı yönünün tersine küçük değer. Bilinmiyorsa 0.' },
+          { key: 'pistonHoldNullRightMv', label: 'SAĞ VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true },
+          { key: 'pistonHoldNullUpperMv', label: 'ÜST VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true },
+          { key: 'pistonHoldNullLowerMv', label: 'ALT VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true },
+        ],
+      },
     ],
   },
   {
@@ -313,64 +372,190 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         ],
       },
       {
-        // 2026-11-26 — hidrolikçi: "konuma götürüp voltajı sıfırlamak yetmez, konumda tutmalısınız" (PLC FB_PistonControl 8b)
-        title: 'PİSTON KONUMDA TUTMA',
-        note: 'Paylaşılan valf başka eksen (rotasyon, diğer piston, yan dayama) için açılınca duran piston kayar. Açıkken SADECE büküm işi, elle düzeltme ve tahliye sırasında piston bırakıldığı yerde tutulur: kayma ölü bandı aşınca düşük gerilimle geri itilir. Üst top parça sıkılıyken asla tutulmaz. PLC programı güncel değilse etkisizdir (PLC/PISTON_TUTMA_YUKLEME.md).',
+        // 2026-11-27 (kullanıcı) — çok açılıda uzatma uyarısı: operatör parça boyunu kendisi değiştirir
+        title: 'ÇOK AÇILI — PARÇA UZATMA',
         fields: [
           {
             type: 'select',
-            key: 'pistonHoldEnabled',
-            label: 'KONUMDA TUTMA',
+            key: 'arcExtensionRequireLengthEdit',
+            label: 'UZATMA GEREKİRSE',
+            desc: 'ÖLÇÜLERİ DÜZELT: parça uzatılmalıysa devam edilemez, operatör ölçü ekranına dönüp parça boyunu (baştan uzatmada 1. düzlüğü de) kendisi artırır. ONAYLA & DEVAM: eski davranış.',
             options: [
-              { value: false, label: 'KAPALI' },
-              { value: true, label: 'AÇIK' },
-            ],
-          },
-          // 2026-11-27 (kullanıcı) — elle kontrolde de: bir eksen hareket ederken kaçan diğer toplar düzeltilir
-          {
-            type: 'select',
-            key: 'pistonHoldManualControl',
-            label: 'ELLE KONTROLDE DE TUT',
-            desc: 'AÇIK: iş yokken de (tuş takımı, yan dayamalar, rotasyon) bir eksen hareket ederken kaçan diğer toplar düzeltilir. Gönye, stage geçişi, yağ ısıtma ve basınç düşüş testi sırasında tutma yapılmaz.',
-            options: [
-              { value: true, label: 'AÇIK' },
-              { value: false, label: 'KAPALI' },
-            ],
-          },
-          { type: 'select', key: 'pistonHoldLeft', label: 'SOL TOP', options: [{ value: true, label: 'TUT' }, { value: false, label: 'TUTMA' }] },
-          { type: 'select', key: 'pistonHoldRight', label: 'SAĞ TOP', options: [{ value: true, label: 'TUT' }, { value: false, label: 'TUTMA' }] },
-          { type: 'select', key: 'pistonHoldLower', label: 'ALT TOP', options: [{ value: true, label: 'TUT' }, { value: false, label: 'TUTMA' }] },
-          {
-            type: 'select',
-            key: 'pistonHoldLowerWhileClamped',
-            label: 'ALT TOP — PARÇA SIKILIYKEN',
-            desc: 'AÇIK: parça sıkılıyken de alt top tutulur (geri iterken sıkıştırma basıncı değişebilir). Önce KAPALI deneyin.',
-            options: [
-              { value: false, label: 'TUTMA' },
-              { value: true, label: 'TUT' },
+              { value: true, label: 'ÖLÇÜLERİ DÜZELT' },
+              { value: false, label: 'ONAYLA & DEVAM' },
             ],
           },
           {
+            // 2026-11-27 (kullanıcı) — dairesel bükümde sensör ölçemezse bir şans daha
             type: 'select',
-            key: 'pistonHoldUpper',
-            label: 'ÜST TOP (SIKILI DEĞİLKEN)',
-            desc: 'Üst top sadece parça sıkılı değilken tutulur; sıkıştırma sürerken ve sonrasında (geri çekilene kadar) hiç tutulmaz.',
+            key: 'circularMeasureRetryEnabled',
+            label: 'DAİRESEL — ÖLÇÜM HATASINDA',
+            desc: 'TEKRAR ÖLÇ SOR: geri esneme sensörü ölçemezse büküm bitmez, operatöre TEKRAR ÖLÇ / BÜKÜMÜ BİTİR sorulur (en fazla 5 kez). BÜKÜMÜ BİTİR: eski davranış.',
             options: [
-              { value: false, label: 'TUTMA' },
-              { value: true, label: 'TUT' },
+              { value: true, label: 'TEKRAR ÖLÇ SOR' },
+              { value: false, label: 'BÜKÜMÜ BİTİR' },
             ],
           },
-          { key: 'pistonHoldDeadbandMm', label: 'ÖLÜ BANT', unit: 'mm', min: 0.02, max: 2, desc: 'Bu kadar kayınca düzeltmeye başlar. Salınım varsa büyütün.' },
-          { key: 'pistonHoldExitBandMm', label: 'BİTİŞ BANDI', unit: 'mm', min: 0, max: 2, desc: 'Bu kadar yaklaşınca düzeltmeyi bırakır (ölü banttan küçük).' },
-          { key: 'pistonHoldKpPctPerMm', label: 'KAZANÇ', unit: '%/mm', min: 0, max: 200, desc: 'Hata başına gerilim. Salınım varsa düşürün.' },
-          { key: 'pistonHoldMinPct', label: 'EN DÜŞÜK GERİLİM', unit: '%', min: 0, max: 20, desc: 'Valf ölü bölgesi — piston kıpırdamıyorsa ("TUTMA ARIZASI") artırın.' },
-          { key: 'pistonHoldMaxPct', label: 'EN YÜKSEK GERİLİM', unit: '%', min: 0, max: 20, desc: 'Düzeltme en fazla bu kadar gerilimle yapılır (PLC sınırı %20).' },
-          { key: 'pistonHoldNullLeftMv', label: 'SOL VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true, desc: 'Valf açıkken hep eklenir (+ = geri yönde). Sızıntı yönünün tersine küçük değer. Bilinmiyorsa 0.' },
-          { key: 'pistonHoldNullRightMv', label: 'SAĞ VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true },
-          { key: 'pistonHoldNullUpperMv', label: 'ÜST VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true },
-          { key: 'pistonHoldNullLowerMv', label: 'ALT VALF SIFIR OFSETİ', unit: 'mV', min: -1500, max: 1500, integer: true, negative: true },
+          {
+            // 2026-11-30 (kullanıcı: "aşırı bükülen işi başarılı diye kapatma") — backend MarkOverbent
+            type: 'select',
+            key: 'overbentJobFailedEnabled',
+            label: 'AŞIRI BÜKÜLEN İŞ',
+            desc: 'BAŞARISIZ SAY: geri esneme ölçümü hedef çaptan tolerans kadar küçükse (parça fazla bükülmüş, açılamaz) iş BAŞARISIZ kapanır, "AŞIRI BÜKÜM — TOLERANS DIŞI" yazar. Hata kaydı alınmaz, bakım kilidine sayılmaz. TAMAMLANDI SAY: eski davranış.',
+            options: [
+              { value: true, label: 'BAŞARISIZ SAY' },
+              { value: false, label: 'TAMAMLANDI SAY' },
+            ],
+          },
+          {
+            // 2026-11-30 (kullanıcı) — renderer constants/capacityCatalog.ts (KAPASITE_KATALOGU_KADIR.xlsx)
+            type: 'select',
+            key: 'capacityCatalogAllProfilesEnabled',
+            label: 'KAPASİTE KONTROLÜ',
+            desc: 'TÜM PROFİLLER: çember ölçü ekranında kapasite kataloğu (min. çap, deformasyon, pekleşme) lama, dolu kare, dolu mil, boru, kare / dikdörtgen kutu, UPN, IPN ve HEB için çalışır; katalogda yazan stage dışındaki stage engellenir. SADECE LAMA: eski davranış (stage kontrolü yok).',
+            options: [
+              { value: true, label: 'TÜM PROFİLLER' },
+              { value: false, label: 'SADECE LAMA' },
+            ],
+          },
+          {
+            // 2026-11-28 (kullanıcı) — top değişiminde rotasyonun önce gidip durduğu mesafe (backend Core/Models/SwapShortRotation)
+            type: 'select',
+            key: 'swapShortRotationDoubleXa1Enabled',
+            label: 'DAİRESEL — TOP DEĞİŞİMİ',
+            desc: 'Top değişiminde rotasyon önce bu kadar gidip durur, bükmeyi yapan top geri çekilir, diğer top gelir, sonra rotasyon devam eder (büküm, düzeltme ve elle düzeltmede). |XA1| × 2: stage XA1 değerinin iki katı. |XA1| + A: eski davranış.',
+            options: [
+              { value: true, label: '|XA1| × 2' },
+              { value: false, label: '|XA1| + A' },
+            ],
+          },
+          {
+            // 2026-11-29 (kullanıcı / mekanikçi) — top değişiminde boşluk alma (backend Application/Services/SwapSlackTakeUp)
+            type: 'select',
+            key: 'swapSlackTakeUpEnabled',
+            label: 'TOP DEĞİŞİMİNDE BOŞLUK ALMA',
+            desc: 'YAP: dairesel bükümde her top değişiminde bükmeyi yapan top geri çekildikten sonra, diğer top gelmeden önce üst top boşluk alır (pasolardaki boşluk almanın aynısı: boşluk alma mesafesi / basıncı ve BOŞLUK ALMA HIZI). Büküm, DEVAM ET, geri esneme düzeltmesi ve elle düzeltmede. YAPMA: eski davranış.',
+            options: [
+              { value: true, label: 'YAP' },
+              { value: false, label: 'YAPMA' },
+            ],
+          },
+          {
+            // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
+            type: 'select',
+            key: 'positionTargetRoundUpEnabled',
+            label: 'PİSTON HEDEFİ YUVARLAMA',
+            desc: 'PLC piston hedefini 0,1 mm adımlarla alır. YUKARI: küsurat yukarı yuvarlanır (30,64 → 30,7) — küçük ileri hareketler (boşluk alma) kaybolmaz. AŞAĞI: eski davranış, küsurat atılır (30,64 → 30,6).',
+            options: [
+              { value: true, label: 'YUKARI' },
+              { value: false, label: 'AŞAĞI' },
+            ],
+          },
+          {
+            // 2026-11-30 (kullanıcı) — bilgisayar kapatma / yeniden başlatma öncesi gönye (backend ShutdownReadinessService, UI SafeShutdownModal)
+            type: 'select',
+            key: 'safeShutdownGonyeEnabled',
+            label: 'KAPATMADA GÖNYE',
+            desc: 'AL: bilgisayar kapatılırken önce sorun kontrol edilir, makine gönyeye alınır (motor kapalıysa çalıştırılır), sonra hidrolik motor, fan ve alarm kapatılıp bilgisayar kapanır. ALMA: gönye atlanır, sadece motor, fan ve alarm kapatılır. Arızada (acil stop, termik, faz) gönyesiz ya da ZORLA KAPAT seçilebilir.',
+            options: [
+              { value: true, label: 'AL' },
+              { value: false, label: 'ALMA' },
+            ],
+          },
+          {
+            // 2026-11-27 (kullanıcı) — parça boyu sıfırlama mesafesinden kısa girilemez
+            type: 'select',
+            key: 'partMinLengthCheckEnabled',
+            label: 'EN KISA PARÇA BOYU',
+            desc: 'KONTROL ET: parça boyu en az SIFIRLAMA MESAFESİ + EMNİYET PAYI olmalı; kısa parça ile büküm başlatılamaz. KONTROL ETME: eski davranış.',
+            options: [
+              { value: true, label: 'KONTROL ET' },
+              { value: false, label: 'KONTROL ETME' },
+            ],
+          },
         ],
       },
+      {
+        // 2026-11-20 — üst-alt top kenarları (dış çap) birbirine değer (Core/Models/RollOverlap)
+        title: 'ÜST-ALT TOP BİNDİRME KONTROLÜ',
+        note: 'Açıkken profil A, top dış ve iç çap farkından küçükse büküm başlamaz (220 / 280 toplarda A en az 60 mm); üst / alt top kenarları çarpışacak konum hareketi yapılmaz, ileri jog ve basınç hareketi kenarlar yaklaşınca durdurulur.',
+        fields: [
+          {
+            type: 'select',
+            key: 'rollOverlapCheckEnabled',
+            label: 'BİNDİRME KONTROLÜ',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
+          { key: 'rollOverlapMinClearanceMm', label: 'KENARLAR ARASI EN AZ BOŞLUK', unit: 'mm', min: 0, max: 50, desc: 'Üst ve alt top kenarları arasında bırakılacak pay.' },
+          { key: 'rollOverlapJogMarginMm', label: 'JOG DURDURMA PAYI', unit: 'mm', min: 0, max: 50, desc: 'İleri jog sırasında kenarlar bu kadar yaklaşınca top durur.' },
+        ],
+      },
+      {
+        // 2026-12-02 (kullanıcı) — backend MaterialGroupSettingsEnabled
+        title: 'MALZEME (BOŞ / DOLU)',
+        fields: [
+          {
+            type: 'select',
+            key: 'materialGroupSettingsEnabled',
+            label: 'MALZEME (BOŞ / DOLU) AYARLARI',
+            desc: 'AÇIK: kutu / boru (BOŞ) her zaman konumla, dolu mil / dolu kare / lama (DOLU) her zaman basınçla sıkıştırılır; sıkıştırma ve boşluk alma değerleri MALZEME (BOŞ / DOLU) AYARLARI sayfasından (büküm tipine göre). KAPALI: eski (profil ayarı + makine ayarları).',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+        ],
+      },
+      {
+        // 2026-12-02 (kullanıcı) — ilk (adaptif) paso top değişiminde pasife geçen top (backend FirstPasoSwapPassiveRaiseMm)
+        title: 'İLK PASO TOP DEĞİŞİMİ',
+        fields: [
+          { key: 'firstPasoSwapPassiveRaiseMm', label: 'İLK PASO PASİF TOP YÜKSEKLİĞİ', unit: 'mm', min: 0, max: 200, desc: 'Dairesel, top değişimli bükümde sadece İLK (adaptif) pasoda: aktiften pasife geçen top en geriye değil, en gerinin bu kadar önüne çekilir (bükme konumunu geçmez). Sonraki pasolarda pasif top yine en geriye gider. 0 = eski (en geri). Vars. 30.' },
+        ],
+      },
+      {
+        // 2026-12-01 (kullanıcı) — kısa parçada tek rotasyon (backend ShortPartSingleRotationFactor)
+        title: 'KISA PARÇA',
+        note: 'Profil başına sıkıştırma / rotasyon / yan dayama: Admin Ayarları > BÜKÜM > PROFİL BÜKÜM AYARLARI.',
+        fields: [
+          { key: 'shortPartSingleRotationFactor', label: 'KISA PARÇA KATSAYISI', unit: '× XA1', min: 0, max: 20, desc: 'Parça boyu bu katsayı × aktif stage XA1 değerinden kısaysa dairesel büküm profil ayarı ne olursa olsun TEK ROTASYON yapılır (Stage 2: 3 × 465 = 1395 mm). 0 = kural kapalı (vars. 3).' },
+        ],
+      },
+      {
+        // 2026-11-02 — makine yazılımına BAĞLI (StartJob okur)
+        title: 'ÖN BÜKÜM (DAİRESEL)',
+        note: 'Varsayılan KAPALI. Açtıktan sonra ilk bükümü makinenin başında izleyin.',
+        fields: [
+          {
+            type: 'select',
+            key: 'circularSinglePassPreBend',
+            label: 'ÖN BÜKÜM TEK ROTASYON (DAİRESEL)',
+            desc: 'AÇIK: 1. pasoda temas + adımdan sonra aktif top basılıyken parça tek seferde diğer uca sürülür (kısa rotasyon / vals değişimi yok); 2. paso diğer topu bükme konumu + adıma götürür, sonrası aynı. KAPALI: eski akış.',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'ADAPTİF TEMAS (PASO 1)',
+        fields: [
+          { key: 'adaptiveJogSpeedPercent', label: 'TEMAS ARAMA HIZI', unit: '%', min: 5, max: 100, integer: true },
+          { key: 'adaptiveSampleIntervalMm', label: 'ÖRNEK ARALIĞI', unit: 'mm', min: 0.1, max: 10, desc: 'Piston her bu kadar ilerlediğinde bir encoder örneği alınır.' },
+          { key: 'adaptiveWindowSampleCount', label: 'PENCERE ÖRNEK SAYISI', min: 2, max: 50, integer: true, desc: 'Karşılaştırılan son örnek sayısı.' },
+          { key: 'adaptiveEncoderStopToleranceMm', label: 'DURMA EŞİĞİ', unit: 'mm', min: 0.01, max: 5, desc: 'Pencere boyunca encoder bu kadardan az değişirse temas kabul edilir.' },
+        ],
+      },
+    ],
+  },
+  {
+    // 2026-12-03 (kullanıcı: 'admin ayarları çok karmaşık') — yan dayama ayarları BÜKÜM sekmesinden ayrıldı; cetvel kartları da burada
+    tab: 'YAN DAYAMA',
+    sections: [
       {
         // 2026-11-20 — yan dayama konum kontrolü (PLC FB_SideSupportPosition) + gönyede en geri
         title: 'YAN DAYAMA KONUM KONTROLÜ',
@@ -587,185 +772,6 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'leftReelBendMm', label: 'SOL MAKARA', unit: 'mm', min: -50, max: 400 },
         ],
       },
-      {
-        // 2026-11-27 (kullanıcı) — çok açılıda uzatma uyarısı: operatör parça boyunu kendisi değiştirir
-        title: 'ÇOK AÇILI — PARÇA UZATMA',
-        fields: [
-          {
-            type: 'select',
-            key: 'arcExtensionRequireLengthEdit',
-            label: 'UZATMA GEREKİRSE',
-            desc: 'ÖLÇÜLERİ DÜZELT: parça uzatılmalıysa devam edilemez, operatör ölçü ekranına dönüp parça boyunu (baştan uzatmada 1. düzlüğü de) kendisi artırır. ONAYLA & DEVAM: eski davranış.',
-            options: [
-              { value: true, label: 'ÖLÇÜLERİ DÜZELT' },
-              { value: false, label: 'ONAYLA & DEVAM' },
-            ],
-          },
-          {
-            // 2026-11-27 (kullanıcı) — dairesel bükümde sensör ölçemezse bir şans daha
-            type: 'select',
-            key: 'circularMeasureRetryEnabled',
-            label: 'DAİRESEL — ÖLÇÜM HATASINDA',
-            desc: 'TEKRAR ÖLÇ SOR: geri esneme sensörü ölçemezse büküm bitmez, operatöre TEKRAR ÖLÇ / BÜKÜMÜ BİTİR sorulur (en fazla 5 kez). BÜKÜMÜ BİTİR: eski davranış.',
-            options: [
-              { value: true, label: 'TEKRAR ÖLÇ SOR' },
-              { value: false, label: 'BÜKÜMÜ BİTİR' },
-            ],
-          },
-          {
-            // 2026-11-30 (kullanıcı: "aşırı bükülen işi başarılı diye kapatma") — backend MarkOverbent
-            type: 'select',
-            key: 'overbentJobFailedEnabled',
-            label: 'AŞIRI BÜKÜLEN İŞ',
-            desc: 'BAŞARISIZ SAY: geri esneme ölçümü hedef çaptan tolerans kadar küçükse (parça fazla bükülmüş, açılamaz) iş BAŞARISIZ kapanır, "AŞIRI BÜKÜM — TOLERANS DIŞI" yazar. Hata kaydı alınmaz, bakım kilidine sayılmaz. TAMAMLANDI SAY: eski davranış.',
-            options: [
-              { value: true, label: 'BAŞARISIZ SAY' },
-              { value: false, label: 'TAMAMLANDI SAY' },
-            ],
-          },
-          {
-            // 2026-11-30 (kullanıcı) — renderer constants/capacityCatalog.ts (KAPASITE_KATALOGU_KADIR.xlsx)
-            type: 'select',
-            key: 'capacityCatalogAllProfilesEnabled',
-            label: 'KAPASİTE KONTROLÜ',
-            desc: 'TÜM PROFİLLER: çember ölçü ekranında kapasite kataloğu (min. çap, deformasyon, pekleşme) lama, dolu kare, dolu mil, boru, kare / dikdörtgen kutu, UPN, IPN ve HEB için çalışır; katalogda yazan stage dışındaki stage engellenir. SADECE LAMA: eski davranış (stage kontrolü yok).',
-            options: [
-              { value: true, label: 'TÜM PROFİLLER' },
-              { value: false, label: 'SADECE LAMA' },
-            ],
-          },
-          {
-            // 2026-11-28 (kullanıcı) — top değişiminde rotasyonun önce gidip durduğu mesafe (backend Core/Models/SwapShortRotation)
-            type: 'select',
-            key: 'swapShortRotationDoubleXa1Enabled',
-            label: 'DAİRESEL — TOP DEĞİŞİMİ',
-            desc: 'Top değişiminde rotasyon önce bu kadar gidip durur, bükmeyi yapan top geri çekilir, diğer top gelir, sonra rotasyon devam eder (büküm, düzeltme ve elle düzeltmede). |XA1| × 2: stage XA1 değerinin iki katı. |XA1| + A: eski davranış.',
-            options: [
-              { value: true, label: '|XA1| × 2' },
-              { value: false, label: '|XA1| + A' },
-            ],
-          },
-          {
-            // 2026-11-29 (kullanıcı / mekanikçi) — top değişiminde boşluk alma (backend Application/Services/SwapSlackTakeUp)
-            type: 'select',
-            key: 'swapSlackTakeUpEnabled',
-            label: 'TOP DEĞİŞİMİNDE BOŞLUK ALMA',
-            desc: 'YAP: dairesel bükümde her top değişiminde bükmeyi yapan top geri çekildikten sonra, diğer top gelmeden önce üst top boşluk alır (pasolardaki boşluk almanın aynısı: boşluk alma mesafesi / basıncı ve BOŞLUK ALMA HIZI). Büküm, DEVAM ET, geri esneme düzeltmesi ve elle düzeltmede. YAPMA: eski davranış.',
-            options: [
-              { value: true, label: 'YAP' },
-              { value: false, label: 'YAPMA' },
-            ],
-          },
-          {
-            // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
-            type: 'select',
-            key: 'positionTargetRoundUpEnabled',
-            label: 'PİSTON HEDEFİ YUVARLAMA',
-            desc: 'PLC piston hedefini 0,1 mm adımlarla alır. YUKARI: küsurat yukarı yuvarlanır (30,64 → 30,7) — küçük ileri hareketler (boşluk alma) kaybolmaz. AŞAĞI: eski davranış, küsurat atılır (30,64 → 30,6).',
-            options: [
-              { value: true, label: 'YUKARI' },
-              { value: false, label: 'AŞAĞI' },
-            ],
-          },
-          {
-            // 2026-11-30 (kullanıcı) — bilgisayar kapatma / yeniden başlatma öncesi gönye (backend ShutdownReadinessService, UI SafeShutdownModal)
-            type: 'select',
-            key: 'safeShutdownGonyeEnabled',
-            label: 'KAPATMADA GÖNYE',
-            desc: 'AL: bilgisayar kapatılırken önce sorun kontrol edilir, makine gönyeye alınır (motor kapalıysa çalıştırılır), sonra hidrolik motor, fan ve alarm kapatılıp bilgisayar kapanır. ALMA: gönye atlanır, sadece motor, fan ve alarm kapatılır. Arızada (acil stop, termik, faz) gönyesiz ya da ZORLA KAPAT seçilebilir.',
-            options: [
-              { value: true, label: 'AL' },
-              { value: false, label: 'ALMA' },
-            ],
-          },
-          {
-            // 2026-11-27 (kullanıcı) — parça boyu sıfırlama mesafesinden kısa girilemez
-            type: 'select',
-            key: 'partMinLengthCheckEnabled',
-            label: 'EN KISA PARÇA BOYU',
-            desc: 'KONTROL ET: parça boyu en az SIFIRLAMA MESAFESİ + EMNİYET PAYI olmalı; kısa parça ile büküm başlatılamaz. KONTROL ETME: eski davranış.',
-            options: [
-              { value: true, label: 'KONTROL ET' },
-              { value: false, label: 'KONTROL ETME' },
-            ],
-          },
-        ],
-      },
-      {
-        // 2026-11-20 — üst-alt top kenarları (dış çap) birbirine değer (Core/Models/RollOverlap)
-        title: 'ÜST-ALT TOP BİNDİRME KONTROLÜ',
-        note: 'Açıkken profil A, top dış ve iç çap farkından küçükse büküm başlamaz (220 / 280 toplarda A en az 60 mm); üst / alt top kenarları çarpışacak konum hareketi yapılmaz, ileri jog ve basınç hareketi kenarlar yaklaşınca durdurulur.',
-        fields: [
-          {
-            type: 'select',
-            key: 'rollOverlapCheckEnabled',
-            label: 'BİNDİRME KONTROLÜ',
-            options: [
-              { value: false, label: 'KAPALI' },
-              { value: true, label: 'AÇIK' },
-            ],
-          },
-          { key: 'rollOverlapMinClearanceMm', label: 'KENARLAR ARASI EN AZ BOŞLUK', unit: 'mm', min: 0, max: 50, desc: 'Üst ve alt top kenarları arasında bırakılacak pay.' },
-          { key: 'rollOverlapJogMarginMm', label: 'JOG DURDURMA PAYI', unit: 'mm', min: 0, max: 50, desc: 'İleri jog sırasında kenarlar bu kadar yaklaşınca top durur.' },
-        ],
-      },
-      {
-        // 2026-12-02 (kullanıcı) — backend MaterialGroupSettingsEnabled
-        title: 'MALZEME (BOŞ / DOLU)',
-        fields: [
-          {
-            type: 'select',
-            key: 'materialGroupSettingsEnabled',
-            label: 'MALZEME (BOŞ / DOLU) AYARLARI',
-            desc: 'AÇIK: kutu / boru (BOŞ) her zaman konumla, dolu mil / dolu kare / lama (DOLU) her zaman basınçla sıkıştırılır; sıkıştırma ve boşluk alma değerleri MALZEME (BOŞ / DOLU) AYARLARI sayfasından (büküm tipine göre). KAPALI: eski (profil ayarı + makine ayarları).',
-            options: [
-              { value: true, label: 'AÇIK' },
-              { value: false, label: 'KAPALI' },
-            ],
-          },
-        ],
-      },
-      {
-        // 2026-12-02 (kullanıcı) — ilk (adaptif) paso top değişiminde pasife geçen top (backend FirstPasoSwapPassiveRaiseMm)
-        title: 'İLK PASO TOP DEĞİŞİMİ',
-        fields: [
-          { key: 'firstPasoSwapPassiveRaiseMm', label: 'İLK PASO PASİF TOP YÜKSEKLİĞİ', unit: 'mm', min: 0, max: 200, desc: 'Dairesel, top değişimli bükümde sadece İLK (adaptif) pasoda: aktiften pasife geçen top en geriye değil, en gerinin bu kadar önüne çekilir (bükme konumunu geçmez). Sonraki pasolarda pasif top yine en geriye gider. 0 = eski (en geri). Vars. 30.' },
-        ],
-      },
-      {
-        // 2026-12-01 (kullanıcı) — kısa parçada tek rotasyon (backend ShortPartSingleRotationFactor)
-        title: 'KISA PARÇA',
-        note: 'Profil başına sıkıştırma / rotasyon / yan dayama: Admin Ayarları > BÜKÜM > PROFİL BÜKÜM AYARLARI.',
-        fields: [
-          { key: 'shortPartSingleRotationFactor', label: 'KISA PARÇA KATSAYISI', unit: '× XA1', min: 0, max: 20, desc: 'Parça boyu bu katsayı × aktif stage XA1 değerinden kısaysa dairesel büküm profil ayarı ne olursa olsun TEK ROTASYON yapılır (Stage 2: 3 × 465 = 1395 mm). 0 = kural kapalı (vars. 3).' },
-        ],
-      },
-      {
-        // 2026-11-02 — makine yazılımına BAĞLI (StartJob okur)
-        title: 'ÖN BÜKÜM (DAİRESEL)',
-        note: 'Varsayılan KAPALI. Açtıktan sonra ilk bükümü makinenin başında izleyin.',
-        fields: [
-          {
-            type: 'select',
-            key: 'circularSinglePassPreBend',
-            label: 'ÖN BÜKÜM TEK ROTASYON (DAİRESEL)',
-            desc: 'AÇIK: 1. pasoda temas + adımdan sonra aktif top basılıyken parça tek seferde diğer uca sürülür (kısa rotasyon / vals değişimi yok); 2. paso diğer topu bükme konumu + adıma götürür, sonrası aynı. KAPALI: eski akış.',
-            options: [
-              { value: false, label: 'KAPALI' },
-              { value: true, label: 'AÇIK' },
-            ],
-          },
-        ],
-      },
-      {
-        title: 'ADAPTİF TEMAS (PASO 1)',
-        fields: [
-          { key: 'adaptiveJogSpeedPercent', label: 'TEMAS ARAMA HIZI', unit: '%', min: 5, max: 100, integer: true },
-          { key: 'adaptiveSampleIntervalMm', label: 'ÖRNEK ARALIĞI', unit: 'mm', min: 0.1, max: 10, desc: 'Piston her bu kadar ilerlediğinde bir encoder örneği alınır.' },
-          { key: 'adaptiveWindowSampleCount', label: 'PENCERE ÖRNEK SAYISI', min: 2, max: 50, integer: true, desc: 'Karşılaştırılan son örnek sayısı.' },
-          { key: 'adaptiveEncoderStopToleranceMm', label: 'DURMA EŞİĞİ', unit: 'mm', min: 0.01, max: 5, desc: 'Pencere boyunca encoder bu kadardan az değişirse temas kabul edilir.' },
-        ],
-      },
     ],
   },
   {
@@ -851,23 +857,23 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
       {
         // 2026-12-02 (kullanıcı) — backend MeasureValidation* (Application/Services/MeasurementValidation)
         title: 'ÖLÇÜM DOĞRULAMA',
-        note: 'Dairesel ve çok açılı geri esneme ölçümü. Şüpheli ölçümde aynı sensör parça yerindeyken tekrar ölçer.',
+        note: 'Dairesel ve çok açılı geri esneme ölçümü. Her ölçümde pnömatik birkaç kez gidip okur; birbirine yakın ölçümlerin ortalaması kullanılır.',
         fields: [
           {
             type: 'select',
             key: 'measureValidationEnabled',
             label: 'ÖLÇÜM DOĞRULAMA',
-            desc: 'AÇIK: parça her geçişte daha çok bükülür, yeni ölçüm bir öncekinden (hangi sensör ölçtüyse) küçük olmalı — ne kadar küçük olduğu önemli değil. Öncekinden BÜYÜME İZNİ kadardan fazla BÜYÜK ölçüm ve hedefe HEDEFE YAKIN TEYİT kadar yaklaşmış ölçüm teyit edilir: aynı sensör rotasyon yapmadan tekrar ölçer, YAKINLIK içinde 2 okuma + 1 kontrol → üçünün ortalaması. Dairesel: teyitten sonra da öncekinden büyükse parça DÜZELTME YAPILMADAN diğer sensöre gönderilir, orada (teyitli) ölçülür; o sensör daha küçük ölçerse ilk sensör hata yapmış sayılır, düzeltme doğru ölçüme göre yapılır. Bir sensör SENSÖR HATA UYARISI kadar hata yaparsa büküm sonunda kalibrasyon uyarısı verilir. Tutarlı değer vermeyen sensör de hata sayılır, diğer sensörle devam edilir; iki sensör de tutarsızsa iş durur. Çok açılıda tutarlı değer bulunamazsa iş durur.',
+            desc: 'AÇIK: her ölçümde (dairesel + çok açılı) sensör parça yerindeyken tekrar tekrar ölçer — pnömatik uzar, okur, ÖLÇÜM PNÖMATİĞİ GERİ ÇEKME BEKLEMESİ kadar geri çekilir, tekrar uzar — art arda YAKIN ÖLÇÜM SAYISI kadar ölçüm YAKINLIK içinde olunca ortalaması alınır. EN FAZLA DENEME içinde bulunamazsa: dairesel → o sensör hata yapmış sayılır, parça düzeltmesiz diğer sensöre gider (iki sensör de tutarsızsa iş durur); çok açılı → iş durur. Parça her geçişte daha çok bükülür, ölçüm bir öncekinden (hangi sensör ölçtüyse) küçük olmalı — ne kadar küçük olduğu önemli değil. Dairesel: öncekinden BÜYÜME İZNİ kadardan fazla BÜYÜKSE parça düzeltme yapılmadan diğer sensöre gönderilip orada ölçülür; o daha küçük ölçerse ilk sensör hata yapmıştır, düzeltme doğru ölçüme göre yapılır. Bir sensör SENSÖR HATA UYARISI kadar hata yaparsa büküm sonunda kalibrasyon uyarısı verilir. KAPALI: tek ölçüm.',
             options: [
               { value: true, label: 'AÇIK' },
               { value: false, label: 'KAPALI' },
             ],
           },
-          { key: 'measureValidationConvergeMm', label: 'YAKINLIK', unit: 'mm', min: 0.1, max: 50, desc: 'İki okuma arasındaki fark bu kadar veya azsa tutarlı sayılır (çap). Vars. 3.' },
+          { key: 'measureValidationConvergeMm', label: 'YAKINLIK', unit: 'mm', min: 0.1, max: 50, desc: 'Art arda ölçümlerin en büyüğü ile en küçüğü arasındaki fark (çap) bu kadar veya azsa tutarlı sayılır. Vars. 3.' },
           { key: 'measureValidationRiseMm', label: 'BÜYÜME İZNİ', unit: 'mm', min: 0, max: 50, desc: 'Parça her geçişte ütülenir, ölçüm küçülmeli. Öncekinden bu kadardan fazla büyükse şüpheli. Vars. 3.' },
-          // 2026-12-02 (kullanıcı) — backend MeasureConfirmNearTargetMm
-          { key: 'measureConfirmNearTargetMm', label: 'HEDEFE YAKIN TEYİT', unit: 'mm', min: 0, max: 1000, desc: 'Ölçülen çap hedefe bu kadar (veya daha az) yaklaşmışsa ölçüm her zaman teyit edilir (2 okuma + kontrol). 0 = kapalı. Vars. 50.' },
-          { key: 'measureValidationMaxAttempts', label: 'EN FAZLA DENEME', min: 2, max: 30, integer: true, desc: 'Tekrar ölçüm sayısı. Dairesel: bulunamazsa sensör HATALI, diğer sensörle devam; çok açılı: iş durur. Vars. 10.' },
+          // 2026-12-03 (kullanıcı) — backend MeasureConfirmReadings
+          { key: 'measureConfirmReadings', label: 'YAKIN ÖLÇÜM SAYISI', min: 2, max: 10, integer: true, desc: 'Pnömatik her seferinde gidip okur ve geri çekilir. Art arda bu kadar ölçüm birbirine YAKINLIK içinde olmalı; ortalaması kabul edilir. (Sensör denemesindeki OKUMA SAYISI farklıdır: tek temas içindeki sabitlenme okumaları.) Vars. 3.' },
+          { key: 'measureValidationMaxAttempts', label: 'EN FAZLA DENEME', min: 2, max: 30, integer: true, desc: 'Bir ölçümde pnömatik en fazla bu kadar gidip okur. Dairesel: bulunamazsa o sensör hata yapmış sayılır, diğer sensörle devam; çok açılı: iş durur. Vars. 10.' },
           // 2026-12-02 (kullanıcı) — backend MeasureSensorErrorWarnCount
           { key: 'measureSensorErrorWarnCount', label: 'SENSÖR HATA UYARISI', min: 1, max: 50, integer: true, desc: 'Dairesel: bir sensör bu işte bu kadar (veya daha fazla) hatalı ölçüm yaparsa büküm sonunda kalibrasyonunu kontrol edin uyarısı verilir. Vars. 2.' },
           {
@@ -881,8 +887,6 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: false, label: 'KAPALI' },
             ],
           },
-          // 2026-12-02 (kullanıcı) — backend MeasureArmRestMinMs
-          { key: 'measureArmRestMinMs', label: 'KOL EN AZ GERİ ÇEKME', unit: 'ms', min: 0, max: 30000, integer: true, desc: 'Ölçümden önce geri çekme komutundan sonra en az bu kadar beklenir (sensör ucu parçadan ayrılınca hemen durur ama pnömatik silindir hâlâ geri gidiyor olabilir). 0 = kapalı. Vars. 2000.' },
           { key: 'measureArmRestMaxMs', label: 'KOL EN UZUN BEKLEME', unit: 'ms', min: 1000, max: 60000, integer: true, desc: 'Ölçüm kolunun geri gelmesi için en uzun bekleme. Vars. 10000.' },
         ],
       },
@@ -976,7 +980,7 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
   },
 ]
 
-// ── Yan dayama cetvelleri (2026-11-19) — ÖLÇÜM & SENSÖR sekmesinde SideRulerCards ile çizilir (canlı değer +
+// ── Yan dayama cetvelleri (2026-11-19) — YAN DAYAMA sekmesinde (2026-12-03'e kadar ÖLÇÜM & SENSÖR) SideRulerCards ile çizilir (canlı değer +
 // EN GERİ / EN İLERİ / SIFIR düğmeleri). Alan adları backend MachineSettings <key>RulerRawMin/RawMax/StrokeMm/OffsetMm/
 // Calibrated (Api PUT kopyası SettingsController). Aralıklar SideSupportRulerCalibration.Validate ile aynı.
 export const SIDE_RULER_FIELD_DEFS = (key: SideRulerKey): { rawMin: FieldDef; rawMax: FieldDef; strokeMm: FieldDef; offsetMm: FieldDef; calibrated: FieldDef } => {

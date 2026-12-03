@@ -46,12 +46,14 @@ import SideRulerCards from './SideRulerCards'
 import { SIDE_RULERS } from '@shared/sideRulers'
 import PressureDropTestCard from './PressureDropTestCard'
 import SensorTestCard from './SensorTestCard'
+import KeyboardModal from '@/components/KeyboardModal/KeyboardModal'
 
 const TAB_GONYE = 'GÖNYE & STAGE'
 const TAB_MAINT = 'BAKIM KURALLARI'
 const TAB_TEST = 'TEST'
 const TAB_SENSOR = 'ÖLÇÜM & SENSÖR'
 const TAB_CLAMP = 'SIKIŞTIRMA'
+const TAB_SIDE = 'YAN DAYAMA' // 2026-12-03 — yan dayama ayarları + cetvel kartları (eskiden BÜKÜM / ÖLÇÜM & SENSÖR)
 // TEST sekmesinin alt sekmeleri (üst alana kaydırmasız sığsın diye araçlar ayrı sayfalarda)
 const TEST_SUB_TOOLS = 'BULUT & YAĞ ISITMA'
 const TEST_SUB_PRESSURE = 'BASINÇ DÜŞÜŞ TESTİ'
@@ -101,14 +103,39 @@ function rulesPatchBody(patch: Record<string, SettingValue>): Partial<Maintenanc
 export default function AdminSettingsPage() {
   const navigate = useNavigate()
   const t = useT()
+  // 2026-12-03 (kullanıcı: 'neyi nerede arayacağımı bulamıyorum') — AYAR ARA başlık çubuğunda (sekme satırı tek satır kalsın, ayar alanı küçülmesin)
+  const [search, setSearch] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const btn = { minHeight: 44, padding: '8px 18px', fontSize: 14 }
 
   return (
     <SettingsPageShell
       title={t('ADMİN AYARLARI')}
-      badge={<span className={styles.badge}>{t('ADMİN')}</span>}
+      badge={
+        <>
+          <button type="button" className={`${styles.badge} ${styles.badgeBtn}`} style={btn} onClick={() => setSearchOpen(true)}>
+            {search.trim() ? `${t('ARA')}: ${search.trim()}` : t('AYAR ARA')}
+          </button>
+          {search.trim() && (
+            <button type="button" className={`${styles.badge} ${styles.badgeBtn}`} style={btn} onClick={() => setSearch('')}>
+              {t('ARAMAYI KAPAT')}
+            </button>
+          )}
+          <span className={styles.badge}>{t('ADMİN')}</span>
+          {searchOpen && (
+            <KeyboardModal
+              initialValue={search}
+              label={t('AYAR ARA')}
+              maxLength={40}
+              onConfirm={(v) => { setSearch(v); setSearchOpen(false) }}
+              onClose={() => setSearchOpen(false)}
+            />
+          )}
+        </>
+      }
       onBack={() => navigate('/settings')}
     >
-      <AdminEditor />
+      <AdminEditor search={search} onClearSearch={() => setSearch('')} />
     </SettingsPageShell>
   )
 }
@@ -117,7 +144,7 @@ export default function AdminSettingsPage() {
 /** Stage yuva numarası (1..5) → değerler */
 type StageVals = Record<number, Values>
 
-function AdminEditor() {
+function AdminEditor({ search, onClearSearch }: { search: string; onClearSearch: () => void }) {
   const t = useT()
   const navigate = useNavigate()
   const bendingActive = useBendingActive()
@@ -294,18 +321,27 @@ function AdminEditor() {
     )
 
   const group = MACHINE_SECTIONS.find((g) => g.tab === tab)
+  const q = search.trim().toLocaleLowerCase('tr')
+  const hit = (x: string | undefined) => !!x && (x.toLocaleLowerCase('tr').includes(q) || t(x).toLocaleLowerCase('tr').includes(q))
+  const searchSections = q
+    ? MACHINE_SECTIONS.flatMap((g) =>
+        g.sections
+          .map((s) => ({ ...s, title: `${t(g.tab)} › ${t(s.title)}`, fields: hit(s.title) ? s.fields : s.fields.filter((f) => hit(f.label) || hit(f.desc)) }))
+          .filter((s) => s.fields.length > 0),
+      )
+    : []
 
   return (
     <>
       <div className={styles.tabs}>
         {tabs.map((x) => (
-          <button key={x} type="button" className={styles.tab} data-on={x === tab || undefined} onClick={() => setTab(x)}>
+          <button key={x} type="button" className={styles.tab} data-on={(!q && x === tab) || undefined} onClick={() => { onClearSearch(); setTab(x) }}>
             {t(x)}
           </button>
         ))}
       </div>
 
-      {tab === TAB_TEST && (
+      {!q && tab === TAB_TEST && (
         <div className={styles.tabs}>
           {TEST_SUBS.map((x) => (
             <button key={x} type="button" className={styles.tab} data-on={x === testSub || undefined} onClick={() => setTestSub(x)}>
@@ -326,6 +362,14 @@ function AdminEditor() {
         </p>
       )}
 
+      {q ? (
+      <PagedColumns resetKey={`ara:${q}`}>
+        {searchSections.length === 0 && <p className={styles.sectionNote}>{t('Bu aramayla eşleşen ayar yok.')}</p>}
+        {searchSections.map((s) => (
+          <SettingsSection key={s.title} section={s} values={machine} original={machine0} onChange={set(setMachine)} />
+        ))}
+      </PagedColumns>
+      ) : (
       <PagedColumns resetKey={tab === TAB_TEST ? `${tab}/${testSub}` : tab}>
       {tab === TAB_TEST && testSub === TEST_SUB_SENSOR && <SensorTestCard
           bendingActive={bendingActive}
@@ -384,8 +428,8 @@ function AdminEditor() {
       {!pressureSub && !(tab === TAB_TEST && testSub === TEST_SUB_SENSOR) && group?.sections.map((s) => (
         <SettingsSection key={s.title} section={s} values={machine} original={machine0} onChange={set(setMachine)} />
       ))}
-      {tab === TAB_SENSOR && (
-        // 2026-11-19 — YAN DAYAMA CETVELLERİ (canlı değer + kalibrasyon + sıfır ofseti; KAYDET ile)
+      {tab === TAB_SIDE && (
+        // 2026-11-19 — YAN DAYAMA CETVELLERİ (canlı değer + kalibrasyon + sıfır ofseti; KAYDET ile) — 2026-12-03 YAN DAYAMA sekmesinde
         <SideRulerCards values={machine} original={machine0} onChange={set(setMachine)} />
       )}
 
@@ -486,6 +530,7 @@ function AdminEditor() {
       )}
 
       </PagedColumns>
+      )}
 
       {(
         <div className={`${styles.footer} ${styles.footerInBody}`}>
