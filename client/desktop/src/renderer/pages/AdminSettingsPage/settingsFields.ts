@@ -452,6 +452,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-07 (kullanıcı) — dairesel büküm ÇİFT ADIM (backend Core/Models/EvenStepPlan, CircularEvenStepEnabled)
+            type: 'select',
+            key: 'circularEvenStepEnabled',
+            label: 'DAİRESEL ADIM SAYISI',
+            desc: 'ÇİFT ADIM: encoder temasından hedefe kadarki mesafe her zaman çift sayıda eşit adımla gidilir — kalan adımın yarısı veya daha küçükse adımlara dağıtılır (adım büyür), yarısından büyükse 2 adım eklenir (adım küçülür); ilk pasoda 130/140 mm küçültmesi yok. ESKİ: sabit adım, son paso ne kalırsa.',
+            options: [
+              { value: true, label: 'ÇİFT ADIM' },
+              { value: false, label: 'ESKİ' },
+            ],
+          },
+          {
             // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
             type: 'select',
             key: 'positionTargetRoundUpEnabled',

@@ -175,6 +175,12 @@ const en: Record<string, string> = {
     "IF SLACK TAKE-UP FAILS",
   "İŞİ DURDUR":
     "STOP THE JOB",
+  "DAİRESEL ADIM SAYISI":
+    "CIRCULAR STEP COUNT",
+  "ÇİFT ADIM":
+    "EVEN STEPS",
+  "ÇİFT ADIM: encoder temasından hedefe kadarki mesafe her zaman çift sayıda eşit adımla gidilir — kalan adımın yarısı veya daha küçükse adımlara dağıtılır (adım büyür), yarısından büyükse 2 adım eklenir (adım küçülür); ilk pasoda 130/140 mm küçültmesi yok. ESKİ: sabit adım, son paso ne kalırsa.":
+    "EVEN STEPS: the distance from the encoder contact to the target is always covered in an even number of equal steps — if the remainder is half a step or less it is spread over the steps (step grows), if more than half, 2 steps are added (step shrinks); no 130/140 mm reduction in the first pass. PREVIOUS: fixed step, the last pass takes whatever remains.",
   "DEVAM ET: boşluk alma (pasoda, DEVAM ET sırasında ve top değişiminde) denenir; üst top hedefe / basınca gelemezse durdurulur, iş loguna uyarı yazılır, büküm devam eder (acil stop / faz / termik / iptal yine durdurur). İŞİ DURDUR: eski davranış, iş hata ile biter.":
     "CONTINUE: slack take-up (in each pass, on RESUME and at roll change) is attempted; if the upper roll cannot reach the target / pressure it is stopped, a warning is written to the job log and bending continues (emergency stop / phase / thermal / cancel still stop it). STOP THE JOB: old behaviour, the job ends with an error.",
 }
