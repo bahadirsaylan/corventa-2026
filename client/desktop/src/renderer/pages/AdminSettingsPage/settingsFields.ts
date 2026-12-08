@@ -464,6 +464,18 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-09 (kullanıcı) — backend LowerSlackTakeUpEnabled / LowerSlackThresholdMm (Application/Services/LowerSlackTakeUp)
+            type: 'select',
+            key: 'lowerSlackTakeUpEnabled',
+            label: 'BOŞLUĞU ALT TOP ALSIN',
+            desc: 'AÇIK: her boşluk almadan önce alt topa bakılır; iş başındaki (sıkıştırmadan önceki) yerinden ALT TOP EŞİĞİ kadardan fazla aşağı inmişse alt top o yere sürülür ve boşluğu o alır, üst top o sefer boşluk almaz. Alt top gidemezse uyarı yazılır, boşluğu üst top alır. Dairesel, DEVAM ET, geri esneme düzeltmesi, elle düzeltme ve çok açılıda. KAPALI: hep üst top.',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+          { key: 'lowerSlackThresholdMm', label: 'ALT TOP EŞİĞİ', unit: 'mm', min: 0.05, max: 10, desc: 'Alt top iş başındaki yerinden bu kadardan fazla aşağı inmişse boşluğu alt top alır. Vars. 0,2.' },
+          {
             // 2026-12-07 (kullanıcı) — dairesel büküm ÇİFT ADIM (backend Core/Models/EvenStepPlan, CircularEvenStepEnabled)
             type: 'select',
             key: 'circularEvenStepEnabled',
@@ -906,8 +918,19 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'measureValidationConvergeMm', label: 'YAKINLIK', unit: 'mm', min: 0.1, max: 50, desc: 'Seçilen ölçümlerin en büyüğü ile en küçüğü arasındaki fark (çap) bu kadar veya azsa tutarlı sayılır. Vars. 3.' },
           { key: 'measureValidationRiseMm', label: 'BÜYÜME İZNİ', unit: 'mm', min: 0, max: 50, desc: 'Parça her geçişte ütülenir, ölçüm küçülmeli. Öncekinden bu kadardan fazla büyükse şüpheli. Vars. 3.' },
           // 2026-12-03 (kullanıcı) — backend MeasureConfirmReadings
-          { key: 'measureConfirmReadings', label: 'YAKIN ÖLÇÜM SAYISI', min: 2, max: 10, integer: true, desc: 'Pnömatik her seferinde gidip okur ve geri çekilir. Alınan ölçümler içinde (sırası önemsiz) bu kadarı birbirine YAKINLIK içinde olunca ortalaması kabul edilir. (Sensör denemesindeki OKUMA SAYISI farklıdır: tek temas içindeki sabitlenme okumaları.) Vars. 3.' },
+          { key: 'measureConfirmReadings', label: 'YAKIN ÖLÇÜM SAYISI', min: 2, max: 10, integer: true, desc: 'Pnömatik her seferinde gidip okur ve geri çekilir. Alınan ölçümler içinde (sırası önemsiz) bu kadarı birbirine YAKINLIK içinde olunca ortalaması kabul edilir. (Sensör denemesindeki OKUMA SAYISI farklıdır: tek temas içindeki sabitlenme okumaları.) ÖLÇÜM SAYISI TOLERANS SEÇİMİNE GÖRE açıksa sadece HASSAS ÜRETİMDE; STANDART ÜRETİMDE tek ölçüm. Vars. 3.' },
           { key: 'measureValidationMaxAttempts', label: 'EN FAZLA DENEME', min: 2, max: 30, integer: true, desc: 'Bir ölçümde pnömatik en fazla bu kadar gidip okur. Dairesel: bulunamazsa o sensör hata yapmış sayılır, diğer sensörle devam; çok açılı: iş durur. Vars. 10.' },
+          {
+            // 2026-12-09 (kullanıcı) — backend MeasureReadingsByProductionLevelEnabled (Core/Models/ProductionLevel)
+            type: 'select',
+            key: 'measureReadingsByProductionLevelEnabled',
+            label: 'ÖLÇÜM SAYISI TOLERANS SEÇİMİNE GÖRE',
+            desc: 'AÇIK: ana ekrandaki TOLERANS seçimi HASSAS ÜRETİM ise YAKIN ÖLÇÜM SAYISI kadar ölçüm, STANDART ÜRETİM ise TEK ölçüm ile karar verilir (kol bekleme, temas, öncekinden büyükse diğer sensörle doğrulama ve sensör hata uyarısı aynen). KAPALI: her zaman YAKIN ÖLÇÜM SAYISI.',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
           // 2026-12-02 (kullanıcı) — backend MeasureSensorErrorWarnCount
           { key: 'measureSensorErrorWarnCount', label: 'SENSÖR HATA UYARISI', min: 1, max: 50, integer: true, desc: 'Dairesel: bir sensör bu işte bu kadar (veya daha fazla) hatalı ölçüm yaparsa büküm sonunda kalibrasyonunu kontrol edin uyarısı verilir. Vars. 2.' },
           {

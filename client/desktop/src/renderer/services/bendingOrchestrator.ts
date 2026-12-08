@@ -13,7 +13,7 @@ import {
   type MapOptions,
 } from '@/services/mappers/jobPayloadMapper'
 import { loadLowerBallDiameterMm } from '@/services/machineGeometry'
-import { readApplyProductionTolerance, readProductionToleranceMm } from '@/services/operatorPrefs'
+import { readApplyProductionTolerance, readProductionToleranceLevel, readProductionToleranceMm } from '@/services/operatorPrefs'
 import type { BendingJob } from '@shared/types'
 import { t } from '@/i18n'
 import { loadRollOverlap, rollOverlapMessage } from '@/services/machineGeometry'
@@ -169,6 +169,9 @@ export async function executeBendingFlow(
       const tol = readProductionToleranceMm()
       if (tol > 0) createReq.toleranceMm = tol
     }
+    // 2026-12-09 (kullanıcı): seçili seviye HER ZAMAN işe yazılır (TOLERANSI BÜKÜME UYGULA'dan bağımsız) — backend geri esneme
+    // ölçümünde HASSAS → Admin 'YAKIN ÖLÇÜM SAYISI' kadar okuma, STANDART → tek okuma (ayar MeasureReadingsByProductionLevelEnabled).
+    createReq.productionLevel = readProductionToleranceLevel() === 'standart' ? 'STANDARD' : 'PRECISE'
   } catch (err) {
     if (err instanceof JobMappingError) {
       throw new BendingOrchestratorError('mapping', err.message, err)

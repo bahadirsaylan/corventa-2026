@@ -22,6 +22,8 @@ export interface BendingJob {
   profileSubType?: string | null
   /** 2026-12-01 profil büküm ayarı anahtarı (backend Core/Models/ProfileBend) + büküm başı kararı (StartJob yazar) */
   profileKey?: string | null
+  /** 2026-12-09 üretim seviyesi (ana ekran TOLERANS seçimi) — geri esneme ölçüm okuma sayısı (STANDARD = tek okuma) */
+  productionLevel?: 'PRECISE' | 'STANDARD' | null
   planClampMode?: 'PRESSURE' | 'POSITION' | null
   planClampExtraMm?: number | null
   planRotationMode?: 'SWAP' | 'SINGLE' | null
@@ -120,6 +122,8 @@ export interface BendingJobCreateRequest {
   profileSubType?: string | null
   /** 2026-12-01 profil büküm ayarı anahtarı (constants/profileBend.ts profileBendKeyOf) */
   profileKey?: string | null
+  /** 2026-12-09 üretim seviyesi (ana ekran TOLERANS seçimi): HASSAS → PRECISE, STANDART → STANDARD */
+  productionLevel?: 'PRECISE' | 'STANDARD' | null
   direction: BendingDirection
   method: BendingMethod
 
