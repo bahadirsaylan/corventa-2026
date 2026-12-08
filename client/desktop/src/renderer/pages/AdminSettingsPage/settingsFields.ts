@@ -931,7 +931,7 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'arcMeasureMaxIterations', label: 'ÇOK AÇILI EN FAZLA İTERASYON', min: 1, max: 20, integer: true },
           { key: 'springbackRotationOnlyMaxMm', label: 'SADECE ROTASYON SINIRI', unit: 'mm', min: 0, max: 500, desc: 'Çap farkı bu kadar veya altındaysa düzeltme bükümü yapılmaz, sadece rotasyon.' },
           // 2026-12-02 (kullanıcı) — backend SpringbackFinalRotationMaxMm
-          { key: 'springbackFinalRotationMaxMm', label: 'SON ROTASYON EŞİĞİ', unit: 'mm', min: 0, max: 500, desc: 'Dairesel: ölçülen çap hedefin üstünde ve fark toleranstan büyük ama bu değerden küçük/eşitse piston itilmez, bir son rotasyon yapılır, tekrar ölçülmez ve büküm BAŞARILI biter. 0 = kapalı. Çok açılıda geçerli değil. Vars. 25.' },
+          { key: 'springbackFinalRotationMaxMm', label: 'SON ROTASYON EŞİĞİ', unit: 'mm', min: 0, max: 500, desc: 'Dairesel: ölçülen çap hedefin üstünde ve fark toleranstan büyük ama bu değerden küçük/eşitse piston itilmez, bir son rotasyon yapılır, tekrar ölçülmez ve büküm BAŞARILI biter. 0 = kapalı. Çok açılıda geçerli değil. Vars. 15.' },
           // 2026-11-29 (kullanıcı): eski PLC geri esneme ölçümünün alanları kaldırıldı (springbackStableTimeMs, springbackIncreaseThresholdMm,
           // springbackMinThresholdMm — kodda okunmuyordu; bugünkü ölçüm Measure* ayarlarını kullanır). DB kolonları duruyor, gerekirse geri eklenir.
         ],
