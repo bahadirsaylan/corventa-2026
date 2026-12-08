@@ -620,12 +620,15 @@ export class DemoMachine extends EventEmitter {
   }
 
   private emitPartSensor(): void {
-    this.state.safety.leftPartSensor = this.partSensor
+    // 2026-12-08: F8 parçayı ayardaki AKTİF sensöre koyar (defaultActiveSensorSide)
+    const onRight = this.machineSettings.defaultActiveSensorSide === 'Right'
+    this.state.safety.leftPartSensor = this.partSensor && !onRight
+    this.state.safety.rightPartSensor = this.partSensor && onRight
     const evt: MachineEvent = {
       messageType: 'info',
       eventType: 'PartSensor',
       timestamp: new Date().toISOString(),
-      payload: { leftPartSensor: this.partSensor, rightPartSensor: false },
+      payload: { leftPartSensor: this.partSensor && !onRight, rightPartSensor: this.partSensor && onRight },
     }
     this.emit('eventReceived', evt)
   }

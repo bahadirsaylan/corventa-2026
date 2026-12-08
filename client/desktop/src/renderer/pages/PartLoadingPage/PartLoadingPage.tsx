@@ -76,6 +76,10 @@ function PartLoadingContent() {
   // parça ucunu merkezden bu kadar uzağa (sensör hizasına) koyar. Ayar okunamazsa not gösterilmez.
   const [zeroResetMm, setZeroResetMm] = useState<number | null>(null)
   const [leftSensorOnRight, setLeftSensorOnRight] = useState(true) // 2026-11-23 elle konumlandırma çizimi
+  // 2026-12-08 (kullanıcı) — AKTİF PARÇA VARLIK SENSÖRÜ (MachineSettings.DefaultActiveSensorSide, Admin > MAKİNE).
+  // Her iş bu tarafla kaydedilir (sensörlü + elle konumlandırma). Okunamazsa null → büküm başlatılmaz (yanlış tarafla
+  // iş kaydedilmesin). 'loading' = henüz okunmadı.
+  const [sensorSide, setSensorSide] = useState<PlacementSide | null | 'loading'>('loading')
   useEffect(() => {
     let cancelled = false
     window.corventa.settings
@@ -85,16 +89,24 @@ function PartLoadingContent() {
         if (!cancelled && Number.isFinite(v) && v > 0) setZeroResetMm(v)
         const lr = (m as { leftPartSensorOnMachineRight?: unknown } | null)?.leftPartSensorOnMachineRight
         if (!cancelled && typeof lr === 'boolean') setLeftSensorOnRight(lr)
+        const sd = (m as { defaultActiveSensorSide?: unknown } | null)?.defaultActiveSensorSide
+        if (!cancelled) setSensorSide(sd === 'Right' ? 'Right' : sd === 'Left' ? 'Left' : null)
       })
       .catch(() => {
-        /* ayar okunamadı — bilgi notu gösterilmez */
+        if (!cancelled) setSensorSide(null)
       })
     return () => {
       cancelled = true
     }
   }, [])
 
-  const sensorActive = !!partSensor && (partSensor.leftPartSensor || partSensor.rightPartSensor)
+  const side: PlacementSide | null = sensorSide === 'Left' || sensorSide === 'Right' ? sensorSide : null
+  // Sadece AKTİF taraftaki sensör sayılır; diğer sensör parçayı görse de büküm başlamaz (uyarı gösterilir).
+  const sensorActive =
+    !!partSensor && side != null && (side === 'Right' ? partSensor.rightPartSensor : partSensor.leftPartSensor)
+  const wrongSideSensor =
+    !!partSensor && side != null && !sensorActive && (side === 'Right' ? partSensor.leftPartSensor : partSensor.rightPartSensor)
+  const sideText = side === 'Right' ? t('SAĞ') : t('SOL')
 
   // 2026-11-04 (kullanıcı direktifi): varlık sensörü parçayı GÖRMÜYORSA ileri devam YOK. Eski "TOUCH ile
   // onayla → başlat" kısayolu kaldırıldı; sensör görmüyorsa tek yol ELLE KONUMLANDIRMA modalı (DB'deki
@@ -108,12 +120,14 @@ function PartLoadingContent() {
   // 2026-11-11: elle konumlandırma onayı bükümü HEMEN başlatmaz — onaydan sonra sensörlü akıştaki gibi
   // "KIVRIMI BAŞLAT" ekranı çıkar, operatör ayrıca basar. Onaylanan taraf burada tutulur.
   const [manualSide, setManualSide] = useState<PlacementSide | null>(null)
-  const canStart = sensorActive || manualSide != null
+  const canStart = side != null && (sensorActive || manualSide != null)
   // Sensör parçayı görüyorsa her zaman normal (sensörlü) akış; görmüyorsa elle onaylanan tarafla
   const startNow = () => void handleStart(sensorActive ? undefined : (manualSide ?? undefined))
 
   async function handleStart(manualSide?: PlacementSide) {
     if ((!manualSide && !canStart) || isBusy || maintLock.active) return
+    // Taraf ayardan okunamadıysa başlatma yok
+    if (side == null) return
     setManualOpen(false)
     setPhase('starting')
     setActiveStep(null)
@@ -121,9 +135,32 @@ function PartLoadingContent() {
     setErrorMessage(null)
 
     try {
+      // 2026-12-08: AKTİF SENSÖR ayarı başlatmadan hemen önce yeniden okunur — sayfa açıkken değiştiyse (başka ekrandan)
+      // ekrandaki tarafla iş kaydedilmez; yeni taraf gösterilir, operatör parçayı / elle konumlandırmayı yeniden yapar.
+      let fresh: PlacementSide | null = null
+      try {
+        const m = await window.corventa.settings.getMachine()
+        const sd = (m as { defaultActiveSensorSide?: unknown } | null)?.defaultActiveSensorSide
+        fresh = sd === 'Right' ? 'Right' : sd === 'Left' ? 'Left' : null
+      } catch {
+        fresh = null
+      }
+      if (fresh !== side) {
+        setSensorSide(fresh)
+        setManualSide(null)
+        setPhase('error')
+        setErrorStep('mapping')
+        setErrorMessage(
+          fresh == null
+            ? t('AKTİF SENSÖR AYARI OKUNAMADI — BÜKÜM BAŞLATILAMAZ')
+            : t('AKTİF SENSÖR AYARI DEĞİŞTİ ({s}) — PARÇAYI KONTROL EDİP YENİDEN BAŞLATIN', { s: fresh === 'Right' ? t('SAĞ') : t('SOL') }),
+        )
+        return
+      }
       await executeBendingFlow({
-        // Elle konumlandırmada job operatörün seçtiği tarafla kaydedilir (backend taraf eşleşmesi şart)
-        activeSensorSide: manualSide ?? 'Left',
+        // 2026-12-08: taraf HER ZAMAN ayardaki aktif sensör (sensörlü + elle konumlandırma aynı; backend
+        // elle konumlandırmada manualPlacementSide = job tarafı şartını arar)
+        activeSensorSide: side,
         operatorName: null,
         skipAutoCorrect: !useAutoCorrect,
         manualPlacement: !!manualSide,
@@ -160,8 +197,22 @@ function PartLoadingContent() {
         <div className={styles.loadedBar}>{t('PARÇA BAŞARIYLA YÜKLENDİ')}</div>
       )}
 
-      {phase === 'idle' && !sensorActive && !manualSide && !maintLock.active && (
-        <div className={styles.loadedBar} style={{ color: '#ffd166' }}>{t('SENSÖR PARÇAYI GÖRMÜYOR')}</div>
+      {phase === 'idle' && sensorSide === null && !maintLock.active && (
+        <div className={styles.loadedBar} style={{ background: '#c93235', color: '#fff' }}>
+          {t('AKTİF SENSÖR AYARI OKUNAMADI — BÜKÜM BAŞLATILAMAZ')}
+        </div>
+      )}
+
+      {phase === 'idle' && side != null && wrongSideSensor && !manualSide && !maintLock.active && (
+        <div className={styles.loadedBar} style={{ background: '#c93235', color: '#fff' }}>
+          {t('PARÇA DİĞER SENSÖRDE — AKTİF SENSÖR: {s}', { s: sideText })}
+        </div>
+      )}
+
+      {phase === 'idle' && side != null && !sensorActive && !wrongSideSensor && !manualSide && !maintLock.active && (
+        <div className={styles.loadedBar} style={{ color: '#ffd166' }}>
+          {t('SENSÖR PARÇAYI GÖRMÜYOR')} · {t('AKTİF SENSÖR: {s}', { s: sideText })}
+        </div>
       )}
 
       {phase === 'idle' && !sensorActive && manualSide && (
@@ -247,7 +298,7 @@ function PartLoadingContent() {
           // (ELLE KONUMLANDIRMA penceresi) KIVRIMI BAŞLAT gelir.
           <button
             className={`${styles.startBtn} ${styles.manualConfirmBtn}`}
-            disabled={!params.profileId}
+            disabled={!params.profileId || side == null}
             onClick={() => setManualOpen(true)}
           >
             <span className={styles.startLabel}>{t('SENSÖRÜ EL İLE')}</span>
@@ -262,6 +313,7 @@ function PartLoadingContent() {
           distanceMm={zeroResetMm}
           partLengthMm={params.ringBending?.L ?? params.arcBending?.LTotal ?? params.sivamaBending?.L ?? null}
           leftSensorOnMachineRight={leftSensorOnRight}
+          side={side ?? 'Left'}
           onCancel={() => setManualOpen(false)}
           onConfirm={(side) => {
             setManualSide(side)

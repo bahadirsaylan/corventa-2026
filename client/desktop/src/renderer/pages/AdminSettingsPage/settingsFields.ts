@@ -45,6 +45,18 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         fields: [
           { key: 'safetyMarginMm', label: 'PİSTON GÜVENLİK PAYI', unit: 'mm', min: 0, max: 50, desc: 'Pasif piston geri çekilme limiti için.' },
           { key: 'zeroResetDistanceMm', label: 'PARÇA SIFIRLAMA MESAFESİ', unit: 'mm', min: 0, max: 5000, desc: 'Sensörden "0" noktasına olan mesafe.' },
+          // 2026-12-08 (kullanıcı) — kurulum yerine göre seçilir, sonra da değiştirilebilir. Her iş bu tarafla kaydedilir
+          // (sensörlü başlatma + elle konumlandırma); backend yönü / sıfırlamayı / aktif topu / ölçüm sensörünü / yan dayamaları buna göre yapar.
+          {
+            type: 'select',
+            key: 'defaultActiveSensorSide',
+            label: 'AKTİF PARÇA VARLIK SENSÖRÜ',
+            desc: 'Bükümde kullanılan parça varlık sensörü (PLC adı; yeri aşağıdaki ayarda). Büküm yönü, rotasyonla sıfırlama, aktif top, ölçüm yapan sensör (karşı taraf) ve yan dayamalar buna göre. Sensörlü başlatma ve elle konumlandırma bu tarafı kullanır; diğer sensör parçayı görse de büküm başlamaz.',
+            options: [
+              { value: 'Left', label: 'SOL' },
+              { value: 'Right', label: 'SAĞ' },
+            ],
+          },
           // 2026-11-23 — "SOL" parça sensörü bu makinede önden bakınca SAĞDA (kablo/isim değişmedi); sadece elle konumlandırma çizimi
           {
             type: 'select',

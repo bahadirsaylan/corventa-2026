@@ -1,5 +1,5 @@
 // ELLE KONUMLANDIRMA (sensörsüz) modalı — parça varlık sensörü arızalıyken açılır.
-// Operatör parça ucunu seçtiği tarafta merkezden ZeroResetDistanceMm uzağa (sensör hizasına) koyar,
+// Operatör parça ucunu AKTİF SENSÖR tarafında (Admin ayarı) merkezden ZeroResetDistanceMm uzağa (sensör hizasına) koyar,
 // onay kutusunu işaretler ve ONAYLA'ya basar; ardından sayfadaki KIVRIMI BAŞLAT ile büküm başlar. Bu yolda pipeline parça sensörünü BEKLEMEZ ve
 // Zero adımında "sensörden uzaklaş / yavaş yaklaş / sensör görünce dur" aramasını atlar — parça doğrudan
 // sıfır (başlangıç) pozisyonuna gider. Taraf = job'un ActiveSensorSide'ı (Left/Right); backend start'ta
@@ -11,13 +11,6 @@ import styles from './ManualPlacementModal.module.css'
 
 export type PlacementSide = 'Left' | 'Right'
 
-/**
- * Taraf seçimi KAPALI — sensörlü akış job'u hep 'Left' ile yaratır; Right-side yolu (dönüş yönü / aktif
- * piston / ölçüm tarafı) sahada ve demoda hiç doğrulanmadı. Sensör arızasında devreye giren yol sensörlü
- * akışla birebir aynı tarafı kullansın. Right-side akış makinede doğrulanınca true yapılabilir.
- */
-const SIDE_SELECTION_ENABLED = false
-
 interface Props {
   /** MachineSettings.ZeroResetDistanceMm — okunamadıysa null (onay kapalı) */
   distanceMm: number | null
@@ -25,14 +18,14 @@ interface Props {
   partLengthMm?: number | null
   /** (2026-11-23) MachineSettings.LeftPartSensorOnMachineRight — "SOL" sensör makinede önden bakınca SAĞDA mı */
   leftSensorOnMachineRight?: boolean
-  initialSide?: PlacementSide
+  /** (2026-12-08) Ayardaki AKTİF PARÇA VARLIK SENSÖRÜ (MachineSettings.DefaultActiveSensorSide) — operatör seçmez */
+  side: PlacementSide
   onCancel: () => void
   onConfirm: (side: PlacementSide) => void
 }
 
-export default function ManualPlacementModal({ distanceMm, partLengthMm = null, leftSensorOnMachineRight = true, initialSide = 'Left', onCancel, onConfirm }: Props) {
+export default function ManualPlacementModal({ distanceMm, partLengthMm = null, leftSensorOnMachineRight = true, side, onCancel, onConfirm }: Props) {
   const t = useT()
-  const [side, setSide] = useState<PlacementSide>(SIDE_SELECTION_ENABLED ? initialSide : 'Left')
   const [placed, setPlaced] = useState(false)
 
   const mmText =
@@ -48,32 +41,10 @@ export default function ManualPlacementModal({ distanceMm, partLengthMm = null, 
         </div>
 
         <div className={styles.body}>
-          {/* Taraf seçimi — job bu tarafla kaydedilir, dönüş yönü / aktif piston / ölçüm tarafı buna göre */}
-          {SIDE_SELECTION_ENABLED && (
-            <>
-            <div className={styles.sideLabel}>{t('PARÇA HANGİ TARAFTAN YÜKLENDİ?')}</div>
-            <div className={styles.sideRow}>
-              <button
-                type="button"
-                className={styles.sideBtn}
-                data-on={side === 'Left' || undefined}
-                onClick={() => setSide('Left')}
-              >
-                <ArrowGlyph dir="left" />
-                {t('SOL')}
-              </button>
-              <button
-                type="button"
-                className={styles.sideBtn}
-                data-on={side === 'Right' || undefined}
-                onClick={() => setSide('Right')}
-              >
-                {t('SAĞ')}
-                <ArrowGlyph dir="right" />
-              </button>
-            </div>
-            </>
-          )}
+          {/* 2026-12-08: taraf seçilmez — ayardaki aktif sensör (job bu tarafla kaydedilir) */}
+          <div className={styles.sideLabel}>
+            {t('AKTİF SENSÖR: {s}', { s: side === 'Right' ? t('SAĞ') : t('SOL') })}
+          </div>
 
           <PlacementDiagram
             screenRight={(side === 'Left') === leftSensorOnMachineRight}
@@ -193,21 +164,6 @@ function WarningGlyph() {
       <path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
       <path d="M12 10v5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
       <circle cx="12" cy="18" r="1.3" fill="currentColor" />
-    </svg>
-  )
-}
-
-function ArrowGlyph({ dir }: { dir: 'left' | 'right' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={styles.sideIcon} aria-hidden>
-      <path
-        d={dir === 'left' ? 'M20 12H5m6-7-7 7 7 7' : 'M4 12h15m-6-7 7 7-7 7'}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   )
 }
