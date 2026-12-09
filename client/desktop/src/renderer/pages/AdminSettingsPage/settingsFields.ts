@@ -487,6 +487,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-09 (kullanıcı) — backend CircularOddPasoRepeatEnabled
+            type: 'select',
+            key: 'circularOddPasoRepeatEnabled',
+            label: 'ESKİ ADIMDA TEK PASO',
+            desc: 'Sadece DAİRESEL ADIM SAYISI = ESKİ iken. Büküm tek sayıda pasoda hedefe ulaşırsa (ör. sol–sağ–sol) KARŞI TOP da son adımı aynı hedefle tekrarlar ve parçayı diğer tarafa gönderir — iki top eşit sayıda büker, parçada iki farklı radyus kalmaz. TEKRARLAMA: eski (tek pasoda biter).',
+            options: [
+              { value: true, label: 'KARŞI TOPTA TEKRARLA' },
+              { value: false, label: 'TEKRARLAMA' },
+            ],
+          },
+          {
             // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
             type: 'select',
             key: 'positionTargetRoundUpEnabled',
