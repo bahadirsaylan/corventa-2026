@@ -492,8 +492,8 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             // 2026-12-09 (kullanıcı) — backend CircularOddPasoRepeatEnabled
             type: 'select',
             key: 'circularOddPasoRepeatEnabled',
-            label: 'ESKİ ADIMDA TEK PASO',
-            desc: 'Sadece DAİRESEL ADIM SAYISI = ESKİ iken. Büküm tek sayıda pasoda hedefe ulaşırsa (ör. sol–sağ–sol) KARŞI TOP da son adımı aynı hedefle tekrarlar ve parçayı diğer tarafa gönderir — iki top eşit sayıda büker, parçada iki farklı radyus kalmaz. TEKRARLAMA: eski (tek pasoda biter).',
+            label: 'ESKİ ADIMDA SON ADIM TEKRARI',
+            desc: 'Sadece DAİRESEL ADIM SAYISI = ESKİ iken. Büküm hedefe ulaşınca (paso sayısı tek ya da çift) KARŞI TOP son adımı TEKRAR GERİ PAYI kadar geriden tekrarlar ve parçayı diğer tarafa gönderir. TEKRARLAMA: eski (hedefe ulaşınca biter).',
             options: [
               { value: true, label: 'KARŞI TOPTA TEKRARLA' },
               { value: false, label: 'TEKRARLAMA' },
