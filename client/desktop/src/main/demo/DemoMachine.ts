@@ -96,7 +96,7 @@ const DEMO_MACHINE_SETTINGS = {
   upperBallOuterDiameterMm: 280, lowerBallOuterDiameterMm: 280, leftBallOuterDiameterMm: 280, rightBallOuterDiameterMm: 280,
   rollOverlapCheckEnabled: true, rollOverlapMinClearanceMm: 0, rollOverlapJogMarginMm: 3,
   // 2026-11-26 — rotasyon top çapı → PLC + piston konumda tutma (backend varsayılanları; demoda etkisi yok)
-  swapSlackTakeUpEnabled: true, slackFailContinueEnabled: true, lowerSlackTakeUpEnabled: true, lowerSlackThresholdMm: 0.2, circularEvenStepEnabled: true, circularOddPasoRepeatEnabled: true, positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 100, sideSupportReelAfterRotationEnabled: true, sideSupportBothSidesParallelEnabled: true, sideSupportFixedSecondSideAtSwapEnabled: true, firstPasoSwapPassiveRaiseMm: 30, sideSupportAfterSwapRetractEnabled: true, springbackFinalRotationMaxMm: 15, measureValidationEnabled: true, measureValidationConvergeMm: 3, measureValidationRiseMm: 3, measureValidationDropMm: 50, measureValidationMaxAttempts: 10, materialGroupSettingsEnabled: true, measureArmRestEnabled: true, measureArmRestMaxMs: 10000, measureSensorDisagreementMm: 50, measureConfirmReadings: 3, measureReadingsByProductionLevelEnabled: true, measureSensorErrorWarnCount: 2, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, clampPositionMaxPressureBar: 0, shortPartSingleRotationFactor: 3, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
+  swapSlackTakeUpEnabled: true, slackFailContinueEnabled: true, lowerSlackTakeUpEnabled: true, lowerSlackThresholdMm: 0.2, circularEvenStepEnabled: true, circularOddPasoRepeatEnabled: true, circularOddPasoRepeatBackoffMm: 1, swapShortRotationMode: 'DOUBLE_XA1', positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 100, sideSupportReelAfterRotationEnabled: true, sideSupportBothSidesParallelEnabled: true, sideSupportFixedSecondSideAtSwapEnabled: true, firstPasoSwapPassiveRaiseMm: 30, sideSupportAfterSwapRetractEnabled: true, springbackFinalRotationMaxMm: 15, measureValidationEnabled: true, measureValidationConvergeMm: 3, measureValidationRiseMm: 3, measureValidationDropMm: 50, measureValidationMaxAttempts: 10, materialGroupSettingsEnabled: true, measureArmRestEnabled: true, measureArmRestMaxMs: 10000, measureSensorDisagreementMm: 50, measureConfirmReadings: 3, measureReadingsByProductionLevelEnabled: true, measureSensorErrorWarnCount: 2, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, clampPositionMaxPressureBar: 0, shortPartSingleRotationFactor: 3, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
   pistonHoldUpper: false, pistonHoldLower: true, pistonHoldLowerWhileClamped: false, pistonHoldDeadbandMm: 0.1,
   pistonHoldExitBandMm: 0.03, pistonHoldKpPctPerMm: 20, pistonHoldMinPct: 4, pistonHoldMaxPct: 8,
   pistonHoldNullRightMv: 0, pistonHoldNullLeftMv: 0, pistonHoldNullUpperMv: 0, pistonHoldNullLowerMv: 0,
@@ -1012,6 +1012,16 @@ export class DemoMachine extends EventEmitter {
   }
 
   /** Gerçek push derinliği → ekranda gösterilecek encoder konumu (son hedef = MAX_PISTON_MM) */
+  /** 2026-12-09 backend Core/Models/SwapShortRotation ile aynı: DOUBLE_XA1 |XA1|×2 · XA1_PLUS_A |XA1|+A · HALF_PART parça boyu/2 */
+  private swapShortDelta(xa1: number, profileA: number, partLengthMm: number): number {
+    const ms = this.machineSettings as Record<string, unknown>
+    const raw = String(ms.swapShortRotationMode ?? '').trim().toUpperCase()
+    const mode = ['DOUBLE_XA1', 'XA1_PLUS_A', 'HALF_PART'].includes(raw) ? raw : (ms.swapShortRotationDoubleXa1Enabled !== false ? 'DOUBLE_XA1' : 'XA1_PLUS_A')
+    if (mode === 'XA1_PLUS_A') return Math.abs(xa1) + profileA
+    if (mode === 'HALF_PART' && partLengthMm > 0) return partLengthMm / 2
+    return Math.abs(xa1) * 2
+  }
+
   private displayMapper(pushMax: number, restOffset: number): (push: number) => number {
     const top = Math.max(MAX_PISTON_MM, restOffset + 20)
     return (push: number) => Math.max(restOffset + 5, top - (pushMax - push))
@@ -1106,8 +1116,8 @@ export class DemoMachine extends EventEmitter {
 
     const home = 0
     const far = Math.max(300, Math.round(job.partLengthMm - 2 * safety))
-    // 2026-11-28: backend SwapShortRotation ile aynı — vars. |XA1| × 2, kapalıysa |XA1| + A
-    const shortDelta = this.machineSettings.swapShortRotationDoubleXa1Enabled !== false ? Math.abs(st.xa1) * 2 : Math.abs(st.xa1) + job.profileA
+    // 2026-11-28: backend SwapShortRotation ile aynı (2026-12-09: 3 seçenek, swapShortDelta)
+    const shortDelta = this.swapShortDelta(st.xa1, job.profileA, job.partLengthMm)
     this.circleDisplay.set(job.id, { pushMax, rest: Math.max(st.left, st.right), far, shortDelta })
 
     // Toplam paso tahmini (EstimateTotalPasos gibi — paso 1 sonrası güncellenir)
@@ -2230,7 +2240,7 @@ export class DemoMachine extends EventEmitter {
     const map = this.circleDisplay.get(job.id) ?? {
       pushMax: prev || pushDepthMm, rest: Math.max(st.left, st.right),
       far: Math.max(300, Math.round(job.partLengthMm - 2 * (job.safetyMarginMm || 50))),
-      shortDelta: this.machineSettings.swapShortRotationDoubleXa1Enabled !== false ? Math.abs(st.xa1) * 2 : Math.abs(st.xa1) + job.profileA,
+      shortDelta: this.swapShortDelta(st.xa1, job.profileA, job.partLengthMm),
     }
     const disp = this.displayMapper(map.pushMax, map.rest)
     const f2 = (v: number) => v.toFixed(2).replace('.', ',')

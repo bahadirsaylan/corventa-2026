@@ -433,12 +433,14 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           {
             // 2026-11-28 (kullanıcı) — top değişiminde rotasyonun önce gidip durduğu mesafe (backend Core/Models/SwapShortRotation)
             type: 'select',
-            key: 'swapShortRotationDoubleXa1Enabled',
+            // 2026-12-09 (kullanıcı) 3. seçenek PARÇA BOYU / 2 — backend SwapShortRotationMode (eski bool SwapShortRotationDoubleXa1Enabled eşlenir)
+            key: 'swapShortRotationMode',
             label: 'DAİRESEL — TOP DEĞİŞİMİ',
-            desc: 'Top değişiminde rotasyon önce bu kadar gidip durur, bükmeyi yapan top geri çekilir, diğer top gelir, sonra rotasyon devam eder (büküm, düzeltme ve elle düzeltmede). |XA1| × 2: stage XA1 değerinin iki katı. |XA1| + A: eski davranış.',
+            desc: 'Top değişiminde rotasyon önce bu kadar gidip durur, bükmeyi yapan top geri çekilir, diğer top gelir, sonra rotasyon devam eder (büküm, düzeltme ve elle düzeltmede). |XA1| × 2: stage XA1 değerinin iki katı. |XA1| + A: eski davranış. PARÇA BOYU / 2: stage yerine parça boyunun yarısı kadar gider. Her seçenekte kısa rotasyon parçanın ucunu geçmez.',
             options: [
-              { value: true, label: '|XA1| × 2' },
-              { value: false, label: '|XA1| + A' },
+              { value: 'DOUBLE_XA1', label: '|XA1| × 2' },
+              { value: 'XA1_PLUS_A', label: '|XA1| + A' },
+              { value: 'HALF_PART', label: 'PARÇA BOYU / 2' },
             ],
           },
           {
@@ -497,6 +499,8 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: false, label: 'TEKRARLAMA' },
             ],
           },
+          // 2026-12-09 (kullanıcı) — backend CircularOddPasoRepeatBackoffMm
+          { key: 'circularOddPasoRepeatBackoffMm', label: 'TEKRAR GERİ PAYI', unit: 'mm', min: 0, max: 20, desc: 'Karşı topun tekrar pasosu hedefin bu kadar gerisinde büker (hedef 200, pay 1 → 199). 0 = hedefin aynısı. Vars. 1.' },
           {
             // 2026-11-29 (kullanıcı) — piston konum hedefi PLC'ye 0,1 mm'ye yukarı yuvarlanarak gider (backend Core/Models/PlcPositionTarget)
             type: 'select',
