@@ -386,7 +386,18 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             type: 'select',
             key: 'gonyeAutoFromDiametersEnabled',
             label: 'GÖNYE OTOMATİK (TOP ÇAPINA GÖRE)',
-            desc: "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (gönye 10,5 / 3,75 = 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır. XA1/YA1 hesaplanmaz, stage ayarından girilmeli. KAPALI: sabit gönye.",
+            desc: "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (GÖNYE OFSETLERİ 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır. XA1/YA1 hesaplanmaz, stage ayarından girilmeli. KAPALI: düzeltme yok.",
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
+          {
+            // 2026-12-10 (kullanıcı) — kod sabiti yok
+            type: 'select',
+            key: 'gonyeOffsetsFromSettingsEnabled',
+            label: 'GÖNYE OFSETLERİ AYARDAN',
+            desc: "AÇIK: gönye konumları GÖNYE sekmesindeki GÖNYE OFSETLERİ'nden alınır (sol / sağ / üst / alt; 0 = o top gönyede hareket etmez). KAPALI: eski sabitler (alt 10,5, sol 3,75; sağ ve üst hareket etmez).",
             options: [
               { value: false, label: 'KAPALI' },
               { value: true, label: 'AÇIK' },
@@ -1122,11 +1133,11 @@ export const MACHINE_FIELDS: FieldDef[] = [
 
 export const GONYE_SECTION: SectionDef = {
   title: 'GÖNYE OFSETLERİ',
-  note: 'Mekanik limitten gönye konumuna mesafeler. Bir sonraki Gönye Al işleminde geçerli olur.',
+  note: 'Mekanik limitten gönye konumuna mesafeler. 0 = o top gönyede hareket etmez. Bir sonraki Gönye Al işleminde geçerli olur (GÖNYE OFSETLERİ AYARDAN açıkken).',
   fields: [
     { key: 'leftOffsetMm', label: 'SOL', unit: 'mm', min: 0, max: 500 },
-    { key: 'rightOffsetMm', label: 'SAĞ', unit: 'mm', min: 0, max: 500 },
-    { key: 'upperOffsetMm', label: 'ÜST', unit: 'mm', min: 0, max: 500 },
+    { key: 'rightOffsetMm', label: 'SAĞ', unit: 'mm', min: 0, max: 500, desc: '0 = sağ top gönyede hareket etmez.' },
+    { key: 'upperOffsetMm', label: 'ÜST', unit: 'mm', min: 0, max: 500, desc: '0 = üst top gönyede hareket etmez.' },
     { key: 'lowerOffsetMm', label: 'ALT', unit: 'mm', min: 0, max: 500 },
     { key: 'referencePressureBar', label: 'REFERANS BASINCI', unit: 'bar', min: 10, max: 250, integer: true, desc: 'Mekanik limit tespiti için.' },
   ],

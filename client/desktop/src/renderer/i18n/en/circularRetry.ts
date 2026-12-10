@@ -148,6 +148,16 @@ const en: Record<string, string> = {
   'Alüminyum, bakır vb. Ölçü ekranında YUMUŞAK seçilince merkez mesafesine eklenir.': 'Aluminium, copper etc. Added to the centre distance when SOFT is selected on the measurement screen.',
   'Standart lama ve borular. Ölçü ekranında NORMAL seçilince merkez mesafesine eklenir.': 'Standard flat bars and pipes. Added to the centre distance when NORMAL is selected on the measurement screen.',
   'İnşaat demirleri (IPN, UPN, HEB vb.), paslanmaz türevleri. Ölçü ekranında SERT seçilince merkez mesafesine eklenir.': 'Structural steel (IPN, UPN, HEB etc.), stainless grades. Added to the centre distance when HARD is selected on the measurement screen.',
+  // 2026-12-10 — gönye ofsetleri ayardan
+  'GÖNYE OFSETLERİ AYARDAN': 'SQUARING OFFSETS FROM SETTINGS',
+  "AÇIK: gönye konumları GÖNYE sekmesindeki GÖNYE OFSETLERİ'nden alınır (sol / sağ / üst / alt; 0 = o top gönyede hareket etmez). KAPALI: eski sabitler (alt 10,5, sol 3,75; sağ ve üst hareket etmez).":
+    'ON: squaring positions come from SQUARING OFFSETS on the SQUARING tab (left / right / upper / lower; 0 = that roll does not move during squaring). OFF: previous fixed values (lower 10.5, left 3.75; right and upper do not move).',
+  'Mekanik limitten gönye konumuna mesafeler. 0 = o top gönyede hareket etmez. Bir sonraki Gönye Al işleminde geçerli olur (GÖNYE OFSETLERİ AYARDAN açıkken).':
+    'Distances from the mechanical limit to the squaring position. 0 = that roll does not move during squaring. Applied at the next squaring (while SQUARING OFFSETS FROM SETTINGS is on).',
+  '0 = sağ top gönyede hareket etmez.': '0 = the right roll does not move during squaring.',
+  '0 = üst top gönyede hareket etmez.': '0 = the upper roll does not move during squaring.',
+  "AÇIK: gönyede üç alt topun üstü aynı çizgide kalsın diye çap farkı düzeltilir (GÖNYE OFSETLERİ 220'lik toplar için). Alt top büyükse sağ ve sol top (alt çap − yan çap) ÷ 2 ÷ sin θ kadar fazla çıkar (280/220 → +33,67 mm); yan toplar büyükse alt top farkın yarısı kadar fazla çıkar. Stage'ler gönyeye göre aynı kalır. XA1/YA1 hesaplanmaz, stage ayarından girilmeli. KAPALI: düzeltme yok.":
+    'ON: squaring corrects the diameter difference so the tops of the three lower rolls stay in line (SQUARING OFFSETS are for 220 rolls). If the lower roll is larger, the right and left rolls advance (lower Ø − side Ø) ÷ 2 ÷ sin θ further (280/220 → +33.67 mm); if the side rolls are larger, the lower roll advances half the difference further. Stages stay relative to squaring. XA1/YA1 are not calculated; enter them in stage settings. OFF: no correction.',
 }
 
 export default en
