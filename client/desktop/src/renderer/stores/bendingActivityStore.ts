@@ -73,10 +73,17 @@ export function startBendingActivityPoller(): () => void {
     }
   }
 
+  // 2026-12-10 (donma denetimi): DataApi yavaşken istekler üst üste binmesin — önceki bitmeden yenisi atılmaz
+  let jobPollInFlight = false
   async function tick(): Promise<void> {
-    if (Date.now() - lastJobPoll >= POLL_JOB_MS) {
+    if (!jobPollInFlight && Date.now() - lastJobPoll >= POLL_JOB_MS) {
       lastJobPoll = Date.now()
-      await pollJob()
+      jobPollInFlight = true
+      try {
+        await pollJob()
+      } finally {
+        jobPollInFlight = false
+      }
     }
     if (alive) evaluate()
   }

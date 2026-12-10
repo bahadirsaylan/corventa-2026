@@ -102,6 +102,8 @@ export interface ClampTelemetrySession {
   sampleCount: number
   noteCount: number
   samples: ClampTelemetrySample[]
+  /** 2026-12-10: ?limit= ile alındıysa filtreye uyan toplam örnek sayısı (samples ilk N) */
+  sampleTotal?: number | null
 }
 
 export interface ClampTelemetryPage {

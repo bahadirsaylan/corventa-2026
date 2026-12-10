@@ -240,18 +240,21 @@ function SessionDetail({ id }: { id: number }) {
   const [view, setView] = useState<View>('ALL')
   const [exportMsg, setExportMsg] = useState<string | null>(null)
 
+  // 2026-12-10 (donma denetimi): sadece ekranda gösterilen kadar örnek (ilk MAX_ROWS, seçili faz) alınır — tamamı (50.000'e kadar,
+  // 5-30 MB) ana süreci ve ekranı donduruyordu. Tamamı sadece CSV kaydederken alınır.
   useEffect(() => {
     let cancelled = false
     window.corventa.service
-      .getClampTelemetry(id)
+      .getClampTelemetry(id, { phase: view === 'ALL' ? undefined : view, limit: MAX_ROWS })
       .then((r) => !cancelled && setS(r))
       .catch((e) => !cancelled && setError(errMsg(e)))
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, view])
 
   const rows = useMemo(() => (s ? s.samples.filter((x) => view === 'ALL' || x.phase === view) : []), [s, view])
+  const rowTotal = s?.sampleTotal ?? rows.length
   const settings = useMemo(() => {
     try {
       return s?.settingsJson ? (JSON.parse(s.settingsJson) as Record<string, unknown>) : null
@@ -270,7 +273,14 @@ function SessionDetail({ id }: { id: number }) {
   async function exportCsv() {
     if (!s) return
     setExportMsg(null)
-    const csv = buildCsv(s)
+    let full: ClampTelemetrySession
+    try {
+      full = await window.corventa.service.getClampTelemetry(s.id)
+    } catch (e) {
+      setExportMsg(t('Kaydedilemedi: {err}', { err: errMsg(e) }))
+      return
+    }
+    const csv = buildCsv(full)
     const r = await window.corventa.bending.exportJobLogs({
       defaultFileName: `sikistirma-${s.id}.csv`,
       dialogTitle: t('Sıkıştırma kaydını kaydet'),
@@ -385,7 +395,7 @@ function SessionDetail({ id }: { id: number }) {
                   <SampleRow key={r.id} r={r} />
                 ),
               )}
-              {rows.length > MAX_ROWS && (
+              {Math.max(rowTotal, rows.length) > MAX_ROWS && (
                 <tr>
                   <td colSpan={11} className={styles.empty}>
                     {t('İlk {n} satır gösteriliyor — tamamı için CSV', { n: MAX_ROWS })}

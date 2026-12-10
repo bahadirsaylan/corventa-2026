@@ -373,8 +373,13 @@ export class DataApiClient {
     return http.get<ClampTelemetryPage>(`${this.baseUrl}/api/clamp-telemetry/sessions?${p.toString()}`)
   }
 
-  getClampTelemetry(id: number): Promise<ClampTelemetrySession> {
-    return http.get<ClampTelemetrySession>(`${this.baseUrl}/api/clamp-telemetry/sessions/${id}`)
+  /** 2026-12-10: opts.limit → sadece ilk N örnek (+ sampleTotal), opts.phase → faz filtresi; ikisi yoksa tamamı (CSV) */
+  getClampTelemetry(id: number, opts: { phase?: string; limit?: number } = {}): Promise<ClampTelemetrySession> {
+    const p = new URLSearchParams()
+    if (opts.phase) p.set('phase', opts.phase)
+    if (opts.limit && opts.limit > 0) p.set('limit', String(Math.round(opts.limit)))
+    const qs = p.toString()
+    return http.get<ClampTelemetrySession>(`${this.baseUrl}/api/clamp-telemetry/sessions/${id}${qs ? `?${qs}` : ''}`)
   }
 
   // ---------- Usta öğrenme programı / makro (EXCEL 28) ----------

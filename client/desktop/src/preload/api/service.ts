@@ -104,8 +104,9 @@ export const serviceApi = {
   // ---------- Sıkıştırma telemetrisi (2026-11-04) ----------
   listClampTelemetry: (q: ClampTelemetryListQuery = {}): Promise<ClampTelemetryPage> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.ClampTelemetryList, q),
-  getClampTelemetry: (id: number): Promise<ClampTelemetrySession> =>
-    ipcRenderer.invoke(Ipc.IpcInvoke.ClampTelemetryGet, id),
+  /** opts.limit → ilk N örnek (+ sampleTotal); opts verilmezse tamamı (CSV) */
+  getClampTelemetry: (id: number, opts?: { phase?: string; limit?: number }): Promise<ClampTelemetrySession> =>
+    ipcRenderer.invoke(Ipc.IpcInvoke.ClampTelemetryGet, id, opts),
   /** Sadece demo: makineden alınan sıkıştırma CSV'lerini içe aktar */
   importClampTelemetryCsv: (): Promise<{ imported: number; errors: string[]; cancelled: boolean }> =>
     ipcRenderer.invoke(Ipc.IpcInvoke.ClampTelemetryImportCsv),

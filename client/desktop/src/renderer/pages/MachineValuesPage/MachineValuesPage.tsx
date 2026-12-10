@@ -6,7 +6,7 @@
 // Emniyet girişleri ACTIVE LOW: backend ...OK=true → sağlam. Kirlilik K1-K3: true = KİRLİ (PLC GVL_IO).
 // Üst alan 750 px — kaydırma çubuğu YOK: bölümler sekmelerde, DİĞER sekmesi sayfalı.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { useT, tp } from '@/i18n'
@@ -319,17 +319,51 @@ function showGeneric(v: unknown, t: T): Shown {
 const TABS = ['SİSTEM', 'EMNİYET & YAĞ', 'PİSTONLAR', 'ROTASYON & PNÖMATİK', 'ÖLÇÜM SENSÖRLERİ', 'YAN DAYAMA', 'DİĞER'] as const
 type Tab = (typeof TABS)[number]
 
+function useThrottledMachineState(ms: number) {
+  const [st, setSt] = useState(() => useMachineStateStore.getState().state)
+  useEffect(() => {
+    let last = 0
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const apply = () => {
+      timer = null
+      last = Date.now()
+      setSt(useMachineStateStore.getState().state)
+    }
+    const unsub = useMachineStateStore.subscribe((s, prev) => {
+      if (s.state === prev.state || timer) return
+      const wait = ms - (Date.now() - last)
+      if (wait <= 0) apply()
+      else timer = setTimeout(apply, wait)
+    })
+    return () => {
+      unsub()
+      if (timer) clearTimeout(timer)
+    }
+  }, [ms])
+  return st
+}
+
 export default function MachineValuesPage() {
   const navigate = useNavigate()
   const t = useT()
-  const state = useMachineStateStore((s) => s.state)
+  // 2026-12-10 (donma denetimi): bu sayfa yüzlerce değeri birden çiziyor — saniyede 10 yerine 4 kez yenilenir (teşhis ekranı)
+  const state = useThrottledMachineState(250)
   const hasData = useMachineStateStore((s) => s.hasReceivedFirstUpdate)
   const [tab, setTab] = useState<Tab>('SİSTEM')
 
+  // 2026-12-10 (donma denetimi): tüm durumu düzleştirmek pahalı — sadece DİĞER sekmesi açıkken (saniyede 10 kez değil, 1 sn'de bir)
+  const [otherTick, setOtherTick] = useState(0)
+  useEffect(() => {
+    if (tab !== 'DİĞER') return
+    const id = setInterval(() => setOtherTick((n) => n + 1), 1000)
+    return () => clearInterval(id)
+  }, [tab])
   const leftovers = useMemo(
     () =>
-      flatten(state).filter(([p]) => !COVERED.has(p) && !TABLE_PREFIXES.some((pre) => p.startsWith(pre + '.'))),
-    [state],
+      tab !== 'DİĞER'
+        ? []
+        : flatten(useMachineStateStore.getState().state).filter(([p]) => !COVERED.has(p) && !TABLE_PREFIXES.some((pre) => p.startsWith(pre + '.'))),
+    [tab, otherTick],
   )
 
   return (
@@ -351,7 +385,7 @@ export default function MachineValuesPage() {
         <div className={styles.tabs}>
           {TABS.map((x) => (
             <button key={x} type="button" className={styles.tab} data-on={x === tab || undefined} onClick={() => setTab(x)}>
-              {x === 'DİĞER' ? `${t('DİĞER')} (${leftovers.length})` : t(x)}
+              {x === 'DİĞER' && tab === 'DİĞER' ? `${t('DİĞER')} (${leftovers.length})` : t(x)}
             </button>
           ))}
         </div>

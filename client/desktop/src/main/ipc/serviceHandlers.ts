@@ -144,10 +144,12 @@ export function registerServiceHandlers(): void {
     return dataApi.listClampTelemetry({ page, pageSize, jobId: Number.isFinite(jobId) && jobId > 0 ? jobId : undefined })
   })
 
-  ipcMain.handle(Ipc.IpcInvoke.ClampTelemetryGet, async (_evt, id: number) => {
+  ipcMain.handle(Ipc.IpcInvoke.ClampTelemetryGet, async (_evt, id: number, opts?: { phase?: unknown; limit?: unknown }) => {
     const n = Math.round(Number(id))
     if (!Number.isFinite(n) || n <= 0) throw new Error('id zorunlu')
-    return dataApi.getClampTelemetry(n)
+    const phase = typeof opts?.phase === 'string' && /^[A-Z]{1,10}$/.test(opts.phase) ? opts.phase : undefined
+    const limit = Number(opts?.limit)
+    return dataApi.getClampTelemetry(n, { phase, limit: Number.isFinite(limit) && limit > 0 ? limit : undefined })
   })
 
   // 2026-11-05 — DEMO: makinedeki Sıkıştırma Kayıtları ekranından alınan CSV'leri seç → demo klasörüne kopyala

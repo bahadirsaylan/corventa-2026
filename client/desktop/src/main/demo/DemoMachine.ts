@@ -2022,7 +2022,11 @@ export class DemoMachine extends EventEmitter {
         const s = getClampLog(Number(mm[1]))
         if (!s) demoFail(404, rawUrl, 'Oturum yok')
         const phase = u.searchParams.get('phase')
-        return phase ? { ...s, samples: s!.samples.filter((x) => x.phase === phase.toUpperCase()) } : s
+        const all = phase ? s!.samples.filter((x) => x.phase === phase.toUpperCase()) : s!.samples
+        // 2026-12-10: gerçek DataApi gibi ?limit= → ilk N örnek + sampleTotal
+        const limit = Number(u.searchParams.get('limit'))
+        if (limit > 0) return { ...s, samples: all.slice(0, limit), sampleTotal: all.length }
+        return phase ? { ...s, samples: all } : s
       }
     }
     if (path === '/api/error-snapshots' && method === 'GET') {

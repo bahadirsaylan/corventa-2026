@@ -103,10 +103,14 @@ function LogList({ page, setPage, onOpen }: { page: number; setPage: (p: number)
 
   // Çalışan test listede ise 2 sn'de bir yenile (örnek sayısı / sonuç)
   const running = items?.some((x) => x.state === 'Running') ?? false
+  // 2026-12-10 (donma denetimi): önceki istek bitince 2 sn sonra (üst üste binmez)
   useEffect(() => {
     if (!running) return
-    const id = setInterval(() => void load(), 2000)
-    return () => clearInterval(id)
+    let stop = false
+    let id: ReturnType<typeof setTimeout>
+    const next = () => { id = setTimeout(async () => { await load(); if (!stop) next() }, 2000) }
+    next()
+    return () => { stop = true; clearTimeout(id) }
   }, [running, load])
 
   const pages = Math.max(1, Math.ceil((items?.length ?? 0) / LIST_ROWS))
@@ -241,8 +245,11 @@ function LogDetail({ fileName }: { fileName: string }) {
   const running = d?.state === 'Running'
   useEffect(() => {
     if (!running) return
-    const id = setInterval(() => void load(), 1000)
-    return () => clearInterval(id)
+    let stop = false
+    let id: ReturnType<typeof setTimeout>
+    const next = () => { id = setTimeout(async () => { await load(); if (!stop) next() }, 1000) }
+    next()
+    return () => { stop = true; clearTimeout(id) }
   }, [running, load])
 
   const samples = d?.samples ?? []

@@ -159,8 +159,18 @@ export class ConnectionManager extends EventEmitter {
 
   private healthCheckTimer: NodeJS.Timeout | null = null
 
+  // 2026-12-10 (donma denetimi): tek yavaş cevap (3 sn zaman aşımı) kırmızı "MAKİNEYE BAĞLANILAMIYOR" şeridini 30 sn açık
+  // tutuyordu (veri akarken bile). Artık bağlıyken ilk hatada 3 sn sonra bir kez daha denenir; ancak o da olmazsa hata.
+  private engineFails = 0
+  private dataApiFails = 0
+
   private async checkEngineHealth(): Promise<void> {
     const ok = await engineApi.isHealthy()
+    this.engineFails = ok ? 0 : this.engineFails + 1
+    if (!ok && this.engineFails === 1 && this.engineHttpState === 'connected') {
+      setTimeout(() => void this.checkEngineHealth(), 3_000)
+      return
+    }
     const next: ConnectionState = ok ? 'connected' : 'error'
     if (next !== this.engineHttpState) {
       this.engineHttpState = next
@@ -170,6 +180,11 @@ export class ConnectionManager extends EventEmitter {
 
   private async checkDataApiHealth(): Promise<void> {
     const ok = await dataApi.isHealthy()
+    this.dataApiFails = ok ? 0 : this.dataApiFails + 1
+    if (!ok && this.dataApiFails === 1 && this.dataApiHttpState === 'connected') {
+      setTimeout(() => void this.checkDataApiHealth(), 3_000)
+      return
+    }
     const next: ConnectionState = ok ? 'connected' : 'error'
     if (next !== this.dataApiHttpState) {
       this.dataApiHttpState = next

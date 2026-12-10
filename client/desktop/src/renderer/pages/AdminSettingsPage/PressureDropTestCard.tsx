@@ -299,53 +299,94 @@ function Result({ st }: { st: PressureDropTestStatus | null }) {
   )
 }
 
-/** S1/S2 çizgi grafiği (son örnekler) — en düşük taban kesik çizgi, algılama anı dikey çizgi. */
+/** S1/S2 çizgi grafiği (son örnekler) — en düşük taban kesik çizgi, algılama anı dikey çizgi.
+ * 2026-12-10 (donma denetimi): CANVAS — eskiden SVG; sayfalı iki sütunlu Admin yerleşiminin içinde test sürerken her 300 ms
+ * yol / eksen yazısı değişince tarayıcı tüm sütun akışını yeniden yerleştiriyordu. Kutu boyutu sabit (en-boy oranı), içi çizilir. */
 function Chart({ samples, status }: { samples: PressureDropTestSample[]; status: PressureDropTestStatus | null }) {
   const W = 460
   const H = 112
+  const ref = useRef<HTMLCanvasElement>(null)
+  const [cw, setCw] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setCw(Math.max(0, Math.floor(el.clientWidth))))
+    ro.observe(el)
+    setCw(Math.max(0, Math.floor(el.clientWidth)))
+    return () => ro.disconnect()
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    if (!el || cw <= 0) return
+    const scale = cw / W
+    const dpr = Math.max(2, (window.devicePixelRatio || 1) * 2)
+    const pw = Math.round(cw * dpr)
+    const ph = Math.round(H * scale * dpr)
+    if (el.width !== pw) el.width = pw
+    if (el.height !== ph) el.height = ph
+    const ctx = el.getContext('2d')
+    if (!ctx) return
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0)
+    ctx.clearRect(0, 0, W, H)
+    drawChart(ctx, W, H, samples, status, getComputedStyle(el).fontFamily || 'sans-serif')
+  }, [samples, status, cw])
+  return <canvas ref={ref} className={css.chart} role="img" aria-hidden style={{ aspectRatio: `${W} / ${H}` }} />
+}
+
+function drawChart(ctx: CanvasRenderingContext2D, W: number, H: number, samples: PressureDropTestSample[], status: PressureDropTestStatus | null, family: string) {
   const PAD_L = 30
   const PAD_B = 16
   const PAD_T = 6
   const PAD_R = 6
+  const hline = (y0: number, color: string, dash: number[] = []) => {
+    ctx.beginPath()
+    ctx.setLineDash(dash)
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1
+    ctx.moveTo(PAD_L, y0)
+    ctx.lineTo(W - PAD_R, y0)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
   if (!samples.length) {
-    return (
-      <svg className={css.chart} viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden>
-        <line x1={PAD_L} y1={H - PAD_B} x2={W - PAD_R} y2={H - PAD_B} stroke="#d1d5db" />
-      </svg>
-    )
+    hline(H - PAD_B, '#d1d5db')
+    return
   }
   const t0 = samples[0].elapsedMs
   const t1 = Math.max(t0 + 1000, samples[samples.length - 1].elapsedMs)
   const yMax = Math.max(50, Math.ceil((Math.max(...samples.map((s) => s.s2), status?.minBaseBar ?? 0) * 1.1) / 25) * 25)
   const x = (ms: number) => PAD_L + ((ms - t0) / (t1 - t0)) * (W - PAD_L - PAD_R)
   const y = (bar: number) => H - PAD_B - (Math.max(0, bar) / yMax) * (H - PAD_B - PAD_T)
-  const line = (sel: (s: PressureDropTestSample) => number) =>
-    samples.map((s, i) => `${i ? 'L' : 'M'}${x(s.elapsedMs).toFixed(1)},${y(sel(s)).toFixed(1)}`).join(' ')
-  const ticks = [0, yMax / 2, yMax]
+  ctx.font = `9px ${family}`
+  ctx.fillStyle = '#6b7280'
+  ctx.textBaseline = 'alphabetic'
+  for (const v of [0, yMax / 2, yMax]) {
+    hline(y(v), '#eef0f3')
+    ctx.textAlign = 'right'
+    ctx.fillText(String(Math.round(v)), PAD_L - 4, y(v) + 3)
+  }
+  if (status && status.minBaseBar > 0 && status.minBaseBar < yMax) hline(y(status.minBaseBar), '#9ca3af', [4, 3])
+  hline(H - PAD_B, '#d1d5db')
+  ctx.textAlign = 'left'
+  ctx.fillText(`${(t0 / 1000).toFixed(1)} s`, PAD_L, H - 3)
+  ctx.textAlign = 'right'
+  ctx.fillText(`${(t1 / 1000).toFixed(1)} s`, W - PAD_R, H - 3)
+  ctx.beginPath()
+  samples.forEach((s, i) => (i ? ctx.lineTo(x(s.elapsedMs), y(s.s2)) : ctx.moveTo(x(s.elapsedMs), y(s.s2))))
+  ctx.strokeStyle = '#dc2626'
+  ctx.lineWidth = 1.8
+  ctx.lineJoin = 'round'
+  ctx.stroke()
   const det = status?.detectedAt
-  const detX = det && det.elapsedMs >= t0 ? x(det.elapsedMs) : null
-  return (
-    <svg className={css.chart} viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden>
-      {ticks.map((v) => (
-        <g key={v}>
-          <line x1={PAD_L} y1={y(v)} x2={W - PAD_R} y2={y(v)} stroke="#eef0f3" />
-          <text x={PAD_L - 4} y={y(v) + 3} fontSize="9" textAnchor="end" fill="#6b7280">
-            {Math.round(v)}
-          </text>
-        </g>
-      ))}
-      {status && status.minBaseBar > 0 && status.minBaseBar < yMax && (
-        <line x1={PAD_L} y1={y(status.minBaseBar)} x2={W - PAD_R} y2={y(status.minBaseBar)} stroke="#9ca3af" strokeDasharray="4 3" />
-      )}
-      <line x1={PAD_L} y1={H - PAD_B} x2={W - PAD_R} y2={H - PAD_B} stroke="#d1d5db" />
-      <text x={PAD_L} y={H - 3} fontSize="9" fill="#6b7280">
-        {(t0 / 1000).toFixed(1)} s
-      </text>
-      <text x={W - PAD_R} y={H - 3} fontSize="9" textAnchor="end" fill="#6b7280">
-        {(t1 / 1000).toFixed(1)} s
-      </text>
-      <path d={line((s) => s.s2)} fill="none" stroke="#dc2626" strokeWidth="1.8" />
-      {detX != null && <line x1={detX} y1={PAD_T} x2={detX} y2={H - PAD_B} stroke="#111827" strokeDasharray="3 2" />}
-    </svg>
-  )
+  if (det && det.elapsedMs >= t0) {
+    const dx = x(det.elapsedMs)
+    ctx.beginPath()
+    ctx.setLineDash([3, 2])
+    ctx.strokeStyle = '#111827'
+    ctx.lineWidth = 1
+    ctx.moveTo(dx, PAD_T)
+    ctx.lineTo(dx, H - PAD_B)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
 }

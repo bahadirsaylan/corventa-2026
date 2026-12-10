@@ -1,6 +1,7 @@
 // Renderer açılınca bir kez çalışır — preload'u IPC event'lerine subscribe edip stores'a bağlar.
 // App.tsx içinde useEffect'le mount sırasında çağrılır.
 
+import type { MachineState } from '@shared/types'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useEventsStore } from '@/stores/eventsStore'
 import { useInternetStore } from '@/stores/internetStore'
@@ -48,10 +49,28 @@ export function subscribeToBackend(): () => void {
     .catch(() => {})
 
   // Push subscriptions
+  // 2026-12-10 (donma denetimi, makine logları): durum saniyede 10 kez geliyor ve her mesaj ayrı ayrı çiziliyordu — ekran bir
+  // kez yavaşlayınca mesajlar birikip hepsi sırayla çiziliyor, ekran gerçek zamanın gerisinde kalıyordu. Artık sadece EN SON durum
+  // bir sonraki ekran karesinde (en geç 250 ms) uygulanır; arada gelen eskiler atlanır. Ekran hızlıyken (normal) her mesaj çizilir.
+  let pendingState: MachineState | null = null
+  let flushScheduled = false
+  const flushState = () => {
+    flushScheduled = false
+    const st = pendingState
+    pendingState = null
+    if (st) useMachineStateStore.getState().setState(st)
+  }
   cleanupFns.push(
     window.corventa.events.onStateUpdated((state) => {
-      useMachineStateStore.getState().setState(state)
       lastStateReceivedAt = Date.now()
+      pendingState = state
+      if (flushScheduled) return
+      flushScheduled = true
+      requestAnimationFrame(flushState)
+      // pencere görünmüyorsa (rAF durur) yine uygulanır
+      setTimeout(() => {
+        if (flushScheduled) flushState()
+      }, 250)
     }),
   )
 

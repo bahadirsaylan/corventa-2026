@@ -131,7 +131,9 @@ function RulerLive({ part, rulerKey, rawMin, rawMax, stroke, offset }: { part: '
   const available = useMachineStateStore((s) => s.state.sideSupportRulers?.[rulerKey]?.available === true)
   const raw = useMachineStateStore((s) => s.state.sideSupportRulers?.[rulerKey]?.raw ?? null)
   if (!available || raw == null) {
-    if (part === 'big') return null
+    // 2026-12-10 (donma denetimi): kutu hep yerinde — cetvel okunur / okunmaz olunca düğüm eklenip silinmesin (sütun yeniden yerleşimi)
+    if (part === 'big')
+      return <span className={own.bigBox}><LiveText className={own.big} segs={[{ text: '—', size: 22, weight: 900 }, { text: 'mm', size: 13, weight: 700 }]} /></span>
     return (
       <div className={own.live}>
         <span className={own.sub}>{t('CETVEL OKUNAMIYOR (PLC programı eski olabilir)')}</span>

@@ -689,8 +689,11 @@ function TestToolsCard({ bendingActive, unsaved }: { bendingActive: boolean; uns
         </p>
         {oil && (
           <div className={styles.message} data-kind={oil.state === 'Failed' ? 'err' : 'ok'}>
-            {t(OIL_STATE_LABEL[oil.state] ?? oil.state)}
-            {oil.message ? ` — ${tp(oil.message)}` : ''}
+            {/* 2026-12-10 (donma denetimi): durum + mesaj da canvas'ta — mesaj her turda değişiyor ("… n tur tamamlandı") */}
+            <LiveText
+              lines={2}
+              segs={[{ text: `${t(OIL_STATE_LABEL[oil.state] ?? oil.state)}${oil.message ? ` — ${tp(oil.message)}` : ''}`, size: 13, weight: 700 }]}
+            />
             {/* 2026-12-02: her saniye değişen sıcaklık / süre canvas'ta (sayfalı sütunlarda metin değişimi donma yapıyordu) */}
             <LiveText
               segs={[{ text: `${t('Yağ')}: ${oil.currentTempC ?? '—'} °C${oil.startedAt ? ` / ${t('hedef')} ${oil.targetTempC} °C · ${fmtTime(oil.elapsedSec)}` : ''}`, size: 13, weight: 700 }]}

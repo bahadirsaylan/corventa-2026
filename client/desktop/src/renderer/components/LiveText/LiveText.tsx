@@ -29,6 +29,10 @@ export default function LiveText({ segs, lines = 1, lineHeight, className }: Pro
   const [w, setW] = useState(0)
   const lh = lineHeight ?? Math.ceil(Math.max(...segs.map((s) => s.size)) * 1.3)
   const h = lh * lines
+  // 2026-12-10 (donma denetimi): ebeveyn her çizimde yeni segs dizisi veriyor — metin / boyut aynıysa çizim yapılmaz
+  // (eskiden her durum güncellemesinde getComputedStyle + yeniden çizim). Yazı tipi / renk sadece boyut ya da sınıf değişince okunur.
+  const sig = segs.map((s) => `${s.text}\u0001${s.size}\u0001${s.weight ?? ''}\u0001${s.color ?? ''}`).join('\u0002')
+  const styleRef = useRef<{ key: string; family: string; color: string } | null>(null)
 
   // Genişlik sadece kutu boyutu değişince ölçülür (metin değişimi yerleşim tetiklemez)
   useEffect(() => {
@@ -51,9 +55,13 @@ export default function LiveText({ segs, lines = 1, lineHeight, className }: Pro
     if (el.height !== ph) el.height = ph
     const ctx = el.getContext('2d')
     if (!ctx) return
-    const cs = getComputedStyle(el)
-    const family = cs.fontFamily || 'sans-serif'
-    const baseColor = cs.color || '#000'
+    const styleKey = `${w}|${h}|${className ?? ''}`
+    if (!styleRef.current || styleRef.current.key !== styleKey) {
+      const cs = getComputedStyle(el)
+      styleRef.current = { key: styleKey, family: cs.fontFamily || 'sans-serif', color: cs.color || '#000' }
+    }
+    const family = styleRef.current.family
+    const baseColor = styleRef.current.color
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
     ctx.textBaseline = 'alphabetic'
@@ -84,7 +92,8 @@ export default function LiveText({ segs, lines = 1, lineHeight, className }: Pro
       ctx.fillText(s.text, x, lh * 0.78)
       x += ctx.measureText(s.text).width + s.size * 0.25
     }
-  }, [segs, w, h, lh, lines])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- segs içeriği sig ile izleniyor (her çizimde yeni dizi)
+  }, [sig, w, h, lh, lines, className])
 
   const label = segs.map((s) => s.text).join(' ')
   return <canvas ref={ref} className={className} role="img" aria-label={label} style={{ display: 'block', width: '100%', height: h }} />

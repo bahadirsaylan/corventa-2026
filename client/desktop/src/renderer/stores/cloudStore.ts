@@ -39,6 +39,7 @@ const intervals = new Map<number, number>() // abone id → aralık ms
 let nextId = 1
 let timer: ReturnType<typeof setInterval> | null = null
 let currentMs = 0
+let refreshInFlight = false
 
 function reschedule(): void {
   const ms = intervals.size ? Math.min(...intervals.values()) : 0
@@ -46,7 +47,13 @@ function reschedule(): void {
   if (timer) clearInterval(timer)
   timer = null
   currentMs = ms
-  if (ms > 0) timer = setInterval(() => { void useCloudStore.getState().refresh() }, ms)
+  // 2026-12-10 (donma denetimi): önceki yoklama bitmeden yenisi atılmaz
+  if (ms > 0)
+    timer = setInterval(() => {
+      if (refreshInFlight) return
+      refreshInFlight = true
+      void Promise.resolve(useCloudStore.getState().refresh()).finally(() => { refreshInFlight = false })
+    }, ms)
 }
 
 /** Bileşen açık kaldıkça bulut durumunu intervalMs aralıkla yoklar (ilk yoklama hemen) */
