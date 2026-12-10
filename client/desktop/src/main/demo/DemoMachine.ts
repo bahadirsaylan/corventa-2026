@@ -105,7 +105,7 @@ const DEMO_MACHINE_SETTINGS = {
   bendingEndAlarmSeconds: 2, alarmAutoOffOnUnload: true,
   centerDistanceMiddleRadiusMm: 300, upperLowerCenterDistanceMm: 488, clampOverpressMm: 0.1,
   defaultThetaDeg: 63, defaultXA1: -465, defaultYA1: 0,
-  slpisZeroOffsetMm: 0, slpisLMm: 70, slpisRulmanCapMm: 35,
+  slpisZeroOffsetMm: 0, slpisLMm: 70, slpisLRightMm: 70, slpisRulmanCapMm: 35,
   leftRadiusSensorZeroOffsetMm: 0, rightRadiusSensorZeroOffsetMm: 0,
   radiusSensorMmPerPulse: 0.00025, radiusSensorStrokeMm: 12,
   minMeasurableArcLengthMm: null, defaultMeasurementDistanceMm: 850, stateSnapshotIntervalSec: 5,
@@ -2160,7 +2160,8 @@ export class DemoMachine extends EventEmitter {
         if (from < 0) return { success: false, error: 'Ölçüm sabitlenmedi', side, diagnostics: null }
         const avgRaw = samples.slice(from).reduce((a, s) => a + s.raw, 0) / count
         const H = (avgRaw - 1000) * 0.0012
-        const L = Number(ms0.slpisLMm ?? 70) || 70
+        // 2026-12-10 — L sensör başına (SAĞ = slpisLRightMm, yoksa SOL)
+        const L = (side === 'Right' ? Number(ms0.slpisLRightMm) : NaN) || Number(ms0.slpisLMm ?? 70) || 70
         const rawR = (L * L + H * H) / (2 * H)
         // 2026-12-01 — gerçek ölçüm gibi rulman düzeltmesi (ayar açıkken R − rulman çapı / 2)
         const rollerR = ms0.measureSubtractRollerRadiusEnabled === false ? 0 : (Number(ms0.slpisRulmanCapMm ?? 35) || 0) / 2

@@ -47,6 +47,12 @@ const en: Record<string, string> = {
   'Art arda bu kadar okuma tolerans içinde olunca sabit sayılır (vars. 10).': 'Stable when this many consecutive readings are within tolerance (default 10).',
   // 2026-12-01 — ölçüm formülü L + rulman
   'SENSÖR YARIM AÇIKLIĞI (L)': 'SENSOR HALF SPAN (L)',
+  'SOL SENSÖR YARIM AÇIKLIĞI (L)': 'LEFT SENSOR HALF SPAN (L)',
+  'SAĞ SENSÖR YARIM AÇIKLIĞI (L)': 'RIGHT SENSOR HALF SPAN (L)',
+  'SOL yarıçap sensörünün ölçüm aparatında iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi SOL sensörde bu değeri kullanır (vars. 70).':
+    'Half the distance between the two support points of the LEFT radius sensor fixture. Formula: R = (L² + H²) / 2H. Bending measurement and the sensor test use this value on the LEFT sensor (default 70).',
+  'SAĞ yarıçap sensörünün ölçüm aparatında iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi SAĞ sensörde bu değeri kullanır (güncellemede SOL değeri kopyalandı).':
+    'Half the distance between the two support points of the RIGHT radius sensor fixture. Formula: R = (L² + H²) / 2H. Bending measurement and the sensor test use this value on the RIGHT sensor (copied from LEFT on update).',
   'Ölçüm aparatının iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi bu değeri kullanır (vars. 70).':
     'Half the distance between the two support points of the measuring fixture. Formula: R = (L² + H²) / 2H. The bending measurement and the sensor test use this value (default 70).',
   'ÖLÇÜM RULMANI ÇAPI': 'MEASURING ROLLER DIAMETER',

@@ -1017,7 +1017,9 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
         fields: [
           { key: 'radiusSensorMmPerPulse', label: 'PULSE BAŞINA MM', unit: 'mm', min: 0.000001, max: 1 },
           // 2026-12-01 (kullanıcı) — ölçüm formülü: R = (L² + H²) / 2H − rulman çapı / 2 (backend SlpisLMm / SlpisRulmanCapMm / MeasureSubtractRollerRadiusEnabled)
-          { key: 'slpisLMm', label: 'SENSÖR YARIM AÇIKLIĞI (L)', unit: 'mm', min: 1, max: 1000, desc: 'Ölçüm aparatının iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi bu değeri kullanır (vars. 70).' },
+          // 2026-12-10 (kullanıcı) — L sensör başına: SOL = slpisLMm (eski tek alan), SAĞ = slpisLRightMm (migration eski L'yi kopyaladı)
+          { key: 'slpisLMm', label: 'SOL SENSÖR YARIM AÇIKLIĞI (L)', unit: 'mm', min: 1, max: 1000, desc: 'SOL yarıçap sensörünün ölçüm aparatında iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi SOL sensörde bu değeri kullanır (vars. 70).' },
+          { key: 'slpisLRightMm', label: 'SAĞ SENSÖR YARIM AÇIKLIĞI (L)', unit: 'mm', min: 1, max: 1000, desc: 'SAĞ yarıçap sensörünün ölçüm aparatında iki dayanma noktası arasındaki mesafenin yarısı. Formül: R = (L² + H²) / 2H. Bükümdeki ölçüm ve sensör denemesi SAĞ sensörde bu değeri kullanır (güncellemede SOL değeri kopyalandı).' },
           { key: 'slpisRulmanCapMm', label: 'ÖLÇÜM RULMANI ÇAPI', unit: 'mm', min: 1, max: 200, desc: 'Ölçüm aparatının parçaya değen rulmanlarının çapı. RULMAN DÜZELTMESİ açıkken hesaplanan yarıçaptan bu çapın yarısı düşülür (vars. 35).' },
           {
             type: 'select',
