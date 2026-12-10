@@ -227,6 +227,8 @@ export function mapToCreateRequest(
     profileSubType: params.profileId === 'circle' ? params.profileSubType : null,
     // 2026-12-01 — profil büküm ayarı anahtarı (backend büküm başında sıkıştırma / rotasyon / yan dayama biçimini buna göre seçer)
     profileKey: profileBendKeyOf(params.profileId, params.profileSubType),
+    // 2026-12-10 — malzeme sertliği (ölçü ekranı) → eksen kayması; seçilmediyse NORMAL
+    materialHardness: params.materialHardness ?? 'NORMAL',
     direction,
     method,
     profileA: A,

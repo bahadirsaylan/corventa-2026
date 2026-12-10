@@ -10,6 +10,8 @@ export interface BendingCalculateRequest {
   xA1: number
   yA1: number
   theta: number
+  /** 2026-12-10 malzeme sertliği eksen kayması (mm) — değişken top çapı formülünde 0,82 yerine (yoksa ayardaki) */
+  axisOffsetMm?: number
 }
 
 export interface BendingCalculateResponse {

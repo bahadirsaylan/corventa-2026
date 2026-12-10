@@ -348,7 +348,18 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: true, label: 'AÇIK' },
             ],
           },
-          { key: 'centerDistanceAxisOffsetMm', label: 'MERKEZ MESAFESİ EKSEN KAYMASI', unit: 'mm', min: -20, max: 20, negative: true, desc: 'Değişken top çapı formülünde merkez mesafesine eklenir (SolidWorks: 300 + 0,82).' },
+          { key: 'centerDistanceAxisOffsetMm', label: 'MERKEZ MESAFESİ EKSEN KAYMASI', unit: 'mm', min: -20, max: 20, negative: true, desc: 'Değişken top çapı formülünde merkez mesafesine eklenir (SolidWorks: 300 + 0,82). MALZEME SERTLİĞİNE GÖRE EKSEN KAYMASI açıkken kullanılmaz.' },
+          {
+            // 2026-12-10 (kullanıcı)
+            type: 'select',
+            key: 'materialHardnessAxisOffsetEnabled',
+            label: 'MALZEME SERTLİĞİNE GÖRE EKSEN KAYMASI',
+            desc: 'AÇIK: ölçü ekranında seçilen malzeme (YUMUŞAK / NORMAL / SERT) eksen kaymasını belirler (Operatör Ayarları > BÜKÜM: 1,8 / 2,2 / 3 mm); merkez mesafesi = top çapı + profil A + kayma (değişken top çapı formülü kapalıyken de). KAPALI: eski davranış (sabit merkez mesafesi).',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
           {
             type: 'select',
             key: 'stageSideOffsetFromLowerEnabled',

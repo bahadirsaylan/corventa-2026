@@ -130,6 +130,24 @@ const en: Record<string, string> = {
     "HARD",
   "BU PROFİL STAGE {stage} İLE BÜKÜLEMEZ (KAPASİTE). UYGUN STAGE: {list}.":
     "THIS PROFILE CANNOT BE BENT WITH STAGE {stage} (CAPACITY). SUITABLE STAGE: {list}.",
+  // 2026-12-10 — malzeme sertliği eksen kayması
+  'MALZEME': 'MATERIAL',
+  'YUMUŞAK': 'SOFT',
+  'SERT': 'HARD',
+  'Alüminyum, bakır vb.': 'Aluminium, copper etc.',
+  'Standart lama ve borular': 'Standard flat bars and pipes',
+  'IPN, UPN, HEB, paslanmaz vb.': 'IPN, UPN, HEB, stainless etc.',
+  'MALZEME SERTLİĞİNE GÖRE EKSEN KAYMASI': 'AXIS OFFSET BY MATERIAL HARDNESS',
+  'AÇIK: ölçü ekranında seçilen malzeme (YUMUŞAK / NORMAL / SERT) eksen kaymasını belirler (Operatör Ayarları > BÜKÜM: 1,8 / 2,2 / 3 mm); merkez mesafesi = top çapı + profil A + kayma (değişken top çapı formülü kapalıyken de). KAPALI: eski davranış (sabit merkez mesafesi).':
+    'ON: the material selected on the measurement screen (SOFT / NORMAL / HARD) sets the axis offset (Operator Settings > BENDING: 1.8 / 2.2 / 3 mm); centre distance = roll diameter + profile A + offset (also when the variable roll formula is off). OFF: previous behaviour (fixed centre distance).',
+  'Değişken top çapı formülünde merkez mesafesine eklenir (SolidWorks: 300 + 0,82). MALZEME SERTLİĞİNE GÖRE EKSEN KAYMASI açıkken kullanılmaz.':
+    'Added to the centre distance in the variable roll formula (SolidWorks: 300 + 0.82). Not used while AXIS OFFSET BY MATERIAL HARDNESS is on.',
+  'EKSEN KAYMASI — YUMUŞAK': 'AXIS OFFSET — SOFT',
+  'EKSEN KAYMASI — NORMAL': 'AXIS OFFSET — NORMAL',
+  'EKSEN KAYMASI — SERT': 'AXIS OFFSET — HARD',
+  'Alüminyum, bakır vb. Ölçü ekranında YUMUŞAK seçilince merkez mesafesine eklenir.': 'Aluminium, copper etc. Added to the centre distance when SOFT is selected on the measurement screen.',
+  'Standart lama ve borular. Ölçü ekranında NORMAL seçilince merkez mesafesine eklenir.': 'Standard flat bars and pipes. Added to the centre distance when NORMAL is selected on the measurement screen.',
+  'İnşaat demirleri (IPN, UPN, HEB vb.), paslanmaz türevleri. Ölçü ekranında SERT seçilince merkez mesafesine eklenir.': 'Structural steel (IPN, UPN, HEB etc.), stainless grades. Added to the centre distance when HARD is selected on the measurement screen.',
 }
 
 export default en

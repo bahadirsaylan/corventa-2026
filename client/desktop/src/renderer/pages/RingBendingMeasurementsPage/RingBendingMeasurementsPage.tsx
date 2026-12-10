@@ -6,6 +6,7 @@ import { useBendingJobStore } from '@/store/bendingJobStore'
 import { useMachineStateStore } from '@/stores/machineStateStore'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import StatusBar from '@/components/StatusBar/StatusBar'
+import MaterialHardnessPicker from '@/components/MaterialHardnessPicker/MaterialHardnessPicker'
 import AiRecipePreviewModal from '@/components/AiRecipePreviewModal/AiRecipePreviewModal'
 import MeasurementForm, { MeasurementValues, type PlanPreview } from './MeasurementForm'
 import { computeRingPlan } from '@/services/bendingPlanPreview'
@@ -109,6 +110,7 @@ export default function RingBendingMeasurementsPage() {
   const [plan, setPlan] = useState<PlanPreview>({ state: 'idle' })
   // 2026-11-26 — operatör STAGE seçerse hedef konum o stage'e göre yeniden hesaplanır
   const stageChoice = useBendingJobStore((s) => s.params.stageChoice)
+  const hardness = useBendingJobStore((s) => s.params.materialHardness)
   useEffect(() => {
     const a = parseFloat(values.A)
     const d = parseFloat(values.R)
@@ -121,7 +123,7 @@ export default function RingBendingMeasurementsPage() {
     let alive = true
     setPlan((p) => ({ ...p, state: 'loading' }))
     const timer = setTimeout(() => {
-      computeRingPlan({ a, diameterMm: d, stepMm: g > 0 ? g : 30, partLengthMm: l > 0 ? l : null, stageNumber: chosenStage(a) })
+      computeRingPlan({ a, diameterMm: d, stepMm: g > 0 ? g : 30, partLengthMm: l > 0 ? l : null, stageNumber: chosenStage(a), hardness })
         .then((r) => { if (alive) setPlan({ state: 'ok', targetMm: r.targetMm, totalSteps: r.totalSteps }) })
         .catch(() => { if (alive) setPlan({ state: 'error' }) })
     }, 250)
@@ -129,7 +131,7 @@ export default function RingBendingMeasurementsPage() {
       alive = false
       clearTimeout(timer)
     }
-  }, [values.A, values.R, values.G, values.L, stageChoice])
+  }, [values.A, values.R, values.G, values.L, stageChoice, hardness])
 
   const manualStage =
     manualTarget?.stageNumber != null && manualTarget.stageNumber > 0 && manualTarget.pushDepthMm > 0 &&
@@ -284,6 +286,7 @@ export default function RingBendingMeasurementsPage() {
       {/* ── Bottom status bar ───────────────────── */}
       <StatusBar
         backTo="/bending/ai/method"
+        center={<MaterialHardnessPicker />}
         confirmDisabled={!isComplete(values)}
         onConfirm={handleConfirm}
         hint={FEATURES.moldLicense ? moldHint : undefined}

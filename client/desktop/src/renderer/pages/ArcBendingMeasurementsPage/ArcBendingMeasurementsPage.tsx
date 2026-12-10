@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useBendingJobStore, type ArcSegmentParams } from '@/store/bendingJobStore'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import StatusBar from '@/components/StatusBar/StatusBar'
+import MaterialHardnessPicker from '@/components/MaterialHardnessPicker/MaterialHardnessPicker'
 import ArcMeasurementForm, {
   ArcFormStage,
   ArcInputMode,
@@ -294,6 +295,7 @@ export default function ArcBendingMeasurementsPage() {
       {stage === 'main' && (
         <StatusBar
           backTo="/bending/ai/method"
+          center={<MaterialHardnessPicker />}
           confirmDisabled={!mainFieldsValid(values)}
           onConfirm={() => setStage('segments')}
           hint={lengthFixHint ?? (FEATURES.moldLicense ? moldHint : undefined)}

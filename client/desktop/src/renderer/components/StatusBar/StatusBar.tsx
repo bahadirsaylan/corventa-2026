@@ -11,9 +11,11 @@ interface StatusBarProps {
   confirmDisabled?: boolean
   /** Opsiyonel bilgi notu — touch ikonunun hemen solunda, alt panelde gösterilir (ikon yerinde kalır). */
   hint?: ReactNode
+  /** (2026-12-10) Geri düğmesinin sağında ortalanan içerik (ör. malzeme sertliği seçimi) */
+  center?: ReactNode
 }
 
-export default function StatusBar({ backTo, onBack, onConfirm, confirmDisabled = false, hint }: StatusBarProps) {
+export default function StatusBar({ backTo, onBack, onConfirm, confirmDisabled = false, hint, center }: StatusBarProps) {
   const navigate = useNavigate()
 
   function handleBack() {
@@ -31,6 +33,7 @@ export default function StatusBar({ backTo, onBack, onConfirm, confirmDisabled =
         >
           <Icon name="back" size="xxl" />
         </button>
+        {center}
         {hint && <div className={styles.hint}>{hint}</div>}
       </div>
 

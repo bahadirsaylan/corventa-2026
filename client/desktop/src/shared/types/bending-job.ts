@@ -24,6 +24,10 @@ export interface BendingJob {
   profileKey?: string | null
   /** 2026-12-09 üretim seviyesi (ana ekran TOLERANS seçimi) — geri esneme ölçüm okuma sayısı (STANDARD = tek okuma) */
   productionLevel?: 'PRECISE' | 'STANDARD' | null
+  /** 2026-12-10 malzeme sertliği (ölçü ekranı seçimi): SOFT | NORMAL | HARD — eksen kayması (backend Core/Models/MaterialHardness) */
+  materialHardness?: MaterialHardness | null
+  /** StartJob'un uyguladığı eksen kayması (mm) — null = uygulanmadı */
+  axisOffsetMm?: number | null
   planClampMode?: 'PRESSURE' | 'POSITION' | null
   planClampExtraMm?: number | null
   planRotationMode?: 'SWAP' | 'SINGLE' | null
@@ -113,6 +117,9 @@ export interface BendingSegmentInput {
   straightAfterMm: number  // L_düz, ≥ 0
 }
 
+/** 2026-12-10 malzeme sertliği — YUMUŞAK / NORMAL / SERT */
+export type MaterialHardness = 'SOFT' | 'NORMAL' | 'HARD'
+
 // UI'dan job kaydederken gönderilecek minimum alanlar.
 // Geri kalan field'lar backend default'larından gelir (DataAPI tarafında ileride netleştirilecek).
 // Şu an için backend tüm alanları kabul ediyor; mapper bu interface'i full BendingJob'a çevirir.
@@ -124,6 +131,8 @@ export interface BendingJobCreateRequest {
   profileKey?: string | null
   /** 2026-12-09 üretim seviyesi (ana ekran TOLERANS seçimi): HASSAS → PRECISE, STANDART → STANDARD */
   productionLevel?: 'PRECISE' | 'STANDARD' | null
+  /** 2026-12-10 malzeme sertliği (ölçü ekranı seçimi): SOFT | NORMAL | HARD — eksen kayması (backend Core/Models/MaterialHardness) */
+  materialHardness?: MaterialHardness | null
   direction: BendingDirection
   method: BendingMethod
 

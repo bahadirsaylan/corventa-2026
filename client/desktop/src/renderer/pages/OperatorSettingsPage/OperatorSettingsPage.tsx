@@ -152,6 +152,10 @@ const MACHINE_SECTION: SectionDef = {
       max: 500,
       desc: 'Ölçülen çap hedefe bu kadar yakınsa düzeltme yapılmaz.',
     },
+    // 2026-12-10 (kullanıcı) — malzeme sertliğine göre eksen kayması; tip ölçü ekranında seçilir
+    { key: 'axisOffsetSoftMm', label: 'EKSEN KAYMASI — YUMUŞAK', unit: 'mm', min: -20, max: 20, negative: true, desc: 'Alüminyum, bakır vb. Ölçü ekranında YUMUŞAK seçilince merkez mesafesine eklenir.' },
+    { key: 'axisOffsetNormalMm', label: 'EKSEN KAYMASI — NORMAL', unit: 'mm', min: -20, max: 20, negative: true, desc: 'Standart lama ve borular. Ölçü ekranında NORMAL seçilince merkez mesafesine eklenir.' },
+    { key: 'axisOffsetHardMm', label: 'EKSEN KAYMASI — SERT', unit: 'mm', min: -20, max: 20, negative: true, desc: 'İnşaat demirleri (IPN, UPN, HEB vb.), paslanmaz türevleri. Ölçü ekranında SERT seçilince merkez mesafesine eklenir.' },
   ],
 }
 

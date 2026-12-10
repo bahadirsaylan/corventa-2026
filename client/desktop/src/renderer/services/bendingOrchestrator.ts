@@ -12,7 +12,7 @@ import {
   mapToCreateRequest,
   type MapOptions,
 } from '@/services/mappers/jobPayloadMapper'
-import { loadLowerBallDiameterMm } from '@/services/machineGeometry'
+import { hardnessCenter, loadLowerBallDiameterMm } from '@/services/machineGeometry'
 import { readApplyProductionTolerance, readProductionToleranceLevel, readProductionToleranceMm } from '@/services/operatorPrefs'
 import type { BendingJob } from '@shared/types'
 import { t } from '@/i18n'
@@ -189,6 +189,18 @@ export async function executeBendingFlow(
     throw new BendingOrchestratorError('mapping', toMessage(err), err)
   }
 
+  // 2026-12-10 — MALZEME SERTLİĞİ eksen kayması: merkez mesafesi (formül kapalı) ya da hesap isteğine kayma (formül açık).
+  // Backend StartJob aynı hesabı yapıp işe yazar ve piston hedefini yeniden hesaplar; burası önizleme + kayıt tutarlılığı için.
+  let hardnessAxisOffset: number | undefined
+  try {
+    const machine = (await window.corventa.settings.getMachine()) as Record<string, unknown>
+    const hc = hardnessCenter(machine, ballDiameterMm, createReq.profileA, createReq.materialHardness ?? 'NORMAL')
+    if (hc.appliedOffsetMm != null) createReq.centerDistanceMm = hc.centerDistanceMm
+    hardnessAxisOffset = hc.axisOffsetMm
+  } catch {
+    // ayar okunamazsa eski davranış (StartJob yine uygular)
+  }
+
   // ---------- Step 1: Calculate ----------
   notify('calculate')
   let pistonPosition: number
@@ -206,6 +218,7 @@ export async function executeBendingFlow(
       xA1: createReq.xA1 ?? -493,
       yA1: createReq.yA1 ?? 0,
       theta: createReq.thetaDeg ?? 63,
+      ...(hardnessAxisOffset != null ? { axisOffsetMm: hardnessAxisOffset } : {}),
     })
     if (!calc.success) {
       throw new BendingOrchestratorError(

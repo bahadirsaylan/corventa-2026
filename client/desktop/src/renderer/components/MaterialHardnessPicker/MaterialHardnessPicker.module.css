@@ -1,0 +1,10 @@
+.wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; justify-content: center; }
+.title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--color-text-muted); margin-right: 4px; }
+.btn {
+  min-width: 108px; height: 60px; padding: 4px 10px; border: 2px solid #d07070; border-radius: 10px; background: #fff;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--color-text);
+}
+.btn[data-on] { background: #2a2a2a; border-color: #2a2a2a; color: #fff; }
+.label { font-size: 15px; font-weight: 900; letter-spacing: 0.04em; }
+.sub { font-size: 11px; font-weight: 700; opacity: 0.75; }

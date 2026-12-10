@@ -93,3 +93,41 @@ export function rollOverlapMessage(info: RollOverlapInfo | null, a: number): str
     a,
   })
 }
+
+
+// ── MALZEME SERTLİĞİ EKSEN KAYMASI (2026-12-10) — backend Core/Models/MaterialHardness + StartJob ile AYNI hesap.
+// Açıkken (materialHardnessAxisOffsetEnabled, vars. AÇIK) seçilen tipin kayması merkez mesafesine eklenir (0,82 yerine):
+//   değişken top çapı formülü açık → backend merkez mesafesini top çaplarından kurar, kayma istekle (axisOffsetMm) gider;
+//   kapalı → merkez mesafesi = alt top çapı + A + kayma. Kapalı ayar → makinedeki varsayılan merkez mesafesi (eski).
+export type MaterialHardnessKey = 'SOFT' | 'NORMAL' | 'HARD'
+
+export interface HardnessCenter {
+  centerDistanceMm: number
+  /** sadece değişken top çapı formülü açıkken — hesap isteğine eklenir */
+  axisOffsetMm?: number
+  /** uygulanan kayma (gösterim); null = ayar kapalı */
+  appliedOffsetMm: number | null
+}
+
+export function hardnessAxisOffsetMm(machine: Record<string, unknown>, hardness: MaterialHardnessKey | null | undefined): number | null {
+  if (machine.materialHardnessAxisOffsetEnabled === false) return null
+  const key = hardness ?? 'NORMAL'
+  const raw = key === 'SOFT' ? machine.axisOffsetSoftMm : key === 'HARD' ? machine.axisOffsetHardMm : machine.axisOffsetNormalMm
+  const d = key === 'SOFT' ? 1.8 : key === 'HARD' ? 3 : 2.2
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : d
+}
+
+export function hardnessCenter(
+  machine: Record<string, unknown>,
+  ballDiameterMm: number,
+  profileA: number,
+  hardness: MaterialHardnessKey | null | undefined,
+): HardnessCenter {
+  const n = Number(machine.defaultCenterDistanceMm)
+  const def = Number.isFinite(n) && n > 0 ? n : 300.82
+  const off = hardnessAxisOffsetMm(machine, hardness)
+  if (off == null) return { centerDistanceMm: def, appliedOffsetMm: null }
+  if (machine.variableRollFormulaEnabled === true) return { centerDistanceMm: def, axisOffsetMm: off, appliedOffsetMm: off }
+  return { centerDistanceMm: Math.round((ballDiameterMm + profileA + off) * 1000) / 1000, appliedOffsetMm: off }
+}

@@ -106,6 +106,7 @@ const DEMO_MACHINE_SETTINGS = {
   centerDistanceMiddleRadiusMm: 300, upperLowerCenterDistanceMm: 488, clampOverpressMm: 0.1,
   defaultThetaDeg: 63, defaultXA1: -465, defaultYA1: 0,
   slpisZeroOffsetMm: 0, slpisLMm: 70, slpisLRightMm: 70, slpisRulmanCapMm: 35,
+  materialHardnessAxisOffsetEnabled: true, axisOffsetSoftMm: 1.8, axisOffsetNormalMm: 2.2, axisOffsetHardMm: 3, // 2026-12-10 malzeme sertliği
   leftRadiusSensorZeroOffsetMm: 0, rightRadiusSensorZeroOffsetMm: 0,
   radiusSensorMmPerPulse: 0.00025, radiusSensorStrokeMm: 12,
   minMeasurableArcLengthMm: null, defaultMeasurementDistanceMm: 850, stateSnapshotIntervalSec: 5,

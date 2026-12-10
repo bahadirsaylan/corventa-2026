@@ -7,7 +7,7 @@
 // ayarından, XA1/YA1 profil A'ya önerilen stage'den (StartJob PRE-FLIGHT aynı stage XA1/YA1 ile yeniden
 // hesaplar). Stage'de XA1 yoksa makine ayarındaki varsayılan.
 
-import { loadLowerBallDiameterMm } from './machineGeometry'
+import { hardnessCenter, loadLowerBallDiameterMm, type MaterialHardnessKey } from './machineGeometry'
 
 export interface RingPlanInput {
   /** Profil A (mm) — hesaptaki kesit ölçüsü */
@@ -20,6 +20,8 @@ export interface RingPlanInput {
   partLengthMm: number | null
   /** (2026-11-26) Operatörün seçtiği stage — verilirse önerilen yerine bu stage'in ofset / XA1'i kullanılır */
   stageNumber?: number | null
+  /** (2026-12-10) malzeme sertliği — eksen kayması (null = NORMAL) */
+  hardness?: MaterialHardnessKey | null
 }
 
 export interface RingPlanResult {
@@ -49,6 +51,7 @@ interface Geometry {
   defaultXA1: number
   defaultYA1: number
   stages: { stageNumber: number; leftOffsetMm?: number; xA1Mm?: number | null; yA1Mm?: number | null }[]
+  machine: Record<string, unknown>
 }
 
 function loadGeometry(): Promise<Geometry> {
@@ -67,6 +70,7 @@ function loadGeometry(): Promise<Geometry> {
       defaultXA1: num(machine.defaultXA1, -493),
       defaultYA1: num(machine.defaultYA1, 0),
       stages: stages ?? [],
+      machine,
     }
   })()
   geoCache = { at: now, value }
@@ -101,10 +105,14 @@ export async function computeRingPlan(input: RingPlanInput): Promise<RingPlanRes
     // Uygun stage yok / ulaşılamadı → makine varsayılanı (ONAYLA'daki akış bunu ayrıca bildirir)
   }
 
+  // 2026-12-10 — malzeme sertliği eksen kayması (bükümdeki StartJob ile aynı merkez mesafesi)
+  const hc = hardnessCenter(geo.machine, geo.ballDiameterMm, input.a, input.hardness)
+  const hcExtra = hc.axisOffsetMm != null ? { axisOffsetMm: hc.axisOffsetMm } : {}
   const calc = await window.corventa.bending.calculate({
     ballDiameter: geo.ballDiameterMm,
     thickness: input.a,
-    centerDistance: geo.centerDistanceMm,
+    centerDistance: hc.centerDistanceMm,
+    ...hcExtra,
     targetBendingDiameter: input.diameterMm,
     xA1,
     yA1,
@@ -124,8 +132,9 @@ export async function computeRingPlan(input: RingPlanInput): Promise<RingPlanRes
       const flat = await window.corventa.bending.calculate({
         ballDiameter: geo.ballDiameterMm,
         thickness: input.a,
-        centerDistance: geo.centerDistanceMm,
+        centerDistance: hc.centerDistanceMm,
         targetBendingDiameter: 1e8,
+        ...hcExtra,
         xA1,
         yA1,
         theta: geo.thetaDeg,

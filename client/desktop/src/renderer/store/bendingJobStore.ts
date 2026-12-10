@@ -397,6 +397,9 @@ export interface BendingJobParams {
    * tutulur: A değişirse geçersiz (önerilen kullanılır). null = önerilen stage (bugünkü davranış).
    */
   stageChoice: { profileA: number; stageNumber: number } | null
+
+  /** MALZEME SERTLİĞİ (2026-12-10) — ölçü ekranında seçilir; null = NORMAL. İşe yazılır, eksen kaymasını belirler. */
+  materialHardness: 'SOFT' | 'NORMAL' | 'HARD' | null
 }
 
 // ── Store state + actions ────────────────────────────────────────────────────
@@ -433,6 +436,7 @@ const INITIAL_PARAMS: BendingJobParams = {
   manualTarget: null,
   methodRun: null,
   stageChoice: null,
+  materialHardness: null,
 }
 
 export const useBendingJobStore = create<BendingJobState>((set) => ({

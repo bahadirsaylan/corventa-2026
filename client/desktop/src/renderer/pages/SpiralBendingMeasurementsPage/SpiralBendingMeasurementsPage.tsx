@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useBendingJobStore } from '@/store/bendingJobStore'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import StatusBar from '@/components/StatusBar/StatusBar'
+import MaterialHardnessPicker from '@/components/MaterialHardnessPicker/MaterialHardnessPicker'
 import { applyMeasureDefaults, loadMachineSpeedH } from '@/services/operatorPrefs'
 import { useT } from '@/i18n'
 import { useBendingModeLabel } from '@/hooks/useBendingModeLabel'
@@ -117,6 +118,7 @@ export default function SpiralBendingMeasurementsPage() {
       {/* ── Bottom status bar ───────────────────── */}
       <StatusBar
         backTo="/bending/ai/method"
+        center={<MaterialHardnessPicker />}
         confirmDisabled={!isComplete(values)}
         onConfirm={handleConfirm}
         hint={FEATURES.moldLicense ? moldHint : undefined}
