@@ -521,6 +521,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: false, label: 'TEKRARLAMA' },
             ],
           },
+          {
+            // 2026-12-11 (kullanıcı) — backend CircularOldStepDistributeEnabled (Core/Models/EvenStepPlan.DistributeOldStep)
+            type: 'select',
+            key: 'circularOldStepDistributeEnabled',
+            label: 'ESKİ ADIMDA KALANI DAĞIT',
+            desc: 'Sadece DAİRESEL ADIM SAYISI = ESKİ iken. Temastan hedefe kalan son adım, adımın yarısından KÜÇÜKSE ek paso yapılmaz, kalan diğer pasolara eşit dağıtılır (adım 30, mesafe 104 → 3 × 34,67; 1. pasoda 130/140 küçültmesi o işte yok). Yarısı veya büyükse ek paso (eski). EK PASO: eski.',
+            options: [
+              { value: true, label: 'PASOLARA DAĞIT' },
+              { value: false, label: 'EK PASO' },
+            ],
+          },
           // 2026-12-09 (kullanıcı) — backend CircularOddPasoRepeatBackoffMm
           { key: 'circularOddPasoRepeatBackoffMm', label: 'TEKRAR GERİ PAYI', unit: 'mm', min: 0, max: 20, desc: 'Karşı topun tekrar pasosu hedefin bu kadar gerisinde büker (hedef 200, pay 1 → 199). 0 = hedefin aynısı. Vars. 1.' },
           {
@@ -758,6 +769,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-11 (kullanıcı) — backend MeasureShowBeforeBodyRestoreEnabled
+            type: 'select',
+            key: 'measureShowBeforeBodyRestoreEnabled',
+            label: 'ÖLÇÜM ÖNCE EKRANA',
+            desc: 'Dairesel geri esneme: ölçüm sonucu ekrana HEMEN gelir, gövde o sırada eski yerine döner (rotasyon / düzeltme gövde dönünce başlar). KAPALI: eski (ölçüm gövde dönünce gösterilir).',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+          {
             // 2026-11-28 (kullanıcı) — dairesel: yan dayamalar top değişiminde (backend SideSupportPositionAtSwapEnabled)
             type: 'select',
             key: 'sideSupportPositionAtSwapEnabled',
@@ -991,7 +1013,20 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'arcMeasureMaxIterations', label: 'ÇOK AÇILI EN FAZLA İTERASYON', min: 1, max: 20, integer: true },
           { key: 'springbackRotationOnlyMaxMm', label: 'SADECE ROTASYON SINIRI', unit: 'mm', min: 0, max: 500, desc: 'Çap farkı bu kadar veya altındaysa düzeltme bükümü yapılmaz, sadece rotasyon.' },
           // 2026-12-02 (kullanıcı) — backend SpringbackFinalRotationMaxMm
-          { key: 'springbackFinalRotationMaxMm', label: 'SON ROTASYON EŞİĞİ', unit: 'mm', min: 0, max: 500, desc: 'Dairesel: ölçülen çap hedefin üstünde ve fark toleranstan büyük ama bu değerden küçük/eşitse piston itilmez, bir son rotasyon yapılır, tekrar ölçülmez ve büküm BAŞARILI biter. 0 = kapalı. Çok açılıda geçerli değil. Vars. 15.' },
+          { key: 'springbackFinalRotationMaxMm', label: 'SON ROTASYON EŞİĞİ', unit: 'mm', min: 0, max: 500, desc: 'Dairesel: ölçülen çap hedefin üstünde ve fark toleranstan büyük ama bu değerden küçük/eşitse piston itilmez. SADECE ROTASYON + TEKRAR ÖLÇÜM açıkken: sadece rotasyon yapılır ve karşı tarafta tekrar ölçülür (üstü = düzeltme). Kapalıyken: bir son rotasyon, tekrar ölçülmez, büküm BAŞARILI biter. 0 = kapalı. Çok açılıda geçerli değil. Vars. 15.' },
+          {
+            // 2026-12-11 (kullanıcı) — backend SpringbackRotationOnlyRemeasureEnabled
+            type: 'select',
+            key: 'springbackRotationOnlyRemeasureEnabled',
+            label: 'SADECE ROTASYON + TEKRAR ÖLÇÜM',
+            desc: 'Dairesel: fark SON ROTASYON EŞİĞİ (15) veya altındaysa piston itilmez, aktif top GERİ PAY kadar geri çekilip sadece rotasyon yapılır (son tekrar pasosu gibi), parçanın gittiği tarafta TEKRAR ölçülür; bir sensör toleransa girene kadar sürer. Üstü = düzeltme (SADECE ROTASYON SINIRI kullanılmaz). ESKİ: yürüt ve bitir + 50 mm sınırı.',
+            options: [
+              { value: true, label: 'TEKRAR ÖLÇ' },
+              { value: false, label: 'ESKİ' },
+            ],
+          },
+          // 2026-12-11 (kullanıcı) — backend SpringbackRotationOnlyBackoffMm
+          { key: 'springbackRotationOnlyBackoffMm', label: 'SADECE ROTASYON GERİ PAYI', unit: 'mm', min: 0, max: 20, desc: 'Sadece rotasyonda aktif top son bükme konumundan bu kadar geri çekilip rotasyon yapar (art arda sadece rotasyonda birikmez). 0 = yerinde. Vars. 1.' },
           // 2026-11-29 (kullanıcı): eski PLC geri esneme ölçümünün alanları kaldırıldı (springbackStableTimeMs, springbackIncreaseThresholdMm,
           // springbackMinThresholdMm — kodda okunmuyordu; bugünkü ölçüm Measure* ayarlarını kullanır). DB kolonları duruyor, gerekirse geri eklenir.
         ],
