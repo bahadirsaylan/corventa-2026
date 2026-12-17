@@ -975,6 +975,19 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           { key: 'measureValidationConvergeMm', label: 'YAKINLIK', unit: 'mm', min: 0.1, max: 50, desc: 'Seçilen ölçümlerin en büyüğü ile en küçüğü arasındaki fark (çap) bu kadar veya azsa tutarlı sayılır. Vars. 3.' },
+          {
+            // 2026-12-17 (kullanıcı) — backend MeasureExpectedDropEnabled
+            type: 'select',
+            key: 'measureExpectedDropEnabled',
+            label: 'BEKLENEN KÜÇÜLME',
+            desc: 'AÇIK (dairesel): her ölçüm, önceki ölçümden (önceki − hedef) farkının ORAN kadarı küçük olmalı. Örnek: hedef 1800, önceki 2000, %20 → en fazla 1960. Daha büyük ölçerse sensör parça yerindeyken birbirine YAKINLIK kadar yakın 2 okuma bulana kadar tekrar ölçer, ortalamasıyla düzeltme ve büküme devam eder; bulamazsa diğer sensörle ölçülür. KAPALI = eski.',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+          { key: 'measureExpectedDropPercent', label: 'BEKLENEN KÜÇÜLME ORANI', unit: '%', min: 1, max: 90, desc: '(Önceki − hedef) farkının bu yüzdesi kadar küçülme beklenir. Vars. 20.' },
+          { key: 'measureExpectedDropConvergeMm', label: 'BEKLENEN KÜÇÜLME — 2 OKUMA YAKINLIĞI', unit: 'mm', min: 0.5, max: 50, desc: 'Küçülme yoksa aranan 2 okumanın çap farkı en fazla bu kadar. Vars. 5.' },
           { key: 'measureValidationRiseMm', label: 'BÜYÜME İZNİ', unit: 'mm', min: 0, max: 50, desc: 'Parça her geçişte ütülenir, ölçüm küçülmeli. Öncekinden bu kadardan fazla büyükse şüpheli. Vars. 3.' },
           // 2026-12-03 (kullanıcı) — backend MeasureConfirmReadings
           { key: 'measureConfirmReadings', label: 'YAKIN ÖLÇÜM SAYISI', min: 2, max: 10, integer: true, desc: 'Pnömatik her seferinde gidip okur ve geri çekilir. Alınan ölçümler içinde (sırası önemsiz) bu kadarı birbirine YAKINLIK içinde olunca ortalaması kabul edilir. (Sensör denemesindeki OKUMA SAYISI farklıdır: tek temas içindeki sabitlenme okumaları.) ÖLÇÜM SAYISI TOLERANS SEÇİMİNE GÖRE açıksa sadece HASSAS ÜRETİMDE; STANDART ÜRETİMDE tek ölçüm. Vars. 3.' },
