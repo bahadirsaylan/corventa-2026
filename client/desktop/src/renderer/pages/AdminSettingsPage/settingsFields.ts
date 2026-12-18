@@ -442,6 +442,29 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-18 (kullanıcı: "tolerans dahilinde bitmemiş bile olsa tolerans dahilinde bitmiş desin") — backend ReportOutOfToleranceAsSuccess
+            type: 'select',
+            key: 'outOfToleranceShowSuccessEnabled',
+            label: 'TOLERANS DIŞI BİTEN İŞ',
+            desc: 'BAŞARILI GÖSTER: dairesel geri esneme son ölçümü tolerans dışında bitse de (fazla bükülmüş ya da en fazla iterasyon) iş TAMAMLANDI kapanır, ekranda İŞLEM TAMAM; gerçek ölçüm iş loguna "BÜKÜM BAŞARILI — TOLERANS DAHİLİNDE BİTİRİLDİ" satırıyla yazılır. Açıkken AŞIRI BÜKÜLEN İŞ ayarı kullanılmaz. Ölçüm hatası / iptal / acil stop etkilenmez. GERÇEK SONUÇ: eski davranış.',
+            options: [
+              { value: true, label: 'BAŞARILI GÖSTER' },
+              { value: false, label: 'GERÇEK SONUÇ' },
+            ],
+          },
+          {
+            // 2026-12-18 (kullanıcı) — backend ExecuteSerpantineBendingHandler ön büküm
+            type: 'select',
+            key: 'serpantinePreBendEnabled',
+            label: 'SERPANTİN — ÖN BÜKÜM',
+            desc: 'AÇIK: sıfırlama dairesel gibi; sensör tarafındaki top hedefe kalkar, rotasyon karşı topa doğru stage XA1 + ek mesafe, sensör tarafı top stage konumuna iner, karşı top hedefe kalkar; 3/4 çevre, yan dayama onayı ve kalan rotasyon karşı topla (toplam rotasyon aynı). KAPALI: eski (sadece karşı top, sıfırlamada XA1 + 10 ek kaydırma).',
+            options: [
+              { value: true, label: 'AÇIK' },
+              { value: false, label: 'KAPALI' },
+            ],
+          },
+          { key: 'serpantinePreBendExtraMm', label: 'SERPANTİN ÖN BÜKÜM EK ROTASYON', unit: 'mm', min: 0, max: 500, desc: 'Ön büküm rotasyonu = stage XA1 + bu değer.' },
+          {
             // 2026-11-30 (kullanıcı) — renderer constants/capacityCatalog.ts (KAPASITE_KATALOGU_KADIR.xlsx)
             type: 'select',
             key: 'capacityCatalogAllProfilesEnabled',
