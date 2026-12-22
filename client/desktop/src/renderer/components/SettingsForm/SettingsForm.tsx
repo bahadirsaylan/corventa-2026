@@ -142,6 +142,9 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
   const [pad, setPad] = useState(false)
 
   const stride = (el: HTMLDivElement) => el.clientWidth + (parseFloat(getComputedStyle(el).columnGap) || 0)
+  // 2026-12-22 (kullanıcı: "yeni değer giriyorum, hop sayfa kayıyor") — son dokunulan öğe; yerleşim değişince başka sayfaya
+  // kaçtıysa onun sayfasına geçilir (operatör değiştirdiği satırı kaybetmez). 10 sn sonra unutulur.
+  const touched = useRef<{ el: HTMLElement; at: number } | null>(null)
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -156,7 +159,13 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
       const n = Math.max(1, Math.ceil(cols / 2))
       setPad(cols > 1 && cols % 2 === 1)
       setPages(n)
-      setPage((p) => Math.min(p, n - 1))
+      const tt = touched.current
+      const st = stride(el)
+      if (tt && tt.el.isConnected && performance.now() - tt.at < 10000 && st > 0) {
+        const left = tt.el.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
+        const tp = Math.min(n - 1, Math.max(0, Math.floor((left + 1) / st)))
+        setPage(tp)
+      } else setPage((p) => Math.min(p, n - 1))
     }
     measure()
     // 2026-12-02 (kullanıcı: ÖLÇÜM & SENSÖR sekmesinde PC donuyor, "makine bağlantısı koptu"): eskiden HER metin değişikliğinde
@@ -172,9 +181,16 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
     }
     const ro = new ResizeObserver(schedule)
     ro.observe(el)
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null
+      const row = t?.closest('[data-settings-row]') as HTMLElement | null
+      touched.current = t ? { el: row ?? t, at: performance.now() } : null
+    }
+    el.addEventListener('pointerdown', onDown)
     const mo = new MutationObserver(schedule)
     mo.observe(el, { childList: true, subtree: true })
     return () => {
+      el.removeEventListener('pointerdown', onDown)
       ro.disconnect()
       mo.disconnect()
       if (timer != null) window.clearTimeout(timer)
@@ -215,7 +231,10 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
     }
   }, [])
 
-  useEffect(() => setPage(0), [resetKey])
+  useEffect(() => {
+    touched.current = null
+    setPage(0)
+  }, [resetKey])
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -243,7 +262,7 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
             type="button"
             className={styles.pagerBtn}
             disabled={page === 0}
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            onClick={() => { touched.current = null; setPage((p) => Math.max(0, p - 1)) }}
             aria-label={t('Önceki sayfa')}
           >
             <Icon name="chevronLeft" size="lg" />
@@ -253,7 +272,7 @@ export function PagedColumns({ children, resetKey }: { children: ReactNode; rese
             type="button"
             className={styles.pagerBtn}
             disabled={page >= pages - 1}
-            onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
+            onClick={() => { touched.current = null; setPage((p) => Math.min(pages - 1, p + 1)) }}
             aria-label={t('Sonraki sayfa')}
           >
             <Icon name="chevronRight" size="lg" />
@@ -360,7 +379,7 @@ export function FieldRow({
   }
 
   return (
-    <div className={styles.row} data-changed={changed || undefined}>
+    <div className={styles.row} data-settings-row="" data-changed={changed || undefined}>
       <div className={styles.info}>
         {/* Etiket + aralık aynı satırda (dikey yer kazancı — ayar listeleri üst alana sığsın) */}
         <span className={styles.labelLine}>
@@ -368,7 +387,11 @@ export function FieldRow({
             {t(field.label)}
             {field.desc && <InfoButton title={t(field.label)} text={t(field.desc)} />}
           </span>
-          {field.type !== 'select' && (field.min != null || field.max != null) && (
+          {/* 2026-12-22 (kullanıcı: "değer giriyorum, sayfa kayıyor") — hata ayrı satırda çıkınca satır uzuyor, sonraki tüm kartlar
+              sütun / sayfa değiştiriyordu → hata ARALIK yazısının yerine aynı satırda gösterilir (satır yüksekliği değişmez) */}
+          {error ? (
+            <span className={styles.error}>{error}</span>
+          ) : field.type !== 'select' && (field.min != null || field.max != null) && (
             <span className={styles.range}>
               {t('Aralık')}: {field.min ?? '…'} – {field.max ?? '…'}
               {/* 2026-11-17 (QA): birim çevrilir (İngilizcede 'sn' → 's', 'dk' → 'min') */}
@@ -376,7 +399,6 @@ export function FieldRow({
             </span>
           )}
         </span>
-        {error && <span className={styles.error}>{error}</span>}
       </div>
 
       {field.type === 'select' ? (

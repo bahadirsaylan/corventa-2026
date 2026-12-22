@@ -729,11 +729,10 @@ function TestToolsCard({ bendingActive, unsaved }: { bendingActive: boolean; uns
             />
           </div>
         )}
-        {(oilErr || (!active && startBlocked)) && (
-          <p className={styles.message} data-kind="err">
-            {oilErr ?? t(startBlocked ?? '')}
-          </p>
-        )}
+        {/* 2026-12-22: uyarı satırı yeri hep ayrılır (değer girilince kart büyüyüp sayfa kaymasın) */}
+        <p className={styles.message} data-kind="err" style={oilErr || (!active && startBlocked) ? undefined : { visibility: 'hidden' }}>
+          {oilErr ?? t(startBlocked ?? 'Kaydedilmemiş değişiklik var — önce KAYDET veya GERİ AL.')}
+        </p>
         <div>
           {active ? (
             <button type="button" className={styles.resetBtn} disabled={oilBusy} onClick={() => void stopOil()}>
@@ -768,11 +767,10 @@ function EncoderResetCard({ bendingActive, unsaved }: { bendingActive: boolean; 
       <p className={styles.sectionNote}>
         {t('Gönye alınır: tüm pistonlar mekanik limite çekilir, cetveller sıfırlanır ve gönye ofsetlerine gidilir. Stage geçişi de bu ekrandan yapılır.')}
       </p>
-      {blocked && (
-        <p className={styles.message} data-kind="err">
-          {t(blocked)}
-        </p>
-      )}
+      {/* 2026-12-22: uyarı satırı yeri hep ayrılır — değer girilince kart büyüyüp sonraki kartları başka sayfaya itmesin */}
+      <p className={styles.message} data-kind="err" style={blocked ? undefined : { visibility: 'hidden' }}>
+        {t(blocked ?? 'Kaydedilmemiş değişiklik var — önce KAYDET veya GERİ AL.')}
+      </p>
       <div>
         <button
           type="button"
