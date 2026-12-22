@@ -348,6 +348,17 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
               { value: true, label: 'AÇIK' },
             ],
           },
+          {
+            // 2026-12-22 (kullanıcı) — Downloads/261218_BendingRadius_Hesaplama_DeğişkenTopCapi.xlsx "18.12.2026 Gönye Denge Formülü"
+            type: 'select',
+            key: 'gonyeBalanceFormulaEnabled',
+            label: 'GÖNYE DENGE (ALT TOP YAN TOPLARA HİZALI)',
+            desc: 'Değişken top çapı formülü açıkken. AÇIK: gönyede yan toplar yerinde kalır, alt top yan toplara hizalanır (yan Ø − alt Ø)/2 kadar — alt büyükse aşağı, küçükse yukarı (280/220 → 30 mm aşağı); büküm hesabı da buna göre. Gereken inme gönye alt ofsetinden büyükse (mekanik sınırın altı) gönye yapılmaz. GÖNYE OTOMATİK yerine geçer. KAPALI: eski. Çaplar eşitken fark yok.',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
           { key: 'centerDistanceAxisOffsetMm', label: 'MERKEZ MESAFESİ EKSEN KAYMASI', unit: 'mm', min: -20, max: 20, negative: true, desc: 'Değişken top çapı formülünde merkez mesafesine eklenir (SolidWorks: 300 + 0,82). MALZEME SERTLİĞİNE GÖRE EKSEN KAYMASI açıkken kullanılmaz.' },
           {
             // 2026-12-10 (kullanıcı)
