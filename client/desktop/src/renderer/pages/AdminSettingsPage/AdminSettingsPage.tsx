@@ -67,6 +67,10 @@ const OFFSET_KEYS = ['leftOffsetMm', 'rightOffsetMm', 'lowerOffsetMm']
 const STAGE_OFFSET_FIELDS = STAGE_FIELDS.filter((f) => OFFSET_KEYS.includes(f.key))
 const STAGE_CALC_FIELDS = STAGE_FIELDS.filter((f) => !OFFSET_KEYS.includes(f.key))
 const SLOT_NUMBERS = Array.from({ length: STAGE_SLOTS }, (_, i) => i + 1)
+// 2026-12-22 (kullanıcı) STAGE ALT TOP YAN TOPTAN: alt ofset + YA1 girilmez, backend hesaplar (alt = sol × sin θ, YA1 = 0)
+const STAGE_COMPUTED_KEYS = ['lowerOffsetMm', 'yA1Mm']
+const STAGE_COMPUTED_FIELDS = STAGE_FIELDS.filter((f) => STAGE_COMPUTED_KEYS.includes(f.key))
+const withoutComputed = <T extends { key: string }>(fs: T[]) => fs.filter((f) => !STAGE_COMPUTED_KEYS.includes(f.key))
 
 /** Stage kaydı → form değerleri (kayıt yoksa pasif boş yuva). */
 function stageToValues(rec: StageInfo | undefined): Values {
@@ -473,13 +477,34 @@ function AdminEditor({ search, onClearSearch }: { search: string; onClearSearch:
           {SLOT_NUMBERS.map((n) => {
             const vals = stageVals[n] ?? {}
             const on = vals.active === 'on'
+            // 2026-12-22: STAGE 1-3 AYARDAN (vars. açık) → Stage 2-3 de buradan tanımlanır, Stage 1 = gönye konumu (0)
+            const moveFromDb = machine.stageMoveFromDbEnabled !== false
+            const lowerFromSide = machine.stageLowerFromSideEnabled !== false
+            const theta = Number(machine.defaultThetaDeg) > 0 ? Number(machine.defaultThetaDeg) : 63
+            const computedVals: Values = {
+              lowerOffsetMm: Math.round(Number(vals.leftOffsetMm ?? 0) * Math.sin((theta * Math.PI) / 180) * 100) / 100,
+              yA1Mm: 0,
+            }
+            const computedSection = lowerFromSide && on && n > 1 && (
+              <SettingsSection
+                section={{
+                  title: `STAGE ${n} — ${t('HESAPLANAN')}`,
+                  note: 'Alt ofset = sol ofset × sin θ, YA1 = 0 (STAGE ALT TOP YAN TOPTAN açık). Kaydedince yazılır.',
+                  fields: STAGE_COMPUTED_FIELDS,
+                }}
+                values={computedVals}
+                original={computedVals}
+                onChange={() => undefined}
+                disabled
+              />
+            )
             const onChange = (key: string, v: SettingValue) => {
               setMessage(null)
               setStageVals((prev) => ({ ...prev, [n]: { ...prev[n], [key]: v } }))
             }
             // Stage 1-3: geçiş hareketi sabit değerlerle yapılır → ofsetler burada sadece gösterilir
             // (DB'de değişirse büküm hesabı ile hareket ayrışır). 4-5: ofsetler buradan tanımlanır.
-            if (n <= FIXED_STAGES) {
+            if (n === 1 || (!moveFromDb && n <= FIXED_STAGES)) {
               return (
                 <div key={n} style={{ display: 'contents' }}>
                   {n > 1 && (
@@ -493,7 +518,9 @@ function AdminEditor({ search, onClearSearch }: { search: string; onClearSearch:
                   <SettingsSection
                     section={{
                       title: n === 1 ? 'STAGE 1' : `STAGE ${n} — ${t('OFSETLER')}`,
-                      note: 'Stage 1-3 geçiş konumları makine yazılımında sabittir; ofsetler burada sadece gösterilir.',
+                      note: n === 1 && moveFromDb
+                        ? 'Stage 1 = gönye konumu: toplar gönyede durur (0). Ofsetler değiştirilmez.'
+                        : 'Stage 1-3 geçiş konumları makine yazılımında sabittir; ofsetler burada sadece gösterilir.',
                       fields: STAGE_OFFSET_FIELDS,
                     }}
                     values={vals}
@@ -503,7 +530,7 @@ function AdminEditor({ search, onClearSearch }: { search: string; onClearSearch:
                   />
                   {on && (
                     <SettingsSection
-                      section={{ title: `STAGE ${n} — ${t('BÜKÜM')}`, fields: STAGE_CALC_FIELDS }}
+                      section={{ title: `STAGE ${n} — ${t('BÜKÜM')}`, fields: lowerFromSide ? withoutComputed(STAGE_CALC_FIELDS) : STAGE_CALC_FIELDS }}
                       values={vals}
                       original={stage0[n] ?? {}}
                       onChange={onChange}
@@ -513,17 +540,19 @@ function AdminEditor({ search, onClearSearch }: { search: string; onClearSearch:
               )
             }
             return (
-              <SettingsSection
-                key={n}
-                section={{
-                  title: `STAGE ${n}${on ? '' : ` — ${t('PASİF')}`}`,
-                  note: on ? 'Ofsetler gönye konumundan MUTLAK değerlerdir; stage geçişinde pistonlar bu konumlara gider.' : undefined,
-                  fields: on ? ALL_STAGE_FIELDS : [STAGE_ACTIVE_FIELD],
-                }}
-                values={vals}
-                original={stage0[n] ?? {}}
-                onChange={onChange}
-              />
+              <div key={n} style={{ display: 'contents' }}>
+                <SettingsSection
+                  section={{
+                    title: `STAGE ${n}${on ? '' : ` — ${t('PASİF')}`}`,
+                    note: on ? 'Ofsetler gönye konumundan MUTLAK değerlerdir; stage geçişinde pistonlar bu konumlara gider.' : undefined,
+                    fields: on ? (lowerFromSide ? withoutComputed(ALL_STAGE_FIELDS) : ALL_STAGE_FIELDS) : [STAGE_ACTIVE_FIELD],
+                  }}
+                  values={vals}
+                  original={stage0[n] ?? {}}
+                  onChange={onChange}
+                />
+                {computedSection}
+              </div>
             )
           })}
         </>

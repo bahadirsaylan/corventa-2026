@@ -372,6 +372,28 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
             ],
           },
           {
+            // 2026-12-22 (kullanıcı) — stage'de sadece yan ofset + XA1 girilir
+            type: 'select',
+            key: 'stageLowerFromSideEnabled',
+            label: 'STAGE ALT TOP YAN TOPTAN',
+            desc: 'AÇIK: stage\'de sadece sol / sağ ofset ve XA1 girilir; alt ofset = sol ofset × sin θ (67,34 → 60), YA1 = 0 — üç topun üstü gönyedeki gibi aynı çizgide kalır. STAGE YAN OFSETİ OTOMATİK\'in önüne geçer. KAPALI: alt ve YA1 elle.',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
+          {
+            // 2026-12-22 (kullanıcı)
+            type: 'select',
+            key: 'stageMoveFromDbEnabled',
+            label: 'STAGE 1-3 AYARDAN',
+            desc: 'AÇIK: Stage 2-3 de buradaki stage değerlerine gider, Stage 1 = gönye konumu (0; gönye ofseti 0 olan top güvenlik payında, 1 mm). KAPALI: eski kod sabitleri (Stage 1 3,75 / 10,5 / 3,75 — gönyeden bir o kadar ileri).',
+            options: [
+              { value: false, label: 'KAPALI' },
+              { value: true, label: 'AÇIK' },
+            ],
+          },
+          {
             type: 'select',
             key: 'stageSideOffsetFromLowerEnabled',
             label: 'STAGE YAN OFSETİ OTOMATİK (KAYITTA)',
@@ -1241,7 +1263,7 @@ export const STAGE_ACTIVE_FIELD: FieldDef = {
 
 export const STAGE_FIELDS: FieldDef[] = [
   // Üst sınırlar piston stroklarından (sol/sağ 422, alt 195) gönye payı düşülerek
-  { key: 'leftOffsetMm', label: 'SOL OFSET', unit: 'mm', min: 0, max: 415, desc: 'STAGE YAN OFSETİ OTOMATİK açıksa kayıtta alt ofsetten hesaplanır.' },
+  { key: 'leftOffsetMm', label: 'SOL OFSET', unit: 'mm', min: 0, max: 415, desc: 'STAGE ALT TOP YAN TOPTAN açıksa alt ofset bundan hesaplanır (× sin θ). STAGE YAN OFSETİ OTOMATİK açıksa (ve öteki kapalıysa) kayıtta alt ofsetten hesaplanır.' },
   { key: 'rightOffsetMm', label: 'SAĞ OFSET', unit: 'mm', min: 0, max: 415, desc: 'STAGE YAN OFSETİ OTOMATİK açıksa kayıtta alt ofsetten hesaplanır.' },
   { key: 'lowerOffsetMm', label: 'ALT OFSET', unit: 'mm', min: 0, max: 180 },
   { key: 'xA1Mm', label: 'XA1', unit: 'mm', min: -5000, max: 5000, negative: true, nullable: true, desc: 'Stage merkezi (üst top referansı). Ölçüm sürüşü de bu değeri kullanır.' },
