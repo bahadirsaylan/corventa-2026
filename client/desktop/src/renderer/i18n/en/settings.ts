@@ -120,7 +120,7 @@ const en: Record<string, string> = {
   'EKSEN MESAFESİ (NORMAL)': 'AXIS DISTANCE (NORMAL)',
   'Çok açılıda NORMAL / TERS NORMAL kıvrımlar. Malzeme sertliği veya değişken top çapı formülü açıksa hesaplanan değer kullanılır.': 'Multi-angle NORMAL / REVERSE NORMAL segments. With material hardness or the variable roll diameter formula on, the calculated value is used.',
   'MERKEZ MESAFESİ (ÖNDEN BÜKÜM + SERPANTİN)': 'CENTRE DISTANCE (FRONT BENDING + SERPENTINE)',
-  'Çok açılı ÖNDEN BÜKÜM ve SERPANTİN her zaman bu değeri kullanır (düzeltme dahil). Profil A, malzeme sertliği ve top çapı formülü değiştirmez. Boş = hesaplanan değer.': 'Multi-angle FRONT BENDING and SERPENTINE always use this value (correction included). Profile A, material hardness and the roll formula do not change it. Empty = calculated value.',
+  'BOŞ BIRAKIN = otomatik: üst top yarıçapı + alt top yarıçapı + A (eksen kayması eklenmez). Değer girilirse çok açılı ÖNDEN BÜKÜM ve SERPANTİN her profilde o değeri kullanır.': 'LEAVE EMPTY = automatic: upper roll radius + lower roll radius + A (no axis offset added). If a value is entered, multi-angle FRONT BENDING and SERPENTINE use it for every profile.',
   'THETA AÇISI': 'THETA ANGLE',
   'VARSAYILAN XA1': 'DEFAULT XA1',
   'VARSAYILAN YA1': 'DEFAULT YA1',

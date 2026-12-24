@@ -335,7 +335,7 @@ export const MACHINE_SECTIONS: { tab: string; sections: SectionDef[] }[] = [
           { key: 'leftBallOuterDiameterMm', label: 'SOL TOP DIŞ ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Şimdilik sadece kayıt.' },
           { key: 'rightBallOuterDiameterMm', label: 'SAĞ TOP DIŞ ÇAPI', unit: 'mm', min: 1, max: 1000, desc: 'Şimdilik sadece kayıt.' },
           { key: 'defaultCenterDistanceMm', label: 'EKSEN MESAFESİ (NORMAL)', unit: 'mm', min: 1, max: 2000, desc: 'Çok açılıda NORMAL / TERS NORMAL kıvrımlar. Malzeme sertliği veya değişken top çapı formülü açıksa hesaplanan değer kullanılır.' },
-          { key: 'centerDistanceMiddleRadiusMm', label: 'MERKEZ MESAFESİ (ÖNDEN BÜKÜM + SERPANTİN)', unit: 'mm', min: 1, max: 2000, nullable: true, desc: 'Çok açılı ÖNDEN BÜKÜM ve SERPANTİN her zaman bu değeri kullanır (düzeltme dahil). Profil A, malzeme sertliği ve top çapı formülü değiştirmez. Boş = hesaplanan değer.' },
+          { key: 'centerDistanceMiddleRadiusMm', label: 'MERKEZ MESAFESİ (ÖNDEN BÜKÜM + SERPANTİN)', unit: 'mm', min: 1, max: 2000, nullable: true, desc: 'BOŞ BIRAKIN = otomatik: üst top yarıçapı + alt top yarıçapı + A (eksen kayması eklenmez). Değer girilirse çok açılı ÖNDEN BÜKÜM ve SERPANTİN her profilde o değeri kullanır.' },
           { key: 'defaultThetaDeg', label: 'THETA AÇISI', unit: '°', min: 0, max: 180 },
           {
             // 2026-11-28 (kullanıcı) — Downloads/261118_BendingRadius_Hesaplama_DeğişkenTopCapi.xlsx (backend Core/Models/RollGeometry)

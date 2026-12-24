@@ -105,7 +105,7 @@ const DEMO_MACHINE_SETTINGS = {
   sideSupportPosTolMm: 0.5, sideSupportPosLeadMm: 1, sideSupportPosHoldMm: 2, sideSupportPosTimeoutS: 20,
   sideSupportGonyeRetractEnabled: true, sideSupportGonyeRetractTimeoutS: 20, sideSupportGonyeRetractNoRulerSec: 8,
   bendingEndAlarmSeconds: 2, alarmAutoOffOnUnload: true,
-  centerDistanceMiddleRadiusMm: 300, upperLowerCenterDistanceMm: 488, clampOverpressMm: 0.1,
+  centerDistanceMiddleRadiusMm: null, upperLowerCenterDistanceMm: 488, clampOverpressMm: 0.1,
   defaultThetaDeg: 63, defaultXA1: -465, defaultYA1: 0,
   slpisZeroOffsetMm: 0, slpisLMm: 70, slpisLRightMm: 70, slpisRulmanCapMm: 35,
   materialHardnessAxisOffsetEnabled: true, axisOffsetSoftMm: 1.8, axisOffsetNormalMm: 2.2, axisOffsetHardMm: 3, // 2026-12-10 malzeme sertliği
