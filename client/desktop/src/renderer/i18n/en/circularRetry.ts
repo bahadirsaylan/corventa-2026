@@ -72,11 +72,20 @@ const en: Record<string, string> = {
   'ÖLÇÜM OKUMALARINI KAYDET': 'LOG MEASUREMENT READINGS',
   "AÇIK: SABİTLENİNCE ölçümünde sensörün tüm okumaları (ms : ham pulse; temas başı ! , sabit sayılan * işaretli) büküm loguna yazılır, Büküm Geçmişi'nde görülür. KAPALI: sadece özet.":
     'ON: in WHEN STABLE measurement all sensor readings (ms : raw pulses; contact start !, readings counted as stable *) are written to the bending log and shown in Bending History. OFF: summary only.',
+  // 2026-12-24 — çap farkı stage'de
+  'ÇAP FARKI NEREDE VERİLSİN': 'APPLY DIAMETER DIFFERENCE AT',
+  'GÖNYEDE': 'SQUARE-UP',
+  "STAGE'DE": 'STAGE',
+  "GÖNYE DENGE açıkken. STAGE'DE: gönye düz ofsetlerle alınır, alt top stage geçişinde hizalanır: yan ofset × sin θ − (alt Ø − yan Ø)/2 (280/220, Stage 2: 60 → 30). Alt top o kadar inemiyorsa stage reddedilir; çaplar farklıyken stage seçmeden büküm başlamaz. GÖNYEDE: eski; inemiyorsa gönye yapılmaz.":
+    'When SQUARE-UP BALANCE is on. STAGE: square-up uses the plain offsets and the lower roll is aligned during the stage change: side offset × sin θ − (lower Ø − side Ø)/2 (280/220, Stage 2: 60 → 30). If the lower roll cannot go down that far the stage is refused; with different diameters bending does not start without a stage. SQUARE-UP: previous behaviour; if it cannot go down, square-up is refused.',
+  'TOP ÇAPI DEĞİŞTİ — YENİDEN ALIN': 'ROLL DIAMETER CHANGED — REPEAT',
+  'Alt ofset = sol ofset × sin θ, YA1 = 0. Çap farkı {d} mm eklenir → stage geçişinde alt top {x} mm konumuna gider.':
+    'Lower offset = left offset × sin θ, YA1 = 0. The diameter difference {d} mm is added → on stage change the lower roll goes to {x} mm.',
   // 2026-11-28 — stage otomatik
   'STAGE YAN OFSETİ OTOMATİK (KAYITTA)': 'AUTOMATIC STAGE SIDE OFFSET (ON SAVE)',
   'STAGE OTOMATİK (TOP ÇAPINA GÖRE)': 'AUTOMATIC STAGES (BY ROLL DIAMETER)',
-  "AÇIK: stage 1 (gönye) değişmez; diğer stage'lerde sağ/sol top alt ofsetten hesaplanan yere gider (alt ÷ sin θ: 60 → 67,34, 120 → 134,68). XA1/YA1 kayıtlı stage değerlerinden alınır (top çapı değişince stage ayarından girilmeli). KAPALI: kayıtlı stage değerleri.":
-    'ON: stage 1 (square-up) does not change; on the other stages the right/left rolls go to the position calculated from the lower offset (lower ÷ sin θ: 60 → 67.34, 120 → 134.68). XA1/YA1 are taken from the stored stage values (enter them in the stage settings when roll diameters change). OFF: stored stage values.',
+  "Sadece STAGE ALT TOP YAN TOPTAN KAPALIYKEN etkilidir. AÇIK: stage 1 (gönye) değişmez; diğer stage'lerde sağ/sol top alt ofsetten hesaplanan yere gider (alt ÷ sin θ: 60 → 67,34, 120 → 134,68). XA1/YA1 kayıtlı stage değerlerinden alınır (top çapı değişince stage ayarından girilmeli). KAPALI: kayıtlı stage değerleri.":
+    'Only effective when LOWER ROLL FROM SIDE ROLLS is OFF. ON: stage 1 (square-up) does not change; on the other stages the right/left rolls go to the position calculated from the lower offset (lower ÷ sin θ: 60 → 67.34, 120 → 134.68). XA1/YA1 are taken from the stored stage values (enter them in the stage settings when roll diameters change). OFF: stored stage values.',
   // 2026-11-28 — ölçümden sonra gövde
   'ÖLÇÜMDEN SONRA GÖVDE': 'BODY AFTER MEASUREMENT',
   'SORUNSUZ ÖLÇÜMDE DÖNSÜN': 'RETURN AFTER GOOD MEASUREMENT',

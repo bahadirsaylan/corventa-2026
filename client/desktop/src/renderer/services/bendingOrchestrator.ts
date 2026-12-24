@@ -81,14 +81,20 @@ export interface OrchestrationOptions extends MapOptions {
 export async function isAtStage(stage: number): Promise<boolean> {
   const s = useMachineStateStore.getState().state
   if ((s.physicalInfo?.currentStage ?? 0) !== stage || s.physicalInfo?.isGonyeCompleted !== true) return false
+  const near = (pos: number | null | undefined, target: number | null | undefined) =>
+    Number.isFinite(pos) && Number.isFinite(target) && Math.abs((pos as number) - (target as number)) <= 0.5
+  // 2026-12-24: DB ofseti değil makinenin GERÇEK hedefi (Stage 1'de sağ top 1,0 mm'de durur; alt topta çap farkı eklenir) —
+  // eskiden Stage 1 hiç "yerinde" sayılmıyor, parça topların üstündeyken stage komutu yeniden gidiyordu.
+  const pi = s.physicalInfo
+  if (pi.stageLeftTargetMm != null && pi.stageRightTargetMm != null && pi.stageLowerTargetMm != null)
+    return near(s.leftPiston?.positionMm, pi.stageLeftTargetMm) && near(s.rightPiston?.positionMm, pi.stageRightTargetMm)
+      && near(s.lowerPiston?.positionMm, pi.stageLowerTargetMm)
   try {
     const stages = (await window.corventa.settings.getStages()) as Array<{
       stageNumber: number; leftOffsetMm?: number; rightOffsetMm?: number; lowerOffsetMm?: number
     }>
     const st = stages.find((x) => x.stageNumber === stage)
     if (!st) return false
-    const near = (pos: number | undefined, target: number | undefined) =>
-      Number.isFinite(pos) && Number.isFinite(target) && Math.abs((pos as number) - (target as number)) <= 0.5
     return near(s.leftPiston?.positionMm, st.leftOffsetMm) && near(s.rightPiston?.positionMm, st.rightOffsetMm)
       && near(s.lowerPiston?.positionMm, st.lowerOffsetMm)
   } catch {

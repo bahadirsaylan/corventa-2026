@@ -47,6 +47,7 @@ import { DemoPressureTest } from '@main/demo/demoPressureTest'
 import { DemoSideRulers } from '@main/demo/demoSideRulers'
 import { DEMO_FAN_AUTO_START, DemoFanAuto } from '@main/demo/demoFanAuto'
 import { defaultSideRulerSettings } from '@shared/sideRulers'
+import { lowerFromSide, stageLowerBalanceMm } from '@shared/stageGeometry'
 import { buildReversedSegments, planArc, type PlannerSegment } from '@main/demo/demoArcPlanner'
 import { HttpError } from '@main/lib/http'
 import { childLogger } from '@main/lib/logger'
@@ -77,6 +78,7 @@ const STAGES = [
   { stageNumber: 3, stageId: 3, name: 'Stage 3', maxProfileAMm: 250, left: 134.68, right: 134.68, lower: 120, xa1: -422 },
 ]
 const BALL = 220
+type StageRecord = Record<string, unknown> & { id: number; isActive?: boolean }
 
 // MachineSettings entity varsayılanları (camelCase) — demo ayar ekranları için
 const DEMO_MACHINE_SETTINGS = {
@@ -96,7 +98,7 @@ const DEMO_MACHINE_SETTINGS = {
   upperBallOuterDiameterMm: 280, lowerBallOuterDiameterMm: 280, leftBallOuterDiameterMm: 280, rightBallOuterDiameterMm: 280,
   rollOverlapCheckEnabled: true, rollOverlapMinClearanceMm: 0, rollOverlapJogMarginMm: 3,
   // 2026-11-26 — rotasyon top çapı → PLC + piston konumda tutma (backend varsayılanları; demoda etkisi yok)
-  swapSlackTakeUpEnabled: true, slackFailContinueEnabled: true, lowerSlackTakeUpEnabled: true, lowerSlackThresholdMm: 0.2, circularEvenStepEnabled: true, circularOddPasoRepeatEnabled: true, circularOddPasoRepeatBackoffMm: 1, swapShortRotationMode: 'DOUBLE_XA1', positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 100, sideSupportReelAfterRotationEnabled: true, sideSupportBothSidesParallelEnabled: true, sideSupportFixedSecondSideAtSwapEnabled: true, firstPasoSwapPassiveRaiseMm: 30, sideSupportAfterSwapRetractEnabled: true, springbackFinalRotationMaxMm: 15, springbackRotationOnlyRemeasureEnabled: true, springbackRotationOnlyBackoffMm: 1, circularOldStepDistributeEnabled: true, measureShowBeforeBodyRestoreEnabled: true, measureExpectedDropEnabled: true, measureExpectedDropPercent: 20, measureExpectedDropConvergeMm: 5, outOfToleranceShowSuccessEnabled: true, serpantinePreBendEnabled: true, serpantinePreBendExtraMm: 50, measureValidationEnabled: true, measureValidationConvergeMm: 3, measureValidationRiseMm: 3, measureValidationDropMm: 50, measureValidationMaxAttempts: 10, materialGroupSettingsEnabled: true, measureArmRestEnabled: true, measureArmRestMaxMs: 10000, measureSensorDisagreementMm: 50, measureConfirmReadings: 3, measureReadingsByProductionLevelEnabled: true, measureSensorErrorWarnCount: 2, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, gonyeBalanceFormulaEnabled: true, stageLowerFromSideEnabled: true, stageMoveFromDbEnabled: true, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, gonyeOffsetsFromSettingsEnabled: true, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, clampPositionMaxPressureBar: 0, shortPartSingleRotationFactor: 3, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
+  swapSlackTakeUpEnabled: true, slackFailContinueEnabled: true, lowerSlackTakeUpEnabled: true, lowerSlackThresholdMm: 0.2, circularEvenStepEnabled: true, circularOddPasoRepeatEnabled: true, circularOddPasoRepeatBackoffMm: 1, swapShortRotationMode: 'DOUBLE_XA1', positionTargetRoundUpEnabled: true, safeShutdownGonyeEnabled: true, sideSupportTriggerAtXa1Enabled: true, sideSupportReelProgressiveEnabled: true, sideSupportReelTopMarginMm: 100, sideSupportReelAfterRotationEnabled: true, sideSupportBothSidesParallelEnabled: true, sideSupportFixedSecondSideAtSwapEnabled: true, firstPasoSwapPassiveRaiseMm: 30, sideSupportAfterSwapRetractEnabled: true, springbackFinalRotationMaxMm: 15, springbackRotationOnlyRemeasureEnabled: true, springbackRotationOnlyBackoffMm: 1, circularOldStepDistributeEnabled: true, measureShowBeforeBodyRestoreEnabled: true, measureExpectedDropEnabled: true, measureExpectedDropPercent: 20, measureExpectedDropConvergeMm: 5, outOfToleranceShowSuccessEnabled: true, serpantinePreBendEnabled: true, serpantinePreBendExtraMm: 50, measureValidationEnabled: true, measureValidationConvergeMm: 3, measureValidationRiseMm: 3, measureValidationDropMm: 50, measureValidationMaxAttempts: 10, materialGroupSettingsEnabled: true, measureArmRestEnabled: true, measureArmRestMaxMs: 10000, measureSensorDisagreementMm: 50, measureConfirmReadings: 3, measureReadingsByProductionLevelEnabled: true, measureSensorErrorWarnCount: 2, overbentJobFailedEnabled: true, capacityCatalogAllProfilesEnabled: true, rotationDiameterToPlcEnabled: false, maintenanceMachineLockEnabled: true, contaminationMinDurationSec: 5, contaminationModalMinOilTempC: 35, pistonHoldManualControl: true, arcExtensionRequireLengthEdit: true, circularMeasureRetryEnabled: true, swapShortRotationDoubleXa1Enabled: true, emergencyStopLockScreenEnabled: true, sideSupportPositionAtSwapEnabled: true, sideSupportAtSwapParallelEnabled: true, sideSupportArcBendSideOnly: true, variableRollFormulaEnabled: false, gonyeBalanceFormulaEnabled: true, gonyeBalanceAtStageEnabled: true, stageLowerFromSideEnabled: true, stageMoveFromDbEnabled: true, centerDistanceAxisOffsetMm: 0.82, stageSideOffsetFromLowerEnabled: false, measureRetractRestoreOnlyOnSuccess: true, stageAutoGeometryEnabled: false, gonyeAutoFromDiametersEnabled: false, gonyeOffsetsFromSettingsEnabled: true, measureStableWindowEnabled: true, measureStableSampleCount: 10, measureStableTolerancePulses: 4, measureContactMinPulses: 100, measureSettleMs: 1000, measureSubtractRollerRadiusEnabled: true, clampPositionMaxPressureBar: 0, shortPartSingleRotationFactor: 3, measureLogSamplesEnabled: true, partMinLengthCheckEnabled: true, sideSupportBendOrder: 'BODY,JOINT,REEL', pistonHoldEnabled: false, sideSupportArcEnabled: false, pistonHoldRight: true, pistonHoldLeft: true,
   pistonHoldUpper: false, pistonHoldLower: true, pistonHoldLowerWhileClamped: false, pistonHoldDeadbandMm: 0.1,
   pistonHoldExitBandMm: 0.03, pistonHoldKpPctPerMm: 20, pistonHoldMinPct: 4, pistonHoldMaxPct: 8,
   pistonHoldNullRightMv: 0, pistonHoldNullLeftMv: 0, pistonHoldNullUpperMv: 0, pistonHoldNullLowerMv: 0,
@@ -228,10 +230,6 @@ function radiusFromPush(push: number, base: Omit<CalcIn, 'diameter'>): number | 
     else hi = mid
   }
   return (lo + hi) / 4
-}
-
-function recommendStage(profileA: number) {
-  return STAGES.find((s) => profileA <= s.maxProfileAMm) ?? STAGES[STAGES.length - 1]
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -844,18 +842,53 @@ export class DemoMachine extends EventEmitter {
     } as BendingProgress
   }
 
-  /** Stage 1-3 demo sabitleri; 4-5 Admin Ayarları'nda eklenen (aktif) kayıtlardan */
+  /** Stage kayıtları (sabitler + eklenenler + Admin Ayarları'nda yapılan değişiklikler) — DataApi listesi gibi */
+  private stageRecords(): StageRecord[] {
+    const base = STAGES.map((s) => ({
+      id: s.stageId, stageNumber: s.stageNumber, name: s.name,
+      leftOffsetMm: s.left, rightOffsetMm: s.right, lowerOffsetMm: s.lower,
+      xA1Mm: s.xa1, yA1Mm: 0, maxProfileAMm: s.maxProfileAMm, displayOrder: s.stageNumber, isActive: true,
+    }))
+    return [...base, ...this.extraStages].map((s) => ({ ...s, ...this.stageEdits.get(s.id) }))
+  }
+
+  /** STAGE ALT TOP YAN TOPTAN (gerçek kayıt gibi): alt = sol × sin θ, YA1 = 0 */
+  private withComputedLower(b: Record<string, unknown>): Record<string, unknown> {
+    const ms = this.machineSettings as Record<string, unknown>
+    if (ms.stageLowerFromSideEnabled === false || b.leftOffsetMm == null) return b
+    return { ...b, lowerOffsetMm: lowerFromSide(Number(b.leftOffsetMm) || 0, Number(ms.defaultThetaDeg)), yA1Mm: 0 }
+  }
+
+  /** Aktif stage — kayıttaki güncel değerlerle (2026-12-24: 2-3'te yapılan değişiklik de harekete yansır) */
   private stageDef(n: number): (typeof STAGES)[number] | undefined {
-    const fixed = STAGES.find((s) => s.stageNumber === n)
-    if (fixed) return fixed
-    const rec = this.extraStages
-      .map((x) => ({ ...x, ...this.stageEdits.get(x.id) }))
-      .find((x) => Number(x.stageNumber) === n && x.isActive !== false)
+    const rec = this.stageRecords().find((x) => Number(x.stageNumber) === n && x.isActive !== false)
     if (!rec) return undefined
     return {
-      stageNumber: n, stageId: rec.id, name: `Stage ${n}`,
+      stageNumber: n, stageId: rec.id, name: String(rec.name ?? `Stage ${n}`),
       maxProfileAMm: Number(rec.maxProfileAMm ?? 0), left: Number(rec.leftOffsetMm ?? 0),
       right: Number(rec.rightOffsetMm ?? 0), lower: Number(rec.lowerOffsetMm ?? 0), xa1: Number(rec.xA1Mm ?? -465),
+    }
+  }
+
+  private recommendStage(profileA: number): (typeof STAGES)[number] {
+    const list = this.stageRecords()
+      .map((r) => this.stageDef(Number(r.stageNumber)))
+      .filter((s): s is (typeof STAGES)[number] => s != null && s.maxProfileAMm > 0)
+      .sort((x, y) => x.maxProfileAMm - y.maxProfileAMm)
+    return list.find((s) => profileA <= s.maxProfileAMm) ?? list[list.length - 1] ?? STAGES[0]
+  }
+
+  /** Gerçek ResolveStageTargets: çap farkı + güvenli geri sınır (gönye ofseti − 1 mm pay) */
+  private stageTargets(st: (typeof STAGES)[number]): { left: number; right: number; lower: number; error: string | null } {
+    const bal = stageLowerBalanceMm(this.machineSettings as Record<string, unknown>)
+    const limit = (k: PistonKey) => 1 - Number(this.state[k].gonyeOffsetMm ?? 0)
+    const lower = Math.round((st.lower + bal) * 100) / 100
+    const error = bal !== 0 && lower < limit('lowerPiston')
+      ? `STAGE ${st.stageNumber}: ALT TOP YAN TOPLARA HİZALANAMIYOR — HEDEF ${lower} MM, EN GERİ ${limit('lowerPiston')} MM (DAHA YÜKSEK STAGE SEÇİN)`
+      : null
+    return {
+      left: Math.max(st.left, limit('leftPiston')), right: Math.max(st.right, limit('rightPiston')),
+      lower: Math.max(lower, limit('lowerPiston')), error,
     }
   }
 
@@ -866,16 +899,21 @@ export class DemoMachine extends EventEmitter {
 
   private async applyStage(n: number, speedPct: number): Promise<void> {
     const st = this.stageDef(n) ?? STAGES[0]
+    const tg = this.stageTargets(st)
+    if (tg.error) throw new HttpError(400, '/api/preparation/stage', tg.error, { success: false, errorMessage: tg.error, operationName: `Stage ${n}` })
     const token = this.runToken
     // Gerçek ChangeStageHandler (2026-11-20): üst top ilerideyse önce gönyeye (0) geri çekilir, sonra Sol + Alt + Sağ paralel
     if (this.state.upperPiston.positionMm > 0.5) {
       await this.movePistons({ upperPiston: 0 }, token, Math.max(30, speedPct))
     }
-    await this.movePistons({ leftPiston: st.left, rightPiston: st.right, lowerPiston: st.lower }, token, Math.max(30, speedPct))
+    await this.movePistons({ leftPiston: tg.left, rightPiston: tg.right, lowerPiston: tg.lower }, token, Math.max(30, speedPct))
     ;(this.state as unknown as { physicalInfo: Record<string, unknown> }).physicalInfo = {
       isGonyeCompleted: true,
       currentStage: st.stageNumber,
       currentStageName: st.name,
+      stageLeftTargetMm: tg.left,
+      stageRightTargetMm: tg.right,
+      stageLowerTargetMm: tg.lower,
     }
   }
 
@@ -1635,8 +1673,8 @@ export class DemoMachine extends EventEmitter {
       if (segs.length === 0) demoFail(400, rawUrl, 'Segments zorunlu', { success: false })
       const xa1Abs = Number(b.xa1AbsMm) > 0 ? Number(b.xa1AbsMm) : 465
       const profileA = Number(b.profileAMm) || 0
-      const chosenSt = Number(b.stageNumber) > 0 ? STAGES.find((s) => s.stageNumber === Number(b.stageNumber) && profileA <= s.maxProfileAMm) : undefined
-      const measurementDistanceMm = profileA > 0 ? Math.abs((chosenSt ?? recommendStage(profileA)).xa1) || xa1Abs : xa1Abs
+      const chosenSt = Number(b.stageNumber) > 0 ? [this.stageDef(Number(b.stageNumber))].find((s) => s != null && profileA <= s.maxProfileAMm) : undefined
+      const measurementDistanceMm = profileA > 0 ? Math.abs((chosenSt ?? this.recommendStage(profileA)).xa1) || xa1Abs : xa1Abs
       const r = planArc({ segments: segs, partLengthMm: Number(b.partLengthMm) || 0, xa1AbsMm: xa1Abs, measurementDistanceMm })
       if (!r.canBend) demoFail(400, rawUrl, r.errorMessage ?? 'Plan oluşturulamadı', { success: false })
       return {
@@ -1647,7 +1685,7 @@ export class DemoMachine extends EventEmitter {
       }
     }
     if (path === '/api/preparation/recommend-stage') {
-      const s = recommendStage(Number(u.searchParams.get('profileA')) || 0)
+      const s = this.recommendStage(Number(u.searchParams.get('profileA')) || 0)
       return { stageNumber: s.stageNumber, stageId: s.stageId, name: s.name, maxProfileAMm: s.maxProfileAMm, leftOffsetMm: s.left, rightOffsetMm: s.right, lowerOffsetMm: s.lower, reason: 'Profil A uygun en küçük stage' }
     }
     if (path === '/api/preparation/stage') {
@@ -1977,25 +2015,20 @@ export class DemoMachine extends EventEmitter {
       return this.prefs.get(key) ?? undefined
     }
     if (path === '/api/settings/stages' && method === 'GET') {
-      // Ekranda görünen stage kayıtları (demo hesabı STAGES sabitini kullanmaya devam eder)
-      const base = STAGES.map((s) => ({
-        id: s.stageId, stageNumber: s.stageNumber, name: s.name,
-        leftOffsetMm: s.left, rightOffsetMm: s.right, lowerOffsetMm: s.lower,
-        xA1Mm: s.xa1, yA1Mm: 0, maxProfileAMm: s.maxProfileAMm, displayOrder: s.stageNumber, isActive: true,
-      }))
-      const all = [...base, ...this.extraStages].map((s) => ({ ...s, ...this.stageEdits.get(s.id) }))
+      const all = this.stageRecords()
       return u.searchParams.get('includeInactive') === 'true' ? all : all.filter((s) => s.isActive !== false)
     }
     if (path === '/api/settings/stages' && method === 'POST') {
       const id = 100 + this.extraStages.length
-      const st = { ...b, id, isActive: true } as (typeof this.extraStages)[number]
+      const st = { ...this.withComputedLower(b), id, isActive: true } as (typeof this.extraStages)[number]
       this.extraStages.push(st)
       return st
     }
     if ((m = /^\/api\/settings\/stages\/(\d+)$/.exec(path)) && method === 'PUT') {
       const id = Number(m[1])
-      this.stageEdits.set(id, { ...this.stageEdits.get(id), ...b, id })
-      return { ...b, id }
+      const edit = this.withComputedLower(b)
+      this.stageEdits.set(id, { ...this.stageEdits.get(id), ...edit, id })
+      return { ...edit, id }
     }
     if (path === '/api/settings/reload') return ok
     if (path === '/api/settings/machine') {

@@ -162,6 +162,12 @@ export interface PhysicalStateInfo {
   isGonyeCompleted: boolean
   currentStage: number
   currentStageName: string | null
+  /** 2026-12-24 — seçili stage'in GERÇEK hedefleri (çap farkı + güvenli geri sınır uygulanmış); eski backend'de yok */
+  stageLeftTargetMm?: number | null
+  stageRightTargetMm?: number | null
+  stageLowerTargetMm?: number | null
+  /** Gönyeden sonra top çapı / hizalama ayarı değişti → yeniden gönye gerekir */
+  gonyeStale?: boolean
 }
 
 // Boş initial state — connection kurulmadan önce store'a default olarak konur.

@@ -18,6 +18,7 @@ import { Icon, IconLabel } from '@/components/Icon'
 import { useMachineStateStore } from '@/stores/machineStateStore'
 import { useBendingActive } from '@/stores/bendingActivityStore'
 import { useT, tp } from '@/i18n'
+import { stageLowerBalanceMm } from '@shared/stageGeometry'
 import styles from './EncoderResetPage.module.css'
 
 // Backend POST /api/preparation/stage 1-5 kabul eder (4-5 Admin Ayarları'nda aktif edilirse).
@@ -70,6 +71,8 @@ export default function EncoderResetPage() {
 
   // Stage seçimi — DB'deki stage tanımları (okunamazsa 1-3 sabit liste)
   const [stages, setStages] = useState<StageInfo[]>(FALLBACK_STAGES)
+  // 2026-12-24: alt / yan top çap farkı stage'de verilir → kartta gerçek alt hedef gösterilir
+  const [lowerBalance, setLowerBalance] = useState(0)
   const [stageConfirm, setStageConfirm] = useState<StageInfo | null>(null)
   const [stageRunning, setStageRunning] = useState<number | null>(null)
 
@@ -86,6 +89,10 @@ export default function EncoderResetPage() {
       .catch(() => {
         /* DataApi'ye ulaşılamadı — sabit liste kalır */
       })
+    window.corventa.settings
+      .getMachine()
+      .then((ms) => { if (alive) setLowerBalance(stageLowerBalanceMm(ms as unknown as Record<string, unknown>)) })
+      .catch(() => { /* okunamadı — ofsetler olduğu gibi gösterilir */ })
     return () => {
       alive = false
     }
@@ -182,7 +189,7 @@ export default function EncoderResetPage() {
           <div className={styles.stateRow}>
             <span className={styles.stateLabel}>{t('GÖNYE')}</span>
             <span className={physical.isGonyeCompleted ? styles.stateOk : styles.stateNo}>
-              {physical.isGonyeCompleted ? t('YAPILDI') : t('YAPILMADI')}
+              {physical.isGonyeCompleted ? t('YAPILDI') : physical.gonyeStale ? t('TOP ÇAPI DEĞİŞTİ — YENİDEN ALIN') : t('YAPILMADI')}
             </span>
           </div>
           <div className={styles.stateRow}>
@@ -241,7 +248,7 @@ export default function EncoderResetPage() {
                 >
                   <span className={styles.stageName}>{st.name.toUpperCase()}</span>
                   <span className={styles.stageOffsets}>
-                    {t('SOL')} {st.leftOffsetMm.toFixed(2)} · {t('ALT')} {st.lowerOffsetMm.toFixed(2)} · {t('SAĞ')} {st.rightOffsetMm.toFixed(2)}
+                    {t('SOL')} {st.leftOffsetMm.toFixed(2)} · {t('ALT')} {(st.lowerOffsetMm + lowerBalance).toFixed(2)} · {t('SAĞ')} {st.rightOffsetMm.toFixed(2)}
                   </span>
                   {current && <span className={styles.stageCurrent}><IconLabel icon="check">{t('AKTİF')}</IconLabel></span>}
                 </button>

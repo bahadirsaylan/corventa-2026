@@ -9,6 +9,7 @@
 // Kayıt: sadece DEĞİŞEN alanlar gönderilir (main güncel kaydı okuyup üstüne yazar) ve önce
 // "eski → yeni" listesiyle onay alınır. Büküm sürerken kayıt kapalıdır (backend ayarları yeniden yükler).
 
+import { lowerFromSide as lowerFromSideMm, stageLowerBalanceMm } from '@shared/stageGeometry'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import LiveText from '@/components/LiveText/LiveText'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -482,14 +483,20 @@ function AdminEditor({ search, onClearSearch }: { search: string; onClearSearch:
             const lowerFromSide = machine.stageLowerFromSideEnabled !== false
             const theta = Number(machine.defaultThetaDeg) > 0 ? Number(machine.defaultThetaDeg) : 63
             const computedVals: Values = {
-              lowerOffsetMm: Math.round(Number(vals.leftOffsetMm ?? 0) * Math.sin((theta * Math.PI) / 180) * 100) / 100,
+              lowerOffsetMm: lowerFromSideMm(Number(vals.leftOffsetMm ?? 0), theta),
               yA1Mm: 0,
             }
+            // 2026-12-24: alt / yan çap farkı stage geçişinde eklenir (backend ResolveStageTargets ile aynı)
+            const balance = stageLowerBalanceMm(machine as Record<string, unknown>)
             const computedSection = lowerFromSide && on && n > 1 && (
               <SettingsSection
                 section={{
                   title: `STAGE ${n} — ${t('HESAPLANAN')}`,
-                  note: 'Alt ofset = sol ofset × sin θ, YA1 = 0 (STAGE ALT TOP YAN TOPTAN açık). Kaydedince yazılır.',
+                  note: balance !== 0
+                    ? t('Alt ofset = sol ofset × sin θ, YA1 = 0. Çap farkı {d} mm eklenir → stage geçişinde alt top {x} mm konumuna gider.', {
+                        d: balance, x: Math.round((Number(computedVals.lowerOffsetMm) + balance) * 100) / 100,
+                      })
+                    : 'Alt ofset = sol ofset × sin θ, YA1 = 0 (STAGE ALT TOP YAN TOPTAN açık). Kaydedince yazılır.',
                   fields: STAGE_COMPUTED_FIELDS,
                 }}
                 values={computedVals}
