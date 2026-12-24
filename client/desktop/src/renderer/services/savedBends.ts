@@ -3,8 +3,8 @@
 import type { BendingJobParams, BendingMethodId, ManualTargetOverride } from '@/store/bendingJobStore'
 import { manualTargetKey, methodParamsKey, useBendingJobStore } from '@/store/bendingJobStore'
 import { AUTO_BENDING_MODE } from '@shared/edition'
-import type { SavedBend, SavedBendCorrection } from '@shared/types'
-import { tp } from '@/i18n'
+import type { SavedBend, SavedBendCorrection, SavedBendSummary } from '@shared/types'
+import { t, tp } from '@/i18n'
 
 /** Kayıtlı büküm metodu (ÇEMBER) — DataApi BendingMethod adı */
 export const SAVED_BEND_METHOD = 'FullCircle'
@@ -136,6 +136,35 @@ export function loadSavedBendIntoStore(saved: SavedBend): boolean {
   })
   store.setParams({ manualTarget: { ...override, paramsKey: manualTargetKey(useBendingJobStore.getState().params) } })
   return true
+}
+
+const ROLLS = [
+  ['upperBallDiameterMm', 'ÜST'],
+  ['lowerBallDiameterMm', 'ALT'],
+  ['leftBallDiameterMm', 'SOL'],
+  ['rightBallDiameterMm', 'SAĞ'],
+] as const
+
+/** Kaydın vals topu çapları tek satır; dördü aynıysa "HEPSİ 220 mm"; eski kayıtta null */
+export function savedBendRollsText(s: SavedBendSummary): string | null {
+  const vals = ROLLS.map(([k]) => s[k])
+  if (vals.some((v) => v == null)) return null
+  if (vals.every((v) => v === vals[0])) return t('HEPSİ {d} mm', { d: fmtNum(vals[0]) })
+  return ROLLS.map(([k, name]) => `${t(name)} ${fmtNum(s[k])}`).join(' · ')
+}
+
+/**
+ * 2026-12-24 (kullanıcı) — kayıttaki hedef, kayıt anındaki toplarla bulundu. Bugünkü ayar farklıysa başlatılmaz: mesaj döner.
+ * null = aynı ya da çap bilgisi olmayan eski kayıt. Makine ayarı okunamazsa hata fırlatır (tahminle başlatılmaz).
+ */
+export async function savedBendRollMismatch(s: SavedBendSummary): Promise<string | null> {
+  if (ROLLS.every(([k]) => s[k] == null)) return null
+  const m = (await window.corventa.settings.getMachine()) as Record<string, unknown>
+  const diffs = ROLLS.filter(([k]) => s[k] != null && !(Math.abs(Number(m[k]) - Number(s[k])) <= 0.05)).map(([k, name]) =>
+    t('{roll} TOP: KAYITTA {saved}, ŞİMDİ {now} mm', { roll: t(name), saved: fmtNum(s[k]), now: fmtNum(Number(m[k])) }),
+  )
+  if (diffs.length === 0) return null
+  return `${t('BAŞLATILMADI — TOP ÇAPLARI KAYITTAKİNDEN FARKLI')}: ${diffs.join(' · ')}`
 }
 
 function optNum(v: unknown): number | null {

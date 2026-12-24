@@ -21,6 +21,8 @@ import {
   loadSavedBendIntoStore,
   parseCorrections,
   savedBendMethodLabel,
+  savedBendRollMismatch,
+  savedBendRollsText,
 } from '@/services/savedBends'
 import { useCan } from '@/stores/sessionStore'
 import type { SavedBend, SavedBendSummary } from '@shared/types'
@@ -93,6 +95,12 @@ export default function SavedBendsPage() {
     setError(null)
     try {
       const full = await window.corventa.bending.getSavedBend(selected.id)
+      // 2026-12-24: hedef konum kayıttaki toplarla bulundu — bugünkü çaplar farklıysa başlatma
+      const rollMismatch = await savedBendRollMismatch(full)
+      if (rollMismatch) {
+        setError(rollMismatch)
+        return
+      }
       if (!loadSavedBendIntoStore(full)) {
         setError('KAYIT PARAMETRELERİ OKUNAMADI')
         return
@@ -255,6 +263,7 @@ export default function SavedBendsPage() {
               />
               <KV label={t('ADIM (G)')} value={detail.stepDistanceMm > 0 ? `${fmtNum(detail.stepDistanceMm)} mm` : '—'} />
               <KV label={t('STAGE')} value={detail.stageNumber != null ? String(detail.stageNumber) : '—'} />
+              <KV label={t('TOP ÇAPLARI')} value={savedBendRollsText(detail) ?? t('BİLİNMİYOR (ESKİ KAYIT)')} />
               <KV label={t('ÇALIŞMA')} value={String(detail.runCount)} />
               <KV label={t('OLUŞTURAN')} value={detail.createdBy ?? '—'} />
               <KV label={t('GÜNCELLENME')} value={fmtDate(detail.updatedAt)} />

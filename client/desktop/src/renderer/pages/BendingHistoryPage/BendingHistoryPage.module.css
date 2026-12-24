@@ -154,6 +154,7 @@
 .tdLog { font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 .tdValues { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-muted); white-space: nowrap; }
 .logDetail td { color: #4b5563; }
+.logStep td { background: #dbeafe; color: #1e3a8a; font-size: 13px; font-weight: 800; border-top: 2px solid #93c5fd; }
 .logWarn td { background: #fef9c3; color: #854d0e; font-weight: 700; }
 .logError td { background: #fef2f2; color: #b91c1c; font-weight: 700; }
 .detailBody .kvGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 12px; }

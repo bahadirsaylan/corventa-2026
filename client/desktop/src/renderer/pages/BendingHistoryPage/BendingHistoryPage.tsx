@@ -21,6 +21,29 @@ const LIST_MAX = 1000
 const LOG_FETCH_LIMIT = 20_000
 const LOG_PAGE = 1000
 const DETAIL_CATEGORY = 'Detay'
+/** 2026-12-24 (kullanıcı: loglarda kayboluyoruz) — bölüm başlığı satırı; tüm genişlikte bant olarak çizilir */
+const STEP_CATEGORY = 'Adım'
+/** Ölçümün ham pulse okumaları — sadece TÜMÜ sekmesinde */
+const READING_CATEGORY = 'Okuma'
+
+/** Backend kategori adı → ekranda gösterilen ad (t() ile çevrilir) */
+const CATEGORY_LABELS: Record<string, string> = {
+  General: 'GENEL',
+  Piston: 'TOP',
+  Rotation: 'ROTASYON',
+  Pneumatic: 'SIKIŞTIRMA',
+  Valve: 'VALF',
+  Springback: 'ÖLÇÜM',
+  Safety: 'GÜVENLİK',
+  Step: 'BÖLÜM',
+  [STEP_CATEGORY]: 'BÖLÜM',
+  [READING_CATEGORY]: 'HAM OKUMA',
+  [DETAIL_CATEGORY]: 'TEKNİK',
+}
+const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c
+
+/** ÖZET sekmesinde görünen satır mı */
+const inSummary = (l: BendingLogEntry) => l.category !== DETAIL_CATEGORY && l.category !== READING_CATEGORY
 const WARN_PREFIX = '[UYARI]'
 
 const STATUS_NAMES = ['Created', 'Calculating', 'Ready', 'Running', 'Completed', 'Failed', 'Cancelled', 'Interrupted'] as const
@@ -366,7 +389,7 @@ function JobDetailView({ id }: { id: number }) {
     let summary = 0
     let errors = 0
     for (const l of all) {
-      if (l.category !== DETAIL_CATEGORY) summary++
+      if (inSummary(l)) summary++
       if (l.isError) errors++
     }
     return { summary, all: all.length, errors }
@@ -374,7 +397,7 @@ function JobDetailView({ id }: { id: number }) {
 
   const tabRows = useMemo(() => {
     const all = logs ?? []
-    if (tab === 'summary') return all.filter((l) => l.category !== DETAIL_CATEGORY)
+    if (tab === 'summary') return all.filter(inSummary)
     if (tab === 'errors') return all.filter((l) => l.isError)
     return all
   }, [logs, tab])
@@ -398,6 +421,8 @@ function JobDetailView({ id }: { id: number }) {
   // Filtre değişince ilk sayfadan başla
   useEffect(() => setShown(LOG_PAGE), [tab, category, logs])
 
+  // DEĞERLER sütunu ÖZET'te yok — aynı sayılar mesajın içinde
+  const showValues = tab !== 'summary'
   const visible = rows.length > shown ? rows.slice(0, shown) : rows
 
   async function exportLogs() {
@@ -487,7 +512,7 @@ function JobDetailView({ id }: { id: number }) {
             <label className={styles.filterLabel}>{t('KATEGORİ')}</label>
             <select className={styles.selectInput} value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="">{t('HEPSİ')}</option>
-              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+              {categories.map((c) => <option key={c} value={c}>{t(categoryLabel(c))}</option>)}
             </select>
           </div>
           <div className={styles.filterHint}>
@@ -527,19 +552,24 @@ function JobDetailView({ id }: { id: number }) {
                       <th>{t('SAAT')}</th>
                       <th>{t('KATEGORİ')}</th>
                       <th>{t('MESAJ')}</th>
-                      <th>{t('DEĞERLER')}</th>
+                      {showValues && <th>{t('DEĞERLER')}</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {visible.map((l, i) => (
+                    {visible.map((l, i) => l.category === STEP_CATEGORY ? (
+                      <tr key={l.id ?? i} className={styles.logStep}>
+                        <td className={styles.tdTime}>{fmtTime(l.timestamp)}</td>
+                        <td colSpan={showValues ? 3 : 2}>{msgOf(l)}</td>
+                      </tr>
+                    ) : (
                       <tr
                         key={l.id ?? i}
                         className={l.isError ? styles.logError : isWarn(l) ? styles.logWarn : l.category === DETAIL_CATEGORY ? styles.logDetail : undefined}
                       >
                         <td className={styles.tdTime}>{fmtTime(l.timestamp)}</td>
-                        <td className={styles.tdCat}>{l.category}</td>
+                        <td className={styles.tdCat}>{t(categoryLabel(l.category))}</td>
                         <td className={styles.tdLog}>{msgOf(l)}</td>
-                        <td className={styles.tdValues}>{fmtValues(l)}</td>
+                        {showValues && <td className={styles.tdValues}>{fmtValues(l)}</td>}
                       </tr>
                     ))}
                   </tbody>
@@ -617,12 +647,16 @@ function buildTxt(
     lines.push(`${t('BAŞLANGIÇ')}: ${fmtDateTime(job.startedAt)}   ${t('BİTİŞ')}: ${fmtDateTime(job.completedAt)}   ${t('SÜRE')}: ${fmtDuration(jobDurationSec(job))}`)
     if (job.errorMessage) lines.push(`${t('HATA')}: ${translateProgress(job.errorMessage, lang)}`)
   }
-  lines.push(`${t('FİLTRE')}: ${tabLabel}${category ? ` / ${category}` : ''} — ${t('{n} satır', { n: rows.length })}`)
+  lines.push(`${t('FİLTRE')}: ${tabLabel}${category ? ` / ${t(categoryLabel(category))}` : ''} — ${t('{n} satır', { n: rows.length })}`)
   lines.push('-'.repeat(100))
   for (const l of rows) {
+    if (l.category === STEP_CATEGORY) {
+      lines.push('', `${fmtFull(l.timestamp)}  ── ${exportMsgOf(l, lang)} ──`)
+      continue
+    }
     const flag = l.isError ? 'HATA ' : isWarn(l) ? 'UYARI' : '     '
-    const vals = fmtValues(l)
-    lines.push(`${fmtFull(l.timestamp)}  ${flag}  [${l.category}]  ${exportMsgOf(l, lang)}${vals ? `   | ${vals}` : ''}`)
+    const vals = tab === 'summary' ? '' : fmtValues(l)
+    lines.push(`${fmtFull(l.timestamp)}  ${flag}  [${t(categoryLabel(l.category))}]  ${exportMsgOf(l, lang)}${vals ? `   | ${vals}` : ''}`)
   }
   return lines.join('\r\n') + '\r\n'
 }
@@ -632,7 +666,7 @@ function buildCsv(rows: BendingLogEntry[], lang: ReturnType<typeof useLang>, t: 
   const q = (s: string) => `"${s.replace(/"/g, '""')}"`
   const head = [t('ZAMAN'), t('KATEGORİ'), t('MESAJ'), t('DEĞERLER'), t('HATA')].map(q).join(';')
   const body = rows.map((l) =>
-    [fmtFull(l.timestamp), l.category, exportMsgOf(l, lang), fmtValues(l), l.isError ? '1' : isWarn(l) ? 'W' : '0']
+    [fmtFull(l.timestamp), t(categoryLabel(l.category)), exportMsgOf(l, lang), fmtValues(l), l.isError ? '1' : isWarn(l) ? 'W' : '0']
       .map(q)
       .join(';'),
   )

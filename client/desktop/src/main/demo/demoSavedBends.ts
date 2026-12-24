@@ -16,6 +16,10 @@ interface DemoSavedBend {
   pushDepthMm: number
   stepDistanceMm: number
   stageNumber: number | null
+  upperBallDiameterMm: number | null
+  lowerBallDiameterMm: number | null
+  leftBallDiameterMm: number | null
+  rightBallDiameterMm: number | null
   correctionsJson: string | null
   sourceJobId: number | null
   runCount: number
@@ -43,6 +47,10 @@ const savedBends: DemoSavedBend[] = [
     pushDepthMm: 327.11,
     stepDistanceMm: 30,
     stageNumber: 1,
+    upperBallDiameterMm: 220,
+    lowerBallDiameterMm: 220,
+    leftBallDiameterMm: 220,
+    rightBallDiameterMm: 220,
     correctionsJson: JSON.stringify([
       { at: new Date(Date.now() - 2 * DAY).toISOString(), fromMm: 324.28, toMm: 327.11, measuredDiameterMm: 1562, mode: 'part' },
     ]),
@@ -69,12 +77,24 @@ function summary(s: DemoSavedBend) {
     pushDepthMm: s.pushDepthMm,
     stepDistanceMm: s.stepDistanceMm,
     stageNumber: s.stageNumber,
+    upperBallDiameterMm: s.upperBallDiameterMm,
+    lowerBallDiameterMm: s.lowerBallDiameterMm,
+    leftBallDiameterMm: s.leftBallDiameterMm,
+    rightBallDiameterMm: s.rightBallDiameterMm,
     runCount: s.runCount,
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
     createdBy: s.createdBy,
   }
 }
+
+/** Kayıt anındaki vals topu iç çapları (makine ayarından) */
+const rolls = (m: Record<string, unknown>) => ({
+  upperBallDiameterMm: num(m.upperBallDiameterMm),
+  lowerBallDiameterMm: num(m.lowerBallDiameterMm),
+  leftBallDiameterMm: num(m.leftBallDiameterMm),
+  rightBallDiameterMm: num(m.rightBallDiameterMm),
+})
 
 const num = (v: unknown): number | null => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : NaN)
 const str = (v: unknown): string | null => (typeof v === 'string' ? v : v == null ? null : JSON.stringify(v))
@@ -101,7 +121,7 @@ function validate(b: Record<string, unknown>, create: boolean): string | null {
   return null
 }
 
-export function demoSavedBends(rawUrl: string, path: string, method: string, b: Record<string, unknown>): unknown {
+export function demoSavedBends(rawUrl: string, path: string, method: string, b: Record<string, unknown>, machine: Record<string, unknown>): unknown {
   if (path === '/api/saved-bends' && method === 'GET') {
     return [...savedBends].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt)).map(summary)
   }
@@ -120,6 +140,7 @@ export function demoSavedBends(rawUrl: string, path: string, method: string, b: 
       pushDepthMm: num(b.pushDepthMm) ?? 0,
       stepDistanceMm: num(b.stepDistanceMm) ?? 0,
       stageNumber: num(b.stageNumber),
+      ...rolls(machine),
       correctionsJson: str(b.correctionsJson),
       sourceJobId: num(b.sourceJobId),
       runCount: 0,
@@ -161,6 +182,8 @@ export function demoSavedBends(rawUrl: string, path: string, method: string, b: 
       }
       if (num(b.stageNumber) != null) rec.stageNumber = num(b.stageNumber)
       if (num(b.sourceJobId) != null) rec.sourceJobId = num(b.sourceJobId)
+      // DataApi gibi: hedef / parametre yeniden kaydedildiyse çaplar bugünkü
+      if (b.pushDepthMm != null || b.paramsJson != null) Object.assign(rec, rolls(machine))
       rec.updatedAt = new Date().toISOString()
       rec.updatedBy = actor.username
       return { ...rec }

@@ -827,7 +827,7 @@ export class DemoMachine extends EventEmitter {
     const keepR = this.progress?.jobId === jobId ? this.progress.currentRadiusMm : null
     const keepM = this.progress?.jobId === jobId ? this.progress.lastMeasurement : null // 2026-12-01 son ölçüm korunur
     if (message && (this.progress?.jobId !== jobId || this.progress?.message !== message)) {
-      this.addJobLog(jobId, 'Step', message)
+      this.addJobLog(jobId, 'Adım', message)
       this.addJobLog(jobId, 'Detay', `BendingJobController: progress ${completed}/${total} — ${message}`)
     }
     this.progress = {
@@ -930,6 +930,8 @@ export class DemoMachine extends EventEmitter {
     job.errorMessage = null
     this.addJobLog(job.id, 'General', `İş #${job.id} başladı`, [Number(job.targetDiameterMm), Number(job.partLengthMm)], 'targetDiameterMm|partLengthMm')
     this.addJobLog(job.id, 'Detay', `Starting bending pipeline for job ${job.id} (method=${job.method}, stage=${st.stageNumber})`)
+    this.addJobLog(job.id, 'Springback', 'YARIÇAP SENSÖRÜ SOL: 5000 pulse · ham 5,000 mm · 4,900 mm (sıfır ofseti 0,100 mm düşülmüş)')
+    this.addJobLog(job.id, 'Springback', 'YARIÇAP SENSÖRÜ SAĞ: 5012 pulse · ham 5,012 mm · 5,012 mm (sıfır ofseti yok)')
     if (job.manualPlacement) this.addJobLog(job.id, 'Detay', '[UYARI] Elle konumlandırma — parça sensörü kontrolü atlandı')
     // Parça makinede — temas sensörü aktif (bitince operatör alır → pasif)
     // Elle konumlandırmada sensör arızalı kabul edilir → açılmaz
@@ -1020,8 +1022,10 @@ export class DemoMachine extends EventEmitter {
       const at = (sec: number) => new Date(start.getTime() + sec * 1000)
       this.addJobLog(id, 'General', `İş #${id} başladı`, [d, 3000], 'targetDiameterMm|partLengthMm', false, at(0))
       this.addJobLog(id, 'Detay', `Starting bending pipeline for job ${id} (method=${method}, stage=1)`, null, null, false, at(0.05))
-      this.addJobLog(id, 'Step', 'Parça sıkıştırılıyor...', null, null, false, at(0.2))
-      this.addJobLog(id, 'Piston', 'Üst piston basınç modunda iniyor', [150, 30], 'pressureBar|speedPercent', false, at(0.4))
+      this.addJobLog(id, 'Springback', 'YARIÇAP SENSÖRÜ SOL: 5000 pulse · ham 5,000 mm · 4,900 mm (sıfır ofseti 0,100 mm düşülmüş)', null, null, false, at(0.1))
+      this.addJobLog(id, 'Springback', 'YARIÇAP SENSÖRÜ SAĞ: 5012 pulse · ham 5,012 mm · 5,012 mm (sıfır ofseti yok)', null, null, false, at(0.1))
+      this.addJobLog(id, 'Adım', 'PARÇA SIKIŞTIRMA', null, null, false, at(0.2))
+      this.addJobLog(id, 'Piston', 'ÜST top basınçla iniyor (150 bar)', [150, 30], 'pressureBar|speedPercent', false, at(0.4))
       this.addJobLog(id, 'Valve', 'S1 valf açıldı', null, null, false, at(0.45))
       // Detay gürültüsü — "TÜMÜ" sekmesinde çok satır olsun (daha fazla göster denenebilsin)
       for (let i = 0; i < 1400; i++) {
@@ -1029,14 +1033,16 @@ export class DemoMachine extends EventEmitter {
         this.addJobLog(id, 'Detay', `ModbusPlcDriver: poll ok (${(i % 7) + 2} ms) — upper=${(96 + (i % 10) * 0.01).toFixed(2)} mm`, null, null, false, at(t))
         if (i % 230 === 0 && i > 0) {
           const paso = i / 230
-          this.addJobLog(id, 'Step', `PASO ${paso} BÜKÜLÜYOR`, null, null, false, at(t + 0.01))
-          this.addJobLog(id, 'Piston', 'Aktif piston hedefe gidiyor', [100 + paso * 9.5, 100], 'positionMm|speedPercent', false, at(t + 0.02))
-          this.addJobLog(id, 'Rotation', 'Rotasyon paso mesafesi', [10 * paso, 100], 'distanceMm|speedPercent', false, at(t + 0.03))
+          this.addJobLog(id, 'Adım', `PASO ${paso} — ${paso % 2 ? 'SOL' : 'SAĞ'} top büküyor, ${(100 + (paso - 1) * 9.5).toFixed(2)} → ${(100 + paso * 9.5).toFixed(2)} mm (hedef 157,00)`, null, null, false, at(t + 0.01))
+          this.addJobLog(id, 'Piston', `Paso ${paso} · ${paso % 2 ? 'SOL' : 'SAĞ'} top büküyor: ${(100 + (paso - 1) * 9.5).toFixed(2)} → ${(100 + paso * 9.5).toFixed(2)} mm (hız %100)`, [100 + paso * 9.5, 100], 'positionMm|speedPercent', false, at(t + 0.02))
+          this.addJobLog(id, 'Rotation', `Paso ${paso} · rotasyon: ${10 * paso} mm`, [10 * paso, 100], 'distanceMm|speedPercent', false, at(t + 0.03))
         }
         if (i === 700) this.addJobLog(id, 'Detay', '[UYARI] Encoder durması şüphesi: Rotation — 2000 ms içinde 0,04 mm', null, null, false, at(t + 0.04))
       }
       if (status === 4) {
-        this.addJobLog(id, 'Springback', 'SLPIS ölçümü', [d + 1.8, d], 'measuredDiameterMm|targetDiameterMm', false, at(durSec - 2))
+        this.addJobLog(id, 'Adım', 'ÖLÇÜM 1 — SAĞ sensör', null, null, false, at(durSec - 3))
+        this.addJobLog(id, 'Okuma', 'OKUMALAR 1/1 (SAĞ): 0:1000 58:1000 !1180:7000 *1246:5898', null, null, false, at(durSec - 2.5))
+        this.addJobLog(id, 'Springback', `ÖLÇÜM 1 SONUCU (SAĞ): Ø ${(d + 1.8).toFixed(1)} mm, hedef Ø ${d.toFixed(1)} mm, fark +1.8 mm`, [d + 1.8, d], 'measuredDiameterMm|targetDiameterMm', false, at(durSec - 2))
         this.addJobLog(id, 'General', 'Büküm tamamlandı', [6], 'completedPasos', false, at(durSec))
       } else if (status === 5) {
         this.addJobLog(id, 'Safety', `İş başarısız: ${err}`, [4], 'failedAtPaso', true, at(durSec - 0.5))
@@ -2139,7 +2145,7 @@ export class DemoMachine extends EventEmitter {
     if (/^\/api\/service\/(tickets|requests|reports)$/.test(path) && method === 'GET') return []
     // EXCEL 28 — usta öğrenme programı / makro (demoMacros.ts)
     if (path === '/api/macros' || path.startsWith('/api/macros/')) return demoMacros(rawUrl, path, method, b)
-    if (path === '/api/saved-bends' || path.startsWith('/api/saved-bends/')) return demoSavedBends(rawUrl, path, method, b)
+    if (path === '/api/saved-bends' || path.startsWith('/api/saved-bends/')) return demoSavedBends(rawUrl, path, method, b, this.machineSettings as Record<string, unknown>)
     if (path === '/api/profile-bend-settings') return demoProfileBend(method, b) // 2026-12-01
     if (path === '/api/material-bend-settings') return demoMaterialBend(method, b) // 2026-12-02
     // Bulut bağlantısı (BULUT_API.md §4) — demoCloud.ts

@@ -305,6 +305,7 @@ export interface BendingJobListQuery {
  * Backend BendingLog entity'si. Timestamp UTC'dir ama DataApi "Z" eki olmadan yazabilir
  * (SQLite DateTimeKind.Unspecified) — ekranda UTC kabul edilip yerel saate çevrilir.
  * Category: Piston/Rotation/Pneumatic/Valve/Springback/Safety/General/Step… özet loglar;
+ * "Adım" = bölüm başlığı, "Okuma" = ölçümün ham okumaları (sadece TÜMÜ);
  * "Detay" = iş süresince Bending API'nin tüm ILogger çıktıları (Warning → mesaj "[UYARI] " önekli).
  */
 export interface BendingLogEntry {

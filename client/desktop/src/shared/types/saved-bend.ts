@@ -66,6 +66,11 @@ export interface SavedBendSummary {
   pushDepthMm: number
   stepDistanceMm: number
   stageNumber: number | null
+  /** 2026-12-24 — kayıt anındaki vals topu iç çapları (mm); DataApi makine ayarından yazar. null / yok = eski kayıt */
+  upperBallDiameterMm?: number | null
+  lowerBallDiameterMm?: number | null
+  leftBallDiameterMm?: number | null
+  rightBallDiameterMm?: number | null
   runCount: number
   createdAt: string
   updatedAt: string
